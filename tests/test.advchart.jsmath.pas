@@ -61,10 +61,13 @@ end;
 
 { bit for bit, and any NaN for a NaN }
 function Same(AGot: Double; const AWant: string): Boolean;
-var w: Double;
+var bits: UInt64;
 begin
-  w := FromHex(AWant);
-  if IsNan(w) then Exit(IsNan(AGot));
+  { Some V8 fixtures contain a signalling NaN. Classify the expected bits
+    before loading them into the x87 with invalid-operation traps enabled. }
+  bits := StrToUInt64('$' + AWant);
+  if (bits and UInt64($7FFFFFFFFFFFFFFF)) > UInt64($7FF0000000000000) then
+    Exit(IsNan(AGot));
   Result := Hex(AGot) = LowerCase(AWant);
 end;
 

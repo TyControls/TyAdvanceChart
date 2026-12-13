@@ -1063,7 +1063,11 @@ begin
     s2 := s_h * s_h;
     t_h := 3.0 + s2 + r;
     t_h := WithLow(t_h, 0);
-    t_l := r - ((t_h - 3.0) - s2);
+    { Keep the constant subtraction in its own step. The 10.4 Win64
+      compiler otherwise reassociates it and loses the low bits. }
+    t_l := t_h - 3.0;
+    t_l := t_l - s2;
+    t_l := r - t_l;
     { u + v = ss * (1 + ...) }
     u := s_h * t_h;
     v := s_l * t_h + t_l * ss;
@@ -1125,7 +1129,8 @@ begin
   t := z * z;
   t1 := z - t * (pw_P1 + t * (pw_P2 + t * (pw_P3 + t * (pw_P4 + t * pw_P5))));
   { V8's line, not fdlibm's: the correction inside the divisor }
-  r := (z * t1) / ((t1 - 2.0) - (w + z * w));
+  t := t1 - 2.0;
+  r := (z * t1) / (t - (w + z * w));
   z := 1.0 - (r - z);
   j := HighWord(z);
   j := j + (n shl 20);

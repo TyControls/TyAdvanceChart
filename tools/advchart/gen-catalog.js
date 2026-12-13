@@ -119,7 +119,25 @@ function pasQuote(s) {
   return parts.join('');
 }
 
-function q(s) { return pasQuote(s); }
+// Delphi 10.4 and 11 accept at most 255 elements in a string literal.
+// Count the actual emitted bytes and keep each UTF-8 character together.
+function q(s) {
+  if (Buffer.byteLength(s) <= 255) return pasQuote(s);
+  const parts = [];
+  let run = '', size = 0;
+  for (const ch of s) {
+    const n = Buffer.byteLength(ch);
+    if (size + n > 255) {
+      parts.push(pasQuote(run));
+      run = '';
+      size = 0;
+    }
+    run += ch;
+    size += n;
+  }
+  parts.push(pasQuote(run));
+  return parts.join(' +\n      ');
+}
 
 const L = [];
 L.push('unit tyControls.AdvanceChart.Catalog;');

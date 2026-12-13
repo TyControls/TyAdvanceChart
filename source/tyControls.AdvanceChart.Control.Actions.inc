@@ -1878,12 +1878,33 @@ begin
   end;
 end;
 
+{ Embed one unbroken line in a data URL. Older Delphi RTLs only expose
+  the wrapping Base64 singleton, so set the line length explicitly. }
+function TyExportBase64(AStream: TMemoryStream): string;
+{$IFDEF FPC}
+var Raw: RawByteString;
+begin
+  SetLength(Raw, AStream.Size);
+  if AStream.Size > 0 then Move(AStream.Memory^, Raw[1], AStream.Size);
+  Result := EncodeStringBase64(Raw);
+end;
+{$ELSE}
+var Encoder: TBase64Encoding;
+begin
+  Encoder := TBase64Encoding.Create(0);
+  try
+    Result := Encoder.EncodeBytesToString(AStream.Memory, AStream.Size);
+  finally
+    Encoder.Free;
+  end;
+end;
+{$ENDIF}
+
 function TTyCustomAdvanceChart.GetConnectedDataURL(const AOptsJson: string): string;
 var
   o: TTyChartExportOpts;
   bmp: TTyBitmap;
   ms: TMemoryStream;
-  {$IFDEF FPC}raw: RawByteString;{$ENDIF}
   wrote: TTyExportImageType;
 begin
   ExportOptsOrRaise(AOptsJson, o);
@@ -1892,13 +1913,7 @@ begin
   ms := TMemoryStream.Create;
   try
     wrote := WriteExport(ms, bmp, o.ImageType);
-    {$IFDEF FPC}
-    SetLength(raw, ms.Size);
-    if ms.Size > 0 then Move(ms.Memory^, raw[1], ms.Size);
-    Result := TyExportUrlHead(wrote) + EncodeStringBase64(raw);
-    {$ELSE}
-    Result := TyExportUrlHead(wrote) + TNetEncoding.Base64String.EncodeBytesToString(ms.Memory, ms.Size);
-    {$ENDIF}
+    Result := TyExportUrlHead(wrote) + TyExportBase64(ms);
   finally
     ms.Free;
     bmp.Free;

@@ -36,7 +36,7 @@ var
   Img: TTyBitmap;
   Formatter: TTyChartFormatter;
   Params: TTyChartParams;
-  K: Integer;
+  K, InitialWidth, InitialHeight: Integer;
   procedure ShowExample(const ID: string);
   begin
     Check(Form.SelectById(ID), 'Cannot select ' + ID);
@@ -49,6 +49,11 @@ var
 begin
   Form := TGallery.Create(nil);
   try
+    InitialWidth := Form.Width;
+    InitialHeight := Form.Height;
+    Form.SetBounds(Form.Left, Form.Top, 800, 400);
+    Check((Form.Width >= 944) and (Form.Height >= 510), 'Minimum gallery window size');
+    Form.SetBounds(Form.Left, Form.Top, InitialWidth, InitialHeight);
     Check(Length(Form.Entries) = 273, 'Index should group frames');
     Check(Form.Category.Items.Count = 25, 'Categories');
     Check(Form.Examples.Items.Count < 273, 'Filter examples by category');

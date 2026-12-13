@@ -47,6 +47,10 @@ uses TyControls itself.
   `tyControls.FwGraphics`, both sides, for the names of the LCL's `Graphics` that `tyControls.Types` and
   `tyControls.SystemTheme` used, and a Delphi `tyControls.PlatformWS` for SystemTheme. TyControls #227
   took the LCL out of both units, so nothing names them any more.)
+- `../core-delphi/tyControls.DefaultTheme.pas` and `../core-delphi/tyControls.BuiltinThemeData.pas`
+  are generated from the two protected theme units by `scripts/delphi-frameworks.py`. Delphi uses
+  these versions to keep each literal within the limit for 10.4 and 11. The compatibility tests
+  reconstruct the original text from the generated files. The copy check still uses `units/`.
 - `../tests/tyadvchart_core.dpr` with `../tests/core-fixtures/`: the transcript, what the copied units give
   for a fixed set of inputs. `../tests/expected/core.txt` is FPC's output, the same on the pristine and
   the overlay tree but for the sections only the copy can give (below);

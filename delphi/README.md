@@ -2,10 +2,22 @@
 
 [中文安装与使用](README.zh-CN.md)
 
-The Delphi 13 preview targets VCL and FMX on Win32 and Win64. The FMX units also compile for Intel
-and Apple Silicon macOS. Linking and running on a Mac, older Delphi versions and C++Builder remain
-unverified. Lazarus continues to build against TyControls and BGRABitmap, with no Delphi directories
-on its search path.
+The Windows VCL and FMX projects target Delphi 10.4 through 13. All four groups build Win32 and Win64
+runtime packages from the same chart sources. The table tracks actual compiler checks.
+
+| Project group | Tested release | Design packages | Windows verification |
+| --- | --- | --- | --- |
+| [10.4 Sydney](packages/10.4/TyAdvanceChart.groupproj) | 10.4.2 | Win32 | Package, control and example tests passed |
+| [11 Alexandria](packages/11/TyAdvanceChart.groupproj) | 11.3 | Win32 | Package, control and example tests passed |
+| [12 Athens](packages/12/TyAdvanceChart.groupproj) | 12.3 | Win32, optional Win64 | Package, control and example tests passed |
+| [13 Florence](packages/13/TyAdvanceChart.groupproj) | 13.2 | Win32, optional Win64 | Package, control and example tests passed |
+
+Install design packages matching the **IDE process**. For a Win64 application in a 32-bit IDE,
+use Win32 design packages and Win64 runtime packages. The 12 and 13 groups build Win64 design
+packages when the Win64 `designide.dcp` is installed.
+
+The Delphi 13 FMX units also compile for Intel and Apple Silicon macOS. Linking and running on a Mac
+and C++Builder remain unverified. Lazarus continues to build against TyControls and BGRABitmap.
 
 ## Try a chart
 
@@ -22,7 +34,8 @@ msbuild examples\delphi\vcl\FirstChartVcl.dproj /t:Build /p:Platform=Win64 /p:Co
 msbuild examples\delphi\fmx\GalleryFMX.dproj /t:Build /p:Platform=Win64 /p:Config=Release
 ```
 
-Find the programs under `delphi\lib\examples\Win64\Release`. They link the chart statically and need
+The compiler selects the output folder, for example `delphi\lib\13\examples\Win64\Release` with
+Delphi 13. The programs link the chart statically and need
 only Windows system libraries. The galleries create their controls at runtime and share the
 [gallery index](../examples/assets/gallery/index.json) with Lazarus. Select a category, edit or format
 the option, apply it and inspect the notes. Use **Next** to advance a sequence, and **Save PNG** to
@@ -34,15 +47,16 @@ using the form designer. If the IDE reports an unknown class, cancel opening the
 
 ## Install the packages
 
-1. Open [TyAdvanceChart.groupproj](packages/TyAdvanceChart.groupproj) and build all eight packages in
-   Release mode for each required platform. The command-line equivalent is
+1. Open the project group for your IDE in the table above. Build Release for the IDE and application
+   architectures you need. For command-line builds, use the matching RAD Studio prompt. Replace `13`
+   in these paths with `10.4`, `11` or `12` for the other compilers.
    ```bat
-   msbuild delphi\packages\TyAdvanceChart.groupproj /t:Build /p:Platform=Win32 /p:Config=Release
-   msbuild delphi\packages\TyAdvanceChart.groupproj /t:Build /p:Platform=Win64 /p:Config=Release
+   msbuild delphi\packages\13\TyAdvanceChart.groupproj /t:Build /p:Platform=Win32 /p:Config=Release
+   msbuild delphi\packages\13\TyAdvanceChart.groupproj /t:Build /p:Platform=Win64 /p:Config=Release
    ```
-2. Each directory, `delphi\lib\Win32\Release` or `delphi\lib\Win64\Release`, contains six runtime and
-   two design BPLs, DCPs and DCUs. Put the absolute directory matching the **IDE process** on its
-   `PATH` before starting the IDE. Keep the other architecture out of that process's search path.
+2. Find six runtime packages, DCUs and DCPs in `delphi\lib\<version>\<platform>\Release`. IDE
+   targets also produce two design packages. Add the absolute directory for the IDE version and
+   architecture to its `PATH` before starting the IDE. Keep other versions and architectures out of it.
 3. Under Component → Install Packages → Add, select `dclTyAdvanceChartVcl.bpl`,
    `dclTyAdvanceChartFMX.bpl` or both. For each **application target**, add the corresponding Release
    directory to its Delphi compiler search path or platform library path.
@@ -98,7 +112,27 @@ See the [third-party notices](../THIRD-PARTY-NOTICES.md) for the code included i
 
 ## Checking the controls
 
-From the root in PowerShell, set `$bin` to your Delphi bin directory. The checked-in framework units
+To list installations and check the available versions, run these commands from the root.
+
+```powershell
+python -B scripts/delphi-matrix.py --list
+python -B scripts/delphi-matrix.py --all-examples --jobs 4
+```
+
+The matrix builds the packages and four examples under `delphi/lib/<version>` and runs control
+tests. Use `--require-all` to fail on missing compilers. Pass `--bin` once per bin directory to
+select specific compilers. `--jobs` controls parallel Windows tests within each version.
+Run all versions in one invocation. Separate processes building the same example can overwrite
+MSBuild’s temporary resources in the project directory. Direct compiler calls in the scripts
+include the selected installation’s `lib\Win32\release` or `lib\Win64\release` on the unit search
+path, so a custom installation needs no global `dcc*.cfg` edits.
+
+The separate `--tests` check compares the [shared test results](tests/expected/) with the recorded
+baseline. All four versions give the same results across 924 tests. Fourteen cover only FPC and
+are skipped. The rest pass on Win64. Win32 has 32 known x87 floating-point differences, which
+can affect decisions such as showing a label near a threshold.
+
+For individual checks, set `$bin` to your Delphi bin directory. The checked-in framework units
 and package files let users build without Python. The scripts verify or regenerate those files and
 exercise the components without changing the IDE configuration.
 
@@ -106,12 +140,13 @@ exercise the components without changing the IDE configuration.
 $bin = "$env:BDS\bin"
 python -B scripts/delphi-frameworks.py --check
 python -B scripts/delphi-packages.py --build --bin "$bin"
+python -B scripts/delphi-probe.py --bin "$bin" --tests
 python -B scripts/delphi-controls.py --bin "$bin" --mac --pcp "C:\path\to\lazarus-profile"
 ```
 
-- `delphi-frameworks.py` generates the prefixed controller units from the pinned copy and the two
-  base and chart entry points from shared includes. `delphi-packages.py` generates the project group
-  and its packages. Run either without switches to regenerate. The package build uses a clean temporary
+- `delphi-frameworks.py` generates the prefixed controllers, theme sources, base and chart entry
+  points. `delphi-packages.py` generates all four project groups and their packages. Run either
+  without switches to regenerate. The standalone package check (`--build`) uses a clean temporary
   copy, loads both runtime sets in one process, reads both class groups and checks design resources.
 - `delphi-controls.py` runs the native canvas, codec, dialog, editor, control, streaming and example
   tests on both Windows targets. Offscreen redraws cover 96, 144 and 192 PPI with and without dirty
@@ -139,8 +174,10 @@ python -B scripts/delphi-controls.py --bin "$bin" --mac --pcp "C:\path\to\lazaru
 modes, the canvas shadow's blur, the hairline's coverage, a few helpers of text and scale), which the
 check carves out of TyControls' `tyControls.Painter.pas` by the list `core/PAINTER-MOVES`; the Delphi
 painter computes with them. `core-delphi/` holds the Delphi side of the unit and the three includes that
-exist twice (the Lazarus side is `core/lazarus/`, which no dcc call sees). The chart's units under
-`source/` use them under Delphi. How the copy is kept honest, and what still differs from FPC, is in
+exist twice (the Lazarus side is `core/lazarus/`, which no dcc call sees). Delphi also uses two theme units
+generated in `core-delphi/` from the protected inputs in `core/units/`. Their long literals are split
+for the 10.4 and 11 compilers. Keep `core-delphi/` first on the search path. The compatibility test
+rejoins the literals and checks the original text exactly. How the copy is kept honest, and what still differs from FPC, is in
 `core/README.md`. Lazarus never sees any of it: the chart builds against TyControls itself.
 
 ## fcl/
@@ -584,8 +621,9 @@ and what its runs give.
   the same bits as dcc64 (`401921FB54442D18`), but compares them with `2 * Pi` written in the test,
   which dcc32 evaluates as an `Extended` constant. Pie's seat loop, which
   stopped on `currentSum + 1 = currentSum`, used to run on past 2^53 there (the x87 compared the sum in
-  80 bits) and hung the suite; it now compares the sum as the Double it is stored as, which changes
-  nothing on x86-64. FPC for i386 computes there as dcc32 does: the Lazarus test program built for
+  80 bits) and hung the suite. It now compares the sum at Double precision and explicitly
+  skips the loop on NaN. With infinite input, 10.4 and 11 on Win32 can otherwise treat the NaN
+  sum as smaller than the target indefinitely. FPC for i386 computes there as dcc32 does: the Lazarus test program built for
   i386-win32 (fpcupdeluxe's Lazarus 4.8, measured once) runs the whole Pie suite without a hang, passes
   the all-zero and rose 'area' tests and fails `TestAWholeTurnComesOutExact` as dcc32 does. Pinned:
   `expected/tests.dcc32.txt` and `expected/tests.dcc64.txt`, each line with its reason.

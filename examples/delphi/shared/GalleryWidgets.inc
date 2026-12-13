@@ -6,6 +6,16 @@ begin
   if not Entry.Ok then Result := '×  ' + Result;
 end;
 
+{$IFDEF GALLERY_MANUAL_BOUNDS}
+{ FMX 10.4 routes window size changes through SetBounds and has no Constraints. }
+procedure TGallery.SetBounds(ALeft, ATop, AWidth, AHeight: Integer);
+begin
+  if AWidth < GalleryMinWidth then AWidth := GalleryMinWidth;
+  if AHeight < GalleryMinHeight then AHeight := GalleryMinHeight;
+  inherited SetBounds(ALeft, ATop, AWidth, AHeight);
+end;
+{$ENDIF}
+
 procedure TGallery.CreateWidgets;
   function NewLabel(Title: Boolean = False): TLabel;
   begin
@@ -50,8 +60,10 @@ procedure TGallery.CreateWidgets;
     Result.OnClick := Action;
   end;
 begin
-  Constraints.MinWidth := 944;
-  Constraints.MinHeight := 510;
+  {$IFNDEF GALLERY_MANUAL_BOUNDS}
+  Constraints.MinWidth := GalleryMinWidth;
+  Constraints.MinHeight := GalleryMinHeight;
+  {$ENDIF}
   Heading := NewLabel(True);
   ThemeLabel := NewLabel;
   CountLabel := NewLabel;

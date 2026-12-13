@@ -21,7 +21,9 @@ begin
   {$IFDEF TY_VCL}
   { Present the cached chart and its hover overlay in a single frame, even
     when VCL normally disables double buffering in a remote session. }
+  {$IF DECLARED(dbmRequested)}
   DoubleBufferedMode := dbmRequested;
+  {$IFEND}
   DoubleBuffered := True;
   {$ENDIF}
   FOption := TTyChartOption.Create;

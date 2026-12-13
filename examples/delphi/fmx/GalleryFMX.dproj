@@ -2,7 +2,7 @@
   <PropertyGroup>
     <ProjectGuid>{3D53DA40-31FC-5546-BCB2-733D58A83FF3}</ProjectGuid>
     <MainSource>GalleryFMX.dpr</MainSource>
-    <ProjectVersion>20.3</ProjectVersion>
+    <ProjectVersion>19.2</ProjectVersion>
     <FrameworkType>FMX</FrameworkType>
     <Base>True</Base>
     <Config Condition="'$(Config)'==''">Release</Config>
@@ -14,13 +14,12 @@
     <DCC_CodePage>65001</DCC_CodePage>
     <DCC_UnitSearchPath>..\shared;..\..\assets\handlers;..\..\..\delphi\fmx;..\..\..\delphi\shared;..\..\..\delphi\core-delphi;..\..\..\delphi\core\units;..\..\..\delphi\painter;..\..\..\delphi\chart;..\..\..\delphi\image32;..\..\..\delphi\fcl;..\..\..\source;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
     <DCC_IncludePath>..\..\..\source;..\..\..\delphi\shared;..\..\..\delphi\core-delphi;$(DCC_IncludePath)</DCC_IncludePath>
-    <DCC_ExeOutput>..\..\..\delphi\lib\examples\$(Platform)\$(Config)</DCC_ExeOutput>
-    <DCC_DcuOutput>$(DCC_ExeOutput)\fmx</DCC_DcuOutput>
     <Icon_MainIcon>..\..\lazarus\advchart_example.ico</Icon_MainIcon>
     <Manifest_File>$(BDS)\bin\default_app.manifest</Manifest_File>
     <AppDPIAwarenessMode>PerMonitorV2</AppDPIAwarenessMode>
     <AppEnableRuntimeThemes>true</AppEnableRuntimeThemes>
   </PropertyGroup>
+  <Import Project="..\shared\Examples.props" />
   <PropertyGroup Condition="'$(Config)'=='Release'">
     <DCC_Define>RELEASE;$(DCC_Define)</DCC_Define>
     <DCC_DebugInformation>0</DCC_DebugInformation>

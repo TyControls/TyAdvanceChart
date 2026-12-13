@@ -133,6 +133,7 @@ var
   X, Y, RedCount: Integer;
   P: TTyPixel;
   Bytes: TBytes;
+  Url: string;
   Controller: TTyStyleController;
 begin
   Form := TForm.CreateNew(nil);
@@ -177,8 +178,12 @@ begin
     Controller.Free;
     Check(C.Controller = nil, 'Dangling controller');
     CheckStreaming(C);
-    Check(Pos('data:image/png;base64,iVBOR', C.GetDataURL('{"type":"webp"}')) = 1,
-      'Fallback MIME or base64');
+    Url := C.GetDataURL('{"type":"webp"}');
+    Check(Pos('data:image/png;base64,iVBOR', Url) = 1, 'Fallback MIME or base64');
+    Check((Pos(#10, Url) = 0) and (Pos(#13, Url) = 0), 'Wrapped Base64 in chart URL');
+    Url := C.GetConnectedDataURL('{}');
+    Check((Pos('data:image/png;base64,iVBOR', Url) = 1) and (Pos(#10, Url) = 0)
+      and (Pos(#13, Url) = 0), 'Invalid connected chart URL');
     C.Width := 400;
     B := C.RenderToBitmap('{"pixelRatio":2}');
     try

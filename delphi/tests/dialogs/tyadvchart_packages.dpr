@@ -24,7 +24,7 @@ const
 var
   Original, Copy: TComponent;
   Text, Binary: TMemoryStream;
-  Design: HMODULE;
+  {$IFNDEF TY_RUNTIME_ONLY}Design: HMODULE;{$ENDIF}
 begin
   Check(GetModuleHandle(PChar('TyAdvanceChart' + Suffix + '.bpl')) <> 0, 'runtime BPL ' + Suffix);
   ActivateClassGroup(Group);
@@ -60,6 +60,7 @@ begin
     Original.Free;
   end;
 
+  {$IFNDEF TY_RUNTIME_ONLY}
   { Read the palette resources without executing the design package. }
   Design := LoadLibraryEx(PChar(ExtractFilePath(ParamStr(0)) + 'dclTyAdvanceChart' + Suffix + '.bpl'),
     0, LOAD_LIBRARY_AS_DATAFILE);
@@ -70,6 +71,7 @@ begin
   finally
     FreeLibrary(Design);
   end;
+  {$ENDIF}
 end;
 
 begin

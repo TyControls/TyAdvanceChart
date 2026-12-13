@@ -268,7 +268,9 @@ end;
 function JGreater(const A, B: TTyRtJs): Boolean;
 begin
   if A.IsStr and B.IsStr then Result := UnicodeString(TyJsUnits(A.S)) > UnicodeString(TyJsUnits(B.S))
-  else Result := A.N > B.N;
+  { Numeric comparisons with a non-numeric CSS width must be false even
+    on Win32 compilers that treat unordered comparisons as true. }
+  else Result := not IsNan(A.N) and not IsNan(B.N) and (A.N > B.N);
 end;
 
 { Math.max: NaN when either is }
@@ -469,7 +471,7 @@ begin
     if Length(Result.Lines) = 0 then
       over := JGreater(JAdd(JAdd(ALastAccum, JNum(accumWidth)), JNum(chWidth)), ALineWidthV)
     else
-      over := accumWidth + chWidth > ALineWidth;
+      over := not IsNan(ALineWidth) and (accumWidth + chWidth > ALineWidth);
     if over then
     begin
       if accumWidth = 0 then

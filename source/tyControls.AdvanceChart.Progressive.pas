@@ -136,6 +136,8 @@ function TyProgRowChunks(const ARun: TTyProgRun): TTyIntegerArray;
   origin: platformApi.getTime is Date.now, but a frame here paints its chunk
   inside the step, and a 16 ms tick would let one frame draw everything. }
 function TyProgNowMs: Double;
+{ Monotonic milliseconds for the chart's timers, independent of the wall clock. }
+function TyChartTickMs: UInt64;
 
 implementation
 
@@ -148,6 +150,16 @@ uses BaseUnix, Unix, tyControls.NumberText;
 uses System.Diagnostics, tyControls.NumberText;
 {$ENDIF}
 
+function TyChartTickMs: UInt64;
+begin
+  {$IFDEF MSWINDOWS}
+  { Delphi 10.4 does not expose the 64-bit clock on TThread. }
+  {$IFDEF FPC}Result := TThread.GetTickCount64;{$ELSE}Result := Windows.GetTickCount64;{$ENDIF}
+  {$ELSE}
+  Result := TThread.GetTickCount64;
+  {$ENDIF}
+end;
+
 function TyProgNowMs: Double;
 {$IF Defined(MSWINDOWS)}
 var c, fq: Int64;
@@ -157,7 +169,7 @@ begin
   if QueryPerformanceFrequency(fq) and (fq > 0) and QueryPerformanceCounter(c) then
     Result := c / fq * 1000
   else
-    Result := TThread.GetTickCount64;
+    Result := TyChartTickMs;
 end;
 {$ELSEIF Defined(FPC)}
 var tv: TTimeVal;
@@ -165,7 +177,7 @@ begin
   if fpgettimeofday(@tv, nil) = 0 then
     Result := tv.tv_sec * 1000.0 + tv.tv_usec / 1000.0
   else
-    Result := TThread.GetTickCount64;
+    Result := TyChartTickMs;
 end;
 {$ELSE}
 begin

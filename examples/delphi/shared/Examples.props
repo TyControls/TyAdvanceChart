@@ -1,0 +1,13 @@
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <TyDelphiVersion Condition="Exists('$(BDS)\bin\rtl270.bpl')">10.4</TyDelphiVersion>
+    <TyDelphiVersion Condition="Exists('$(BDS)\bin\rtl280.bpl')">11</TyDelphiVersion>
+    <TyDelphiVersion Condition="Exists('$(BDS)\bin\rtl290.bpl')">12</TyDelphiVersion>
+    <TyDelphiVersion Condition="Exists('$(BDS)\bin\rtl370.bpl')">13</TyDelphiVersion>
+    <DCC_ExeOutput>..\..\..\delphi\lib\$(TyDelphiVersion)\examples\$(Platform)\$(Config)</DCC_ExeOutput>
+    <DCC_DcuOutput>$(DCC_ExeOutput)\$(SanitizedProjectName)</DCC_DcuOutput>
+  </PropertyGroup>
+  <Target Name="CheckDelphiVersion" BeforeTargets="Build;Make" Condition="'$(TyDelphiVersion)'==''">
+    <Error Text="Use a RAD Studio prompt for Delphi 10.4, 11, 12 or 13." />
+  </Target>
+</Project>

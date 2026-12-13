@@ -287,7 +287,6 @@ var
   o: TTyChartExportOpts;
   bmp: TTyBitmap;
   ms: TMemoryStream;
-  {$IFDEF FPC}raw: RawByteString;{$ENDIF}
   wrote: TTyExportImageType;
 begin
   ExportOptsOrRaise(AOptsJson, o);
@@ -296,13 +295,7 @@ begin
   ms := TMemoryStream.Create;
   try
     wrote := WriteExport(ms, bmp, o.ImageType);
-    {$IFDEF FPC}
-    SetLength(raw, ms.Size);
-    if ms.Size > 0 then Move(ms.Memory^, raw[1], ms.Size);
-    Result := TyExportUrlHead(wrote) + EncodeStringBase64(raw);
-    {$ELSE}
-    Result := TyExportUrlHead(wrote) + TNetEncoding.Base64String.EncodeBytesToString(ms.Memory, ms.Size);
-    {$ENDIF}
+    Result := TyExportUrlHead(wrote) + TyExportBase64(ms);
   finally
     ms.Free;
     bmp.Free;

@@ -301,13 +301,23 @@ def unit_name(unit):
 def unit_file(unit):
     """(the folder, the file name) of a unit as all_units and UNITS name it."""
     if unit.startswith(CORE_TAG):
-        return CORE_DIR, unit_name(unit) + '.pas'
+        name = unit_name(unit) + '.pas'
+        compat = os.path.join(ROOT, 'delphi', 'core-delphi')
+        if os.path.isfile(os.path.join(compat, name)):
+            return compat, name
+        return CORE_DIR, name
     return (delphi_dir(unit) or SRC), unit_name(unit) + '.pas'
 
 
-def dcc_args(tmp, standins):
+def dcc_library(exe):
+    # Do not depend on the drive letter stored in the compiler's default cfg.
+    arch = os.path.splitext(os.path.basename(exe))[0][-2:]
+    return os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(exe))), 'lib', 'Win' + arch, 'release')
+
+
+def dcc_args(exe, tmp, standins):
     extra = DCC_PATH + ([standins] if standins else [])
-    return ['-Q', '-NSSystem;Winapi;System.Win', '--codepage:65001', '-U' + ';'.join([SRC, tmp] + extra),
+    return ['-Q', '-NSSystem;Winapi;System.Win', '--codepage:65001', '-U' + ';'.join([SRC, tmp] + extra + [dcc_library(exe)]),
             '-I' + ';'.join([SRC] + extra), '-NU' + tmp, '-E' + tmp]
 
 
@@ -322,7 +332,7 @@ def run_dcc(cmd, cwd):
 
 def compile_unit(exe, unit, tmp, standins=None, rebuild=True):
     folder, name = unit_file(unit)
-    cmd = [exe] + dcc_args(tmp, standins) + (['-B'] if rebuild else []) + [name]
+    cmd = [exe] + dcc_args(exe, tmp, standins) + (['-B'] if rebuild else []) + [name]
     rc, out = run_dcc(cmd, folder)
     errors, warnings, hints = [], [], []
     for line in out:
@@ -365,7 +375,7 @@ def error_file(line):
 
 def run_values(exe, tmp):
     """Builds and runs the values program; returns the list of errors (empty when it is fine)."""
-    rc, out = run_dcc([exe] + dcc_args(tmp, None) + ['-B', VALUES_DPR], os.path.dirname(VALUES_DPR))
+    rc, out = run_dcc([exe] + dcc_args(exe, tmp, None) + ['-B', VALUES_DPR], os.path.dirname(VALUES_DPR))
     if rc != 0:
         errs = [l.strip() for l in out if MSG_RE.search(l) and MSG_RE.search(l).group(1) in 'EF']
         return ['values program does not compile: ' + (errs[0] if errs else ' | '.join(out[-3:]))]
@@ -404,7 +414,7 @@ def transcript(compiler, exe, tmp, dpr, end):
         rc, out = run_dcc(cmd, os.path.dirname(dpr))
         errs = [l.strip() for l in out if re.search(r'\b(Error|Fatal):', l)]
     else:
-        rc, out = run_dcc([exe] + dcc_args(tmp, None) + ['-B', dpr], os.path.dirname(dpr))
+        rc, out = run_dcc([exe] + dcc_args(exe, tmp, None) + ['-B', dpr], os.path.dirname(dpr))
         errs = [l.strip() for l in out if MSG_RE.search(l) and MSG_RE.search(l).group(1) in 'EF']
     if rc != 0:
         return None, ['transcript program does not compile: ' + (errs[0] if errs else ' | '.join(out[-3:]))]
@@ -547,7 +557,7 @@ def main_transcript(args, exes, tmp, name):
 
 def core_transcript(exe, tmp):
     """Builds the core transcript program with a dcc compiler and runs it; returns (output lines, errors)."""
-    rc, out = run_dcc([exe] + dcc_args(tmp, None) + ['-B', CORE_DPR], os.path.dirname(CORE_DPR))
+    rc, out = run_dcc([exe] + dcc_args(exe, tmp, None) + ['-B', CORE_DPR], os.path.dirname(CORE_DPR))
     if rc != 0:
         errs = [l.strip() for l in out if MSG_RE.search(l) and MSG_RE.search(l).group(1) in 'EF']
         return None, ['transcript program does not compile: ' + (errs[0] if errs else ' | '.join(out[-3:]))]
@@ -732,7 +742,7 @@ def build_dcc_program(exe, tmp, dpr, extra_units):
     program's path, errors)."""
     extra = DCC_PATH + extra_units
     cmd = [exe, '-Q', '-NSSystem;Winapi;System.Win', '--codepage:65001',
-           '-U' + ';'.join([SRC, tmp] + extra), '-I' + ';'.join([SRC] + extra), '-NU' + tmp, '-E' + tmp, '-B', dpr]
+           '-U' + ';'.join([SRC, tmp] + extra + [dcc_library(exe)]), '-I' + ';'.join([SRC] + extra), '-NU' + tmp, '-E' + tmp, '-B', dpr]
     try:
         p = subprocess.run(cmd, cwd=os.path.dirname(dpr), stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                            timeout=TESTS_BUILD_TIMEOUT)
@@ -1288,7 +1298,7 @@ def paint_build_fpc(args, pcp, tmp, label):
 def paint_build_dcc(exe, tmp):
     """Builds the paint program with a dcc compiler and the probe's paths; returns (the program, errors)."""
     try:
-        p = subprocess.run([exe] + dcc_args(tmp, None) + ['-B', PAINT_DPR], cwd=PAINT_DIR, stdout=subprocess.PIPE,
+        p = subprocess.run([exe] + dcc_args(exe, tmp, None) + ['-B', PAINT_DPR], cwd=PAINT_DIR, stdout=subprocess.PIPE,
                            stderr=subprocess.STDOUT, timeout=PAINT_BUILD_TIMEOUT)
     except subprocess.TimeoutExpired:
         return None, ['does not compile: timeout after %d seconds' % PAINT_BUILD_TIMEOUT]

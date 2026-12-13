@@ -577,7 +577,7 @@ function TyAnimClockMs: Double;
 
 implementation
 
-uses DateUtils, tyControls.AdvanceChart.JsMath, tyControls.AdvanceChart.Color,
+uses DateUtils, tyControls.AdvanceChart.Progressive, tyControls.AdvanceChart.JsMath, tyControls.AdvanceChart.Color,
   tyControls.AdvanceChart.Scale, tyControls.AdvanceChart.Data;
 
 var
@@ -785,7 +785,7 @@ end;
 function TyAnimClockMs: Double;
 var t: UInt64;
 begin
-  t := TThread.GetTickCount64;
+  t := TyChartTickMs;
   if not GClockInited then
   begin
     GClockBase := TyIntToDouble(DateTimeToUnix(Now, False)) * 1000;

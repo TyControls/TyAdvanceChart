@@ -8,7 +8,7 @@
 
 ## 运行
 
-在仓库根目录构建。Lazarus 需先安装 TyControls、BGRABitmap 和图表包。Delphi 13 在 RAD Studio 命令提示符中运行 MSBuild，工程已经包含源码搜索路径，命令行编译无需安装设计期包。将 `Win64` 换成 `Win32` 可生成 32 位程序。
+在仓库根目录构建。Lazarus 需先安装 TyControls、BGRABitmap 和图表包。Delphi 共用上表中的四个工程，已用 10.4.2、11.3、12.3 和 13.2 分别构建并测试 Win32、Win64 版本。使用对应版本的 RAD Studio 命令提示符运行 MSBuild，工程已经包含源码搜索路径，命令行编译无需安装设计期包。将 `Win64` 换成 `Win32` 可生成 32 位程序。
 
 ```bat
 lazbuild examples\lazarus\advchart_example.lpi
@@ -16,7 +16,7 @@ msbuild examples\delphi\vcl\GalleryVcl.dproj /t:Build /p:Platform=Win64 /p:Confi
 msbuild examples\delphi\fmx\GalleryFMX.dproj /t:Build /p:Platform=Win64 /p:Config=Release
 ```
 
-Lazarus 的程序在 `examples/lazarus/lib/<cpu>-<os>/`，Delphi 的程序在 `delphi/lib/examples/<平台>/Release/`。单独分发图库时，把 [assets](assets/) 整个目录放在程序旁边。Lazarus 的翻译还需要 [languages](lazarus/languages/) 目录。Delphi 也可把 assets 或其中的 gallery 目录作为第一个命令行参数。
+Lazarus 的程序在 `examples/lazarus/lib/<cpu>-<os>/`，Delphi 的程序在 `delphi/lib/<版本>/examples/<平台>/Release/`。单独分发图库时，把 [assets](assets/) 整个目录放在程序旁边。Lazarus 的翻译还需要 [languages](lazarus/languages/) 目录。Delphi 也可把 assets 或其中的 gallery 目录作为第一个命令行参数。
 
 ## 试用图库
 
@@ -25,11 +25,11 @@ Lazarus 的程序在 `examples/lazarus/lib/<cpu>-<os>/`，Delphi 的程序在 `d
 3. 用 **Save PNG** 导出当前图表。更换内置主题和明暗模式，可检查图表在不同主题下的效果。
 4. 选择 `bar-race` 或 `pie-parliament-transition` 查看多步播放。**Next** 手动前进一步。应用修改会停止自动播放。大型示例可能只显示配置开头，保留原文不编辑时会使用完整配置。
 
-可以直接用示例 ID 启动图库，或用 `--shot` 保存单张图后退出。下面两个命令分别演示这两种用法。
+可以直接用示例 ID 启动图库，或用 `--shot` 保存单张图后退出。下面的命令使用 Delphi 13 的 Win64 输出目录。
 
 ```bat
-delphi\lib\examples\Win64\Release\GalleryVcl.exe --example bar-race
-delphi\lib\examples\Win64\Release\GalleryFMX.exe --shot pie.png default dark --example pie-simple
+delphi\lib\13\examples\Win64\Release\GalleryVcl.exe --example bar-race
+delphi\lib\13\examples\Win64\Release\GalleryFMX.exe --shot pie.png default dark --example pie-simple
 ```
 
 ## 共享内容
@@ -44,7 +44,7 @@ delphi\lib\examples\Win64\Release\GalleryFMX.exe --shot pie.png default dark --e
 下面的命令在 Win32、Win64 上编译测试，读取实际窗体，检查编辑、主题、动画、PNG 和共享数据，并逐个渲染所有已转换条目。去掉 `--all-examples` 可以跳过全量渲染。将 `--pcp` 指向已编译依赖包的 Lazarus 私有配置后，测试还会比较十张图在亮暗两种模式下的像素和主题值。
 
 ```bat
-python -B scripts\delphi-controls.py --bin "%BDS%\bin" --all-examples
+python -B scripts\delphi-matrix.py --all-examples --jobs 4
 ```
 
 [Delphi 安装与差异](../delphi/README.zh-CN.md) · [Delphi guide](../delphi/README.md) · [第三方声明](../THIRD-PARTY-NOTICES.md)

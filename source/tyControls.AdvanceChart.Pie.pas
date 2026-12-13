@@ -662,7 +662,9 @@ begin
     remainder[i] := votes[i] - seats[i];
   end;
 
-  while currentSum < target do
+  { Infinity / Infinity makes currentSum NaN. On older Win32 compilers
+    NaN < target is true and adding a seat can never terminate the loop. }
+  while not IsNan(currentSum) and (currentSum < target) do
   begin
     best := NegInfinity;
     maxId := -1;
@@ -921,7 +923,7 @@ begin
         the value, and equal angles are what make the areas proportional. }
       ang := angleRange / validCount;
 
-    if ang < minPad then
+    if not IsNan(ang) and (ang < minPad) then
     begin
       ang := minPad;
       restAngle := restAngle - minPad;
@@ -930,7 +932,7 @@ begin
       sumBig := sumBig + vals[i];
 
     endOfIt := cur + dir * ang;
-    if padA > ang then
+    if not IsNan(ang) and (padA > ang) then
     begin
       actualStart := cur + dir * ang / 2;
       actualEnd := actualStart;

@@ -2,7 +2,7 @@
   <PropertyGroup>
     <ProjectGuid>{E3D04C3F-8C54-53A2-8AA0-210E58DEC38C}</ProjectGuid>
     <MainSource>FirstChartVcl.dpr</MainSource>
-    <ProjectVersion>20.3</ProjectVersion>
+    <ProjectVersion>19.2</ProjectVersion>
     <FrameworkType>VCL</FrameworkType>
     <Base>True</Base>
     <Config Condition="'$(Config)'==''">Release</Config>
@@ -14,13 +14,12 @@
     <DCC_CodePage>65001</DCC_CodePage>
     <DCC_UnitSearchPath>..\..\..\delphi\vcl;..\..\..\delphi\shared;..\..\..\delphi\core-delphi;..\..\..\delphi\core\units;..\..\..\delphi\painter;..\..\..\delphi\chart;..\..\..\delphi\image32;..\..\..\delphi\fcl;..\..\..\source;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
     <DCC_IncludePath>..\..\..\source;..\..\..\delphi\shared;..\..\..\delphi\core-delphi;$(DCC_IncludePath)</DCC_IncludePath>
-    <DCC_ExeOutput>..\..\..\delphi\lib\examples\$(Platform)\$(Config)</DCC_ExeOutput>
-    <DCC_DcuOutput>$(DCC_ExeOutput)\vcl</DCC_DcuOutput>
     <Icon_MainIcon>..\..\lazarus\advchart_example.ico</Icon_MainIcon>
     <Manifest_File>$(BDS)\bin\default_app.manifest</Manifest_File>
     <AppDPIAwarenessMode>PerMonitorV2</AppDPIAwarenessMode>
     <AppEnableRuntimeThemes>true</AppEnableRuntimeThemes>
   </PropertyGroup>
+  <Import Project="..\shared\Examples.props" />
   <PropertyGroup Condition="'$(Config)'=='Release'">
     <DCC_Define>RELEASE;$(DCC_Define)</DCC_Define>
     <DCC_DebugInformation>0</DCC_DebugInformation>

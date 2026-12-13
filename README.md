@@ -4,7 +4,7 @@ Lazarus 图表控件 `TTyAdvanceChart`，照 Apache ECharts 6.1 画图。配置�
 
 它是 [TyControls](https://github.com/ACTom/TyControls) 的附加包：用 BGRABitmap 自绘，坐标轴、文字、提示框跟着 TyControls 的主题换肤。
 
-**Delphi 13 预览版**支持 Windows 上的 VCL 和 FMX。可以直接编译 [VCL 示例](examples/delphi/vcl/FirstChartVcl.dproj) 或 [FMX 示例](examples/delphi/fmx/FirstChartFMX.dproj)。[安装与使用](delphi/README.zh-CN.md)介绍了设计期包、图库、主题和与 Lazarus 的差别。
+**Delphi 预览版**提供 10.4、11、12、13 四套 Windows VCL 和 FMX 工程。已用 Delphi 10.4.2、11.3、12.3 和 13.2 分别构建包和示例，并在 Win32、Win64 上测试控件。可以直接编译 [VCL 示例](examples/delphi/vcl/FirstChartVcl.dproj) 或 [FMX 示例](examples/delphi/fmx/FirstChartFMX.dproj)。[安装与使用](delphi/README.zh-CN.md)介绍了设计期包、图库、主题和与 Lazarus 的差别。
 
 > **English:** [README.en.md](README.en.md) · **更新日志:** [CHANGELOG.md](CHANGELOG.md)
 

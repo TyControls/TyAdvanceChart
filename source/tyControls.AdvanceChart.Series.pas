@@ -1937,7 +1937,9 @@ begin
     interval := (AAxis <> nil) and (AAxis.AxisType = atValue);
     needZero := interval and not ((ANode <> nil) and JsTruthyOf(ANode.Find('scale')));
     Result.Incl0 := needZero;
-    if needZero then
+    { Delphi 10.4/11 Win32 can report NaN as both greater and less.
+      An empty extent cannot cross zero or reverse the axis. }
+    if needZero and not Result.Blank then
     begin
       if (Result.Lo > 0) and (Result.Hi > 0) and not Result.FixLo then
         Result.Lo := 0;
@@ -1947,7 +1949,7 @@ begin
 
     { (6) BACKWARDS IS TURNED ROUND, and the axis inverted -- the pin flags
       stay on their index, as upstream leaves them. }
-    if Result.Lo > Result.Hi then
+    if not Result.Blank and (Result.Lo > Result.Hi) then
     begin
       v := Result.Lo;
       Result.Lo := Result.Hi;

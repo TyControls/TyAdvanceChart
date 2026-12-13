@@ -11,6 +11,14 @@ uses
   tyControls.AdvanceChart.Handlers,
   fpjson, ugalleryindex, ugenerated, ucallbacks, urenderitems, ualbersusa, GallerySupport;
 
+const
+  GalleryMinWidth = 944;
+  GalleryMinHeight = 510;
+
+{$IF Defined(GALLERY_FMX) and (CompilerVersion < 35.0)}
+  {$DEFINE GALLERY_MANUAL_BOUNDS}
+{$IFEND}
+
 type
   TGallery = class(TForm)
   private
@@ -51,6 +59,9 @@ type
     procedure ExportChart(const FileName: string);
   public
     constructor Create(AOwner: TComponent); override;
+    {$IFDEF GALLERY_MANUAL_BOUNDS}
+    procedure SetBounds(ALeft, ATop, AWidth, AHeight: Integer); overload; override;
+    {$ENDIF}
     function SelectById(const Id: string): Boolean;
   end;
 

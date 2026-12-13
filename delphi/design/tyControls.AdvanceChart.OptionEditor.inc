@@ -85,7 +85,6 @@ begin
   FEdit.ScrollBars := ssBoth;
   FEdit.WordWrap := False;
   FEdit.WantTabs := True;
-  FEdit.CanUndoSelText := True;
   FEdit.Text := AdjustLineBreaks(AText);
   FEdit.OnChange := EditChange;
   FEdit.TabOrder := 0;
@@ -163,7 +162,8 @@ begin
       (MessageDlg('Formatting removes comments and changes quoting. Continue?',
         mtConfirmation, [mbYes, mbNo], 0) <> mrYes) then Exit;
     FEdit.SelectAll;
-    FEdit.SelText := AdjustLineBreaks(Formatted);
+    { Allow one-step Undo on 10.4, which predates TMemo.CanUndoSelText. }
+    FEdit.Perform(EM_REPLACESEL, 1, NativeInt(PChar(AdjustLineBreaks(Formatted))));
     FEdit.SelStart := 0;
     ActiveControl := FEdit;
   end;

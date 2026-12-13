@@ -1,6 +1,7 @@
-"""Generate Delphi's namespaced entry points from the chart and the pinned controller."""
+"""Generate Delphi entry points, controllers and compatible theme sources."""
 import argparse
 from pathlib import Path
+import re
 
 ROOT = Path(__file__).resolve().parents[1]
 DELPHI = ROOT / 'delphi'
@@ -41,7 +42,31 @@ procedure TTyCustomStyleController.Changed;'''))
     return src
 
 
+def theme_source(name):
+    # The protected inputs come from TyControls. DCC before 12 limits each
+    # string literal to 255 UTF-16 units. Preserve every character of the CSS.
+    src = (DELPHI / 'core/units' / name).read_text(encoding='utf-8')
+
+    def split_literal(match):
+        value = match[1].replace("''", "'")
+        if len(value.encode('utf-16-le')) <= 510:
+            return match[0]
+        parts, units, start = [], 0, 0
+        for i, ch in enumerate(value):
+            length = 2 if ord(ch) > 0xffff else 1
+            if units + length > 240:
+                parts.append(value[start:i])
+                start, units = i, 0
+            units += length
+        parts.append(value[start:])
+        return "'" + "' +\n      '".join(part.replace("'", "''") for part in parts) + "'"
+
+    return re.sub(r"(?m)(?<=^    )'((?:[^'\n]|'')*)'", split_literal, src)
+
+
 def files():
+    for name in ('tyControls.BuiltinThemeData.pas', 'tyControls.DefaultTheme.pas'):
+        yield DELPHI / 'core-delphi' / name, theme_source(name)
     for fw in ('Vcl', 'FMX'):
         folder = DELPHI / fw.lower()
         for name in ('Base', 'AdvanceChart'):

@@ -2344,7 +2344,10 @@ begin
   sx := M[0] * M[0] + M[1] * M[1];
   sy := M[2] * M[2] + M[3] * M[3];
   r := TyJsAtan2(M[1], M[0]);
-  sh := Pi / 2 + r - TyJsAtan2(M[3], M[2]);
+  { Round the sum first, even with Delphi 10.4 Win64. A 45-degree
+    label can otherwise lose its very small skew. }
+  sh := Pi / 2 + r;
+  sh := sh - TyJsAtan2(M[3], M[2]);
   sy := Sqrt(sy) * TyJsCos(sh);
   sx := Sqrt(sx);
   Result.SkewX := sh;

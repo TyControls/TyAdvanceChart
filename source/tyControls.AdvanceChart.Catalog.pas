@@ -59,7 +59,7 @@ const
   { SHA-1 over tools/advchart/gen-catalog.js with CRLF normalised to LF, so a
     checkout with a different core.autocrlf does not turn the guard red for
     no reason. }
-  TyOptGeneratorDigest = '64FC12AF640FDA0BCCED0CE7D81D39FCC227C8B4';
+  TyOptGeneratorDigest = 'A5BAA89C3A82319C1912327CD08BEF10F35D10C8';
   { SHA-1 over everything below the DATA marker further down.
     The two digests above pin the INPUT and the TRANSFORMATION, which is what
     tyControls.Icons.Lucide does -- but neither can see a hand-edit of the
@@ -67,7 +67,7 @@ const
     value leaves them untouched. Measured by mutation: changing one DefaultStr
     index left every test green. This third digest closes that, and it is why
     the data sits below a marker instead of interleaved with the header. }
-  TyOptDataDigest = '7802123D051FC254A42424D6674445C42047545F';
+  TyOptDataDigest = 'C15E00CD620E9F8372272E67B5E243068A59DB08';
   TyOptRoot = 2454;
   TyOptNodeCount = 2455;
   TyOptEdgeCount = 10077;
@@ -190,7 +190,8 @@ const
     'number|Function',
     '1000',
     '''cubicOut''',
-    'linear,quadraticIn,quadraticOut,quadraticInOut,cubicIn,cubicOut,cubicInOut,quarticIn,quarticOut,quarticInOut,quinticIn,quinticOut,quinticInOut,sinusoidalIn,sinusoidalOut,sinusoidalInOut,exponentialIn,exponentialOut,exponentialInOut,circularIn,circularOut,circularInOut,elasticIn,elasticOut,elasticInOut,backIn,backOut,backInOut,bounceIn,bounceOut,bounceInOut',
+    'linear,quadraticIn,quadraticOut,quadraticInOut,cubicIn,cubicOut,cubicInOut,quarticIn,quarticOut,quarticInOut,quinticIn,quinticOut,quinticInOut,sinusoidalIn,sinusoidalOut,sinusoidalInOut,exponentialIn,exponentialOut,exponentialInOut,circularIn,circularOut,' +
+      'circularInOut,elasticIn,elasticOut,elasticInOut,backIn,backOut,backInOut,bounceIn,bounceOut,bounceInOut',
     '200',
     'exponentialOut',
     '5.3.0',

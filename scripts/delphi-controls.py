@@ -1,6 +1,7 @@
 """Build and exercise both chart controls. Use --pcp for a live Lazarus comparison."""
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import json
 from pathlib import Path
 import re
@@ -8,6 +9,7 @@ import runpy
 import shutil
 import subprocess
 import tempfile
+import time
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -17,6 +19,17 @@ PROBE = runpy.run_path(str(ROOT / 'scripts/delphi-probe.py'))
 SCENES = ('line-simple', 'bar-simple', 'area-basic', 'scatter-simple', 'pie-simple',
           'gauge-simple', 'candlestick-simple', 'sankey-simple', 'treemap-simple', 'bar-stack')
 MODES = ('light', 'dark')
+
+
+class ControlBuildDirectory(tempfile.TemporaryDirectory):
+    def cleanup(self):
+        # A Windows executable can remain locked briefly after the last test exits.
+        for delay in (0.1, 0.3, 1, 2):
+            try:
+                return super().cleanup()
+            except PermissionError:
+                time.sleep(delay)
+        super().cleanup()
 
 
 def run(command, cwd):
@@ -35,6 +48,8 @@ def compile_unit(bindir, arch, framework, out, source):
     paths = [out, ROOT / 'examples/assets/handlers', ROOT / 'examples/delphi/shared',
              *(DELPHI / folder for folder in (framework, 'shared', 'core-delphi',
              'core/units', 'fcl', 'painter', 'chart', 'image32')), ROOT / 'source']
+    if arch in ('32', '64'):
+        paths.append(bindir.parent / 'lib' / ('Win' + arch) / 'release')
     search = ';'.join(map(str, paths))
     command = [bindir / f'dcc{arch}.exe', '-Q', '-NSSystem;Winapi;System.Win', '--codepage:65001',
                '-U' + search, '-I' + search, '-NU' + str(out), '-E' + str(out)]
@@ -137,6 +152,8 @@ def main():
     parser.add_argument('--mac', action='store_true', help='also compile FMX units for both Mac targets')
     parser.add_argument('--all-examples', action='store_true',
                         help='also render every converted entry in all four Windows galleries')
+    parser.add_argument('--jobs', type=int, choices=range(1, 5), default=1,
+                        help='independent Windows framework/architecture builds in parallel')
     args = parser.parse_args()
     args.bin = args.bin.resolve()
     css = (ROOT / 'themes/advchart.tycss').read_text(encoding='utf-8')
@@ -144,12 +161,14 @@ def main():
     if not tokens:
         raise SystemExit('No token names in advchart.tycss')
     print('Scenes: ' + ' '.join(SCENES), flush=True)
-    with tempfile.TemporaryDirectory(prefix='tychart-controls-') as tmp:
+    with ControlBuildDirectory(prefix='tychart-controls-') as tmp:
         root = Path(tmp)
         values = build_lazarus(args, root / 'lazarus', tokens) if args.pcp else None
-        for bits in ('64', '32'):
-            for fw in ('vcl', 'fmx'):
-                check_host(args, root, fw, bits, tokens, values)
+        with ThreadPoolExecutor(max_workers=args.jobs) as pool:
+            checks = [pool.submit(check_host, args, root, fw, bits, tokens, values)
+                      for bits in ('64', '32') for fw in ('vcl', 'fmx')]
+            for check in checks:
+                check.result()
         if args.mac:
             for arch in ('osx64', 'osxarm64'):
                 out = root / arch
