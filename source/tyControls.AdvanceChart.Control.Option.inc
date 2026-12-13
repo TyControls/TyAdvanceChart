@@ -18,6 +18,12 @@ end;
 constructor TTyCustomAdvanceChart.Create(AOwner: TComponent);
 begin
   inherited Create(AOwner);
+  {$IFDEF TY_VCL}
+  { Present the cached chart and its hover overlay in a single frame, even
+    when VCL normally disables double buffering in a remote session. }
+  DoubleBufferedMode := dbmRequested;
+  DoubleBuffered := True;
+  {$ENDIF}
   FOption := TTyChartOption.Create;
   FLegendSelHoverLegend := -1;
   FLegendSelHoverIdx := -1;

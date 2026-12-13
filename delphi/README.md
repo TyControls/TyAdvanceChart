@@ -115,7 +115,9 @@ python -B scripts/delphi-controls.py --bin "$bin" --mac --pcp "C:\path\to\lazaru
   copy, loads both runtime sets in one process, reads both class groups and checks design resources.
 - `delphi-controls.py` runs the native canvas, codec, dialog, editor, control, streaming and example
   tests on both Windows targets. Offscreen redraws cover 96, 144 and 192 PPI with and without dirty
-  rectangles. It checks the catalogue, generated datasets, maps, projections and compressed files.
+  rectangles. The VCL hover test sends mouse moves to an inactive offscreen window and checks
+  that the chart presents its background and tooltip together in both redraw modes.
+  The suite also checks the catalogue, generated datasets, maps, projections and compressed files.
   Pass `--all-examples` to render all converted entries in each Windows gallery.
   The pixel comparison covers ten complete gallery charts in light and dark modes.
   Add `--pcp` to compare them and all chart theme tokens against a fresh Lazarus run on the same desktop.

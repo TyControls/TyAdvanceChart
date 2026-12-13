@@ -108,7 +108,7 @@ def check_host(args, root, fw, bits, tokens, values):
              f'framework/form_{fw}', 'framework/gallery_form']
     tests.append('canvas/fmx_text' if fw == 'fmx' else 'dialogs/optioneditor')
     if fw == 'vcl':
-        tests.extend(['framework/gallery_index', 'framework/gallery_data'])
+        tests.extend(['framework/vcl_hover', 'framework/gallery_index', 'framework/gallery_data'])
     for test in tests:
         folder, name = test.split('/')
         source = DELPHI / 'tests' / folder / f'tyadvchart_{name}.dpr'

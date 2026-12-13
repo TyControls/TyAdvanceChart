@@ -16,6 +16,7 @@
     <DCC_IncludePath>..\..\..\source;..\..\..\delphi\shared;..\..\..\delphi\core-delphi;$(DCC_IncludePath)</DCC_IncludePath>
     <DCC_ExeOutput>..\..\..\delphi\lib\examples\$(Platform)\$(Config)</DCC_ExeOutput>
     <DCC_DcuOutput>$(DCC_ExeOutput)\vcl</DCC_DcuOutput>
+    <Icon_MainIcon>..\..\lazarus\advchart_example.ico</Icon_MainIcon>
     <Manifest_File>$(BDS)\bin\default_app.manifest</Manifest_File>
     <AppDPIAwarenessMode>PerMonitorV2</AppDPIAwarenessMode>
     <AppEnableRuntimeThemes>true</AppEnableRuntimeThemes>

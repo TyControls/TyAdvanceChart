@@ -71,6 +71,8 @@ TyDefaultController.Mode := 'dark';  // 'light' 切回亮色
 
 ## 发布前检查
 
+VCL 图表默认在控件内启用双缓冲，整帧画好后再显示，窗体无需额外设置。[悬停测试](tests/framework/tyadvchart_vcl_hover.dpr) 在屏幕外发送鼠标移动消息，检查普通重绘和局部重绘时的提示框与背景是否一起显示。
+
 在 32 位和 64 位 IDE 分别检查两个设计期包共存、拖放、中文多行 `Option` 保存重开和编译运行。在 100%、150%、200% 缩放的实际屏幕上跨屏拖动窗体，核对文字清晰度、鼠标命中、滚轮缩放及提示框位置。自动测试覆盖了窗体流、输入事件和三种缩放下的离屏重绘。实机跨屏和设计器检查仍待完成。
 
 [构建和测试命令](README.md#checking-the-controls) · [第三方声明](../THIRD-PARTY-NOTICES.md)

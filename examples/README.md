@@ -34,6 +34,7 @@ delphi\lib\examples\Win64\Release\GalleryFMX.exe --shot pie.png default dark --e
 
 ## 共享内容
 
+- Lazarus、VCL 和 FMX 的程序共用 [Ty 应用图标](lazarus/advchart_example.ico)。Delphi 工程在编译时引用它，发布程序时不需要单独分发图标。
 - [gallery/index.json](assets/gallery/index.json) 是三个程序的目录。当前 25 个分类共 273 项，270 项带配置，另外 3 项说明了缺失原因。18 个多步示例按顺序读取帧文件，列表只显示所属示例。
 - [handlers](assets/handlers/) 保存索引读取、回调、自定义系列、投影和数据生成的 Pascal 代码。FPC 和 Delphi 直接编译同一份源码。[data](assets/data/)、[images](assets/images/) 和 [maps](assets/maps/) 存放配套资源。缺少的地图可以按界面提示自行提供。
 - [delphi/shared](delphi/shared/) 保存 VCL 和 FMX 共用的图库窗口、编辑和播放逻辑。两个 FirstChart 各自使用原生 DFM 或 FMX 窗体，独立于图库。
