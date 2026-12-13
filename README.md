@@ -1,162 +1,107 @@
 # TyAdvanceChart
 
-Lazarus 图表控件 `TTyAdvanceChart`，照 Apache ECharts 6.1 画图。配置就是 ECharts 的 option，写成 JSON 文本放进 `Option` 属性。
+[English](README.en.md) · [快速开始](#安装) · [示例图库](#示例图库) · [API 参考](docs/advancechart.md)
 
-它是 [TyControls](https://github.com/ACTom/TyControls) 的附加包：用 BGRABitmap 自绘，坐标轴、文字、提示框跟着 TyControls 的主题换肤。
+[![Lazarus 3.0+](docs/badges/lazarus.svg)](docs/lazarus.md) [![Delphi 10.4、11、12、13](docs/badges/delphi.svg)](delphi/README.zh-CN.md) [![修改版 LGPL](docs/badges/license.svg)](COPYING.modifiedLGPL.txt)
 
-**Delphi 预览版**提供 10.4、11、12、13 四套 Windows VCL 和 FMX 工程。已用 Delphi 10.4.2、11.3、12.3 和 13.2 分别构建包和示例，并在 Win32、Win64 上测试控件。可用命令行直接编译 [VCL 示例](examples/delphi/vcl/FirstChartVcl.dproj) 或 [FMX 示例](examples/delphi/fmx/FirstChartFMX.dproj)。若要在 IDE 中打开示例窗体，请先[安装设计期包](delphi/README.zh-CN.md#安装到-ide)。
+**TyAdvanceChart 是一款原生 Object Pascal 图表控件，支持 Lazarus LCL、Delphi VCL 和 FireMonkey（FMX）。**
 
-> **English:** [README.en.md](README.en.md) · **更新日志:** [CHANGELOG.md](CHANGELOG.md)
+把 Apache ECharts 6.1 风格的 JSON 配置赋给 `TTyAdvanceChart.Option`，即可在窗体上绘制交互式图表。图表由控件直接绘制，应用无需嵌入浏览器、WebView 或 JavaScript 运行环境。
 
-![ECharts 式图表](docs/images/advchart.png)
+## 三个框架的图库
 
-| 亮色 | 暗色 |
-|---|---|
-| ![亮色](docs/gallery/advchart/main-light.png) | ![暗色](docs/gallery/advchart/main-dark.png) |
+| 框架 | 浅色 | 深色 |
+|:---|:---:|:---:|
+| Lazarus<br>**LCL** | [![Lazarus LCL 图库，浅色柱状图](docs/gallery/advchart/main-light.png)](docs/gallery/advchart/main-light.png) | [![Lazarus LCL 图库，深色柱状图](docs/gallery/advchart/main-dark.png)](docs/gallery/advchart/main-dark.png) |
+| Delphi<br>**VCL** | [![Delphi VCL 图库，浅色渐变堆叠面积图](docs/gallery/vcl/main-light.png)](docs/gallery/vcl/main-light.png) | [![Delphi VCL 图库，深色渐变堆叠面积图](docs/gallery/vcl/main-dark.png)](docs/gallery/vcl/main-dark.png) |
+| Delphi<br>**FMX** | [![Delphi FMX 图库，浅色速度仪表盘](docs/gallery/fmx/main-light.png)](docs/gallery/fmx/main-light.png) | [![Delphi FMX 图库，深色速度仪表盘](docs/gallery/fmx/main-dark.png)](docs/gallery/fmx/main-dark.png) |
 
----
+点击截图查看原图。LCL 示例会切换整个窗口的主题。VCL 和 FMX 示例只切换图表配色，周围的控件保留各自框架的外观。
 
-## 特性
+## 主要特性
 
-- **ECharts 的配置原样能用**：ECharts 的配置项手册、官方示例和网上的现成答案都能直接参考。
-- **系列**：折线、柱、饼、散点、涟漪散点、K 线、箱线、热力图、雷达、仪表盘、漏斗、象形柱、主题河流、平行坐标、关系图、和弦、树图、矩形树图、旭日图、桑基图、地图、lines、自定义系列。
-- **组件**：标题、图例、提示框、轴指示器、dataZoom、visualMap、toolbox、刷选、时间线、graphic、dataset、标注、日历、matrix、缩略图、无障碍描述（aria）。
-- **行为照 ECharts**：动画、合并更新、dispatchAction、事件、联动（connect）、导出图片。
-- **逐项核对过**：同一份 option 在 node 里跑真的 ECharts 6.1，取出布局、颜色、事件和动画的数值，再和本控件的结果比。
-- **跟着主题换肤**：切换 TyControls 的主题、皮肤和亮暗时，图表跟着变；option 里明写的颜色、字号优先。
-- **HiDPI**：按设备像素画，窗体移到 PPI 不同的显示器上时重新排版。
-- **设计期**：option 编辑器（语法高亮、按配置项自动补全、配置项参考树、实时诊断），以及系列与数据编辑器。
-- **中英文界面**，gettext `.po` 翻译。
+- **图表与数据**　从折线、柱状、饼图和 K 线，到关系图、桑基图、地图和自定义系列。用 `dataset` 组织数据，用 `visualMap` 映射颜色和大小。
+- **交互与动画**　支持提示框、图例筛选、区域缩放、刷选、时间线和多图联动。可以合并更新配置，也可以用 `dispatchAction` 触发交互。
+- **主题与导出**　图表支持 TyControls 主题、浅深色切换和高 DPI 显示。可将当前图表导出为 PNG。
+- **设计期编辑**　三套框架都能编辑和检查 `Option`。Lazarus 还提供自动补全、配置项参考树、系列与数据编辑器。
 
----
+## 开发环境
 
-## 依赖与版本
+| 框架 | 开发工具 | 目标平台 |
+|---|---|---|
+| Lazarus LCL | Lazarus 3.0+、FPC 3.2.2+ | [Windows、Linux、macOS](https://github.com/TyControls/TyControls#支持平台) |
+| Delphi VCL | Delphi 10.4、11、12、13 | Windows 32 位和 64 位 |
+| Delphi FMX | Delphi 10.4、11、12、13 | Windows 32 位和 64 位 |
 
-- 先装 TyControls，再装本项目的包。
-- TyControls 发布 4.0 之前，本项目依赖 TyControls 的 `main` 分支。
-- TyControls 发布 4.0 后，本项目改为依赖 TyControls 4.0，同时发布自己的 4.0。这是本项目的第一个正式版。
-- 从那以后，本项目的次版本自己安排，但一直兼容 TyControls 最新的稳定版。
-- TyControls 4.0 之前，本项目不发正式版，版本号一直是 3.99.0。
-
-其他依赖和 TyControls 相同：Lazarus 3.0+、FPC 3.2.2+、BGRABitmap（OPM 包名 `BGRABitmapPack`）。支持的平台和 widgetset 也和 TyControls 相同，见它的 [README](https://github.com/ACTom/TyControls#支持平台)。
-
----
+**Delphi 版目前为预览版。** 已使用 10.4.2、11.3、12.3 和 13.2 在 Win32 和 Win64 下测试。详见[各版本工程组](delphi/README.zh-CN.md)及[与 Lazarus 的功能差异](delphi/README.zh-CN.md#与-lazarus-的差别)。
 
 ## 安装
 
-**1. 装 TyControls**
+### Lazarus LCL
 
-取 TyControls 的 `main` 分支，照它 README 的「快速开始」安装 `tycontrols_dt.lpk`。
+1. 通过在线包管理器安装 `BGRABitmapPack`，再按 [TyControls 快速开始](https://github.com/TyControls/TyControls#快速开始)安装 `tycontrols_dt.lpk`。
+2. 打开 [tyadvancechart_dt.lpk](tyadvancechart_dt.lpk)，选择 **Use → Install**。Lazarus 会一并编译运行期包，然后重启 IDE。
 
-**2. 装本项目的两个包**
+[在 Lazarus 中创建图表、配置主题和部署翻译](docs/lazarus.md)
 
-| 包 | 内容 |
-|---|---|
-| `tyadvancechart.lpk` | 运行期包：控件本身 |
-| `tyadvancechart_dt.lpk` | 设计期包：注册组件、面板图标、option 编辑器、系列与数据编辑器 |
+### Delphi VCL 和 FMX
 
-Lazarus 里打开 `tyadvancechart_dt.lpk`，点 **Use → Install**，IDE 重新编译并重启。运行期包 `tyadvancechart.lpk` 作为依赖一起装上。
+只想试用时，可以直接打开并运行 [GalleryVcl](examples/delphi/vcl/GalleryVcl.dproj) 或 [GalleryFMX](examples/delphi/fmx/GalleryFMX.dproj)。图库在运行时创建图表。**用窗体设计器打开 FirstChart 前，请先安装对应的设计期包。**
 
-**3. 用起来**
+1. 按 Delphi 版本打开对应的工程组（[10.4](delphi/packages/10.4/TyAdvanceChart.groupproj)、[11](delphi/packages/11/TyAdvanceChart.groupproj)、[12](delphi/packages/12/TyAdvanceChart.groupproj) 或 [13](delphi/packages/13/TyAdvanceChart.groupproj)）。
+2. 选择 **Release**，平台按 **IDE 的位数** 选择。右键工程组执行 **Build All Projects**。使用 32 位 IDE 时，即使应用面向 Win64，也要安装 Win32 设计期包。
+3. 右键 `dclTyAdvanceChartVcl` 或 `dclTyAdvanceChartFMX`，选择 **Install**。两种框架都用就分别安装。其余六个运行期包只需编译。
 
-组件面板的 `TyControls Shapes & Charts` 页上多了 `TTyAdvanceChart`，拖到窗体上，在对象查看器里点 `Option` 的「...」写配置。
+工程使用 RAD Studio 的标准 BPL 目录。新建应用时如何设置单元搜索路径，见 [Delphi 安装指南](delphi/README.zh-CN.md#安装到-ide)。
 
-用代码建也可以：
+## 第一张图
+
+从组件面板的 **TyControls Shapes & Charts** 页把 `TTyAdvanceChart` 拖到窗体上，将 `Name` 设为 `Chart`。在窗体的 `OnCreate` 事件中写入下面的代码。三套框架共用同一份配置。
 
 ```pascal
-uses tyControls.AdvanceChart;
-
-var
-  Chart: TTyAdvanceChart;
-begin
-  Chart := TTyAdvanceChart.Create(Self);
-  Chart.Parent := Self;  // TTyForm 上放进 Surface
-  Chart.Align := alClient;
-  Chart.Option :=
-    '{' +
-    '  xAxis: { type: "category", data: ["一月", "二月", "三月"] },' +
-    '  yAxis: { type: "value" },' +
-    '  tooltip: { trigger: "axis" },' +
-    '  series: [{ type: "bar", data: [120, 200, 150] }]' +
-    '}';
-end;
+Chart.Option :=
+  '{"xAxis":{"type":"category","data":["一月","二月","三月"]},' +
+  '"yAxis":{"type":"value"},"tooltip":{"trigger":"axis"},' +
+  '"series":[{"type":"bar","data":[120,200,150]}]}';
 ```
 
----
+运行后会看到三根柱子。把 `"bar"` 改成 `"line"` 就能用同一组数据画折线图。也可以点击对象查看器中 `Option` 旁的省略号，直接编辑 JSON。
 
-## 示例
+## 示例图库
 
-三个框架共用[同一份图库](examples/assets/gallery/index.json)，共 25 类、273 个条目。270 个配置可以加载，另外 3 个条目会说明未收录的原因。可按分类浏览、编辑 Option、检查诊断、播放多步示例、切换主题和导出 PNG。
+三个框架共用[同一份索引](examples/assets/gallery/index.json)。25 个分类共 273 个条目，其中 270 个带有可加载的配置，另 3 个注明了未收录原因。图库支持编辑配置、查看诊断、播放多步示例和导出 PNG。
 
 | 框架 | 完整图库 | 入门示例 |
 |---|---|---|
-| Lazarus | [advchart_example.lpi](examples/lazarus/advchart_example.lpi) | [用代码建图](#安装) |
-| Delphi VCL | [GalleryVcl.dproj](examples/delphi/vcl/GalleryVcl.dproj) | [FirstChartVcl.dproj](examples/delphi/vcl/FirstChartVcl.dproj) |
-| Delphi FMX | [GalleryFMX.dproj](examples/delphi/fmx/GalleryFMX.dproj) | [FirstChartFMX.dproj](examples/delphi/fmx/FirstChartFMX.dproj) |
+| Lazarus LCL | [LCL 图库](examples/lazarus/advchart_example.lpi) | [Pascal 示例](docs/lazarus.md#用代码创建图表) |
+| Delphi VCL | [Gallery](examples/delphi/vcl/GalleryVcl.dproj) | [FirstChart](examples/delphi/vcl/FirstChartVcl.dproj) |
+| Delphi FMX | [Gallery](examples/delphi/fmx/GalleryFMX.dproj) | [FirstChart](examples/delphi/fmx/FirstChartFMX.dproj) |
 
-安装 Lazarus 的两个包后运行 `lazbuild examples/lazarus/advchart_example.lpi`。Delphi 工程自带源码搜索路径。详见[示例构建和运行说明](examples/README.md)。
+下面是 FMX 图库导出的九个示例。点击图表名称查看对应的 JSON 配置。
 
-示例只带不含国界的地图：美国、瑞士、冰岛，和三张 SVG。要用 `china`、`world`、`HK` 地图的几个示例会说明缺了地图；把同名文件放进 `examples/assets/maps/`，示例就会用它。
+| [堆叠面积图](examples/assets/gallery/area-stack-gradient.json)<br><picture><source media="(prefers-color-scheme: dark)" srcset="docs/gallery/charts/area-stack-gradient-dark.png"><img src="docs/gallery/charts/area-stack-gradient-light.png" alt="堆叠面积图" width="270"></picture> | [圆角柱状图](examples/assets/gallery/bar-stack-borderRadius.json)<br><picture><source media="(prefers-color-scheme: dark)" srcset="docs/gallery/charts/bar-stack-borderRadius-dark.png"><img src="docs/gallery/charts/bar-stack-borderRadius-light.png" alt="圆角柱状图" width="270"></picture> | [环形图](examples/assets/gallery/pie-borderRadius.json)<br><picture><source media="(prefers-color-scheme: dark)" srcset="docs/gallery/charts/pie-borderRadius-dark.png"><img src="docs/gallery/charts/pie-borderRadius-light.png" alt="环形图" width="270"></picture> |
+|:---:|:---:|:---:|
+| [K 线图](examples/assets/gallery/candlestick-sh-2015.json)<br><picture><source media="(prefers-color-scheme: dark)" srcset="docs/gallery/charts/candlestick-sh-2015-dark.png"><img src="docs/gallery/charts/candlestick-sh-2015-light.png" alt="K 线图" width="270"></picture> | [雷达图](examples/assets/gallery/radar.json)<br><picture><source media="(prefers-color-scheme: dark)" srcset="docs/gallery/charts/radar-dark.png"><img src="docs/gallery/charts/radar-light.png" alt="雷达图" width="270"></picture> | [仪表盘](examples/assets/gallery/gauge-stage.json)<br><picture><source media="(prefers-color-scheme: dark)" srcset="docs/gallery/charts/gauge-stage-dark.png"><img src="docs/gallery/charts/gauge-stage-light.png" alt="仪表盘" width="270"></picture> |
+| [关系图](examples/assets/gallery/graph.json)<br><picture><source media="(prefers-color-scheme: dark)" srcset="docs/gallery/charts/graph-dark.png"><img src="docs/gallery/charts/graph-light.png" alt="关系图" width="270"></picture> | [桑基图](examples/assets/gallery/sankey-simple.json)<br><picture><source media="(prefers-color-scheme: dark)" srcset="docs/gallery/charts/sankey-simple-dark.png"><img src="docs/gallery/charts/sankey-simple-light.png" alt="桑基图" width="270"></picture> | [热力图](examples/assets/gallery/heatmap-cartesian.json)<br><picture><source media="(prefers-color-scheme: dark)" srcset="docs/gallery/charts/heatmap-cartesian-dark.png"><img src="docs/gallery/charts/heatmap-cartesian-light.png" alt="热力图" width="270"></picture> |
 
----
+如需移动程序或补充 `china`、`world`、`HK` 等地图，请参阅[示例运行说明](examples/README.md)和[共享资源说明](examples/README.md#共享内容)。
 
-## 文档
+## ECharts 兼容性
 
-| 文档 | 内容 |
-|---|---|
-| [docs/advancechart.md](docs/advancechart.md) | API 参考：用法、属性、事件、函数型选项、图片与地图、键盘与无障碍、设计期、HiDPI |
-| [与 ECharts 的差异](docs/advancechart.md#12-与-echarts-的差异) | 同一份文档的第 12 节 |
-| [CHANGELOG.md](CHANGELOG.md) | 更新日志 |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | 报告问题、提交代码 |
-| [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) | 第三方材料的许可 |
+项目以 Apache ECharts 6.1 为参考。[对照测试](tools/advchart-oracle/)在 Node.js 中运行 ECharts，再把同一份配置在两端产生的布局、颜色、事件和动画数值逐项比较。使用控件的应用无需安装 Node.js。
 
----
+`Option` 接收 JSON 文本。带 JavaScript 函数的示例需要把回调改写成 [Pascal 方法](docs/advancechart.md#6-函数型选项)，再通过 `@名称` 引用。有关文本度量、动画和其他行为的差异，见[与 ECharts 的差异](docs/advancechart.md#12-与-echarts-的差异)。
 
-## 主题
+## 文档与参与
 
-- 图表的令牌和主题键写在 `themes/advchart.tycss`。
-- 程序启动时，包把这份样式注册进 TyControls 主题的基础层，所以每个内置主题和皮肤都带着它。
-- 自己的主题里可以改写这些令牌和键，写法和 TyControls 的其他控件一样。
+- [API 参考](docs/advancechart.md)涵盖属性、事件、地图、图片、键盘操作与设计期功能，平台相关说明以 LCL 为主。
+- [Lazarus 指南](docs/lazarus.md)和 [Delphi 指南](delphi/README.zh-CN.md)分别介绍安装、主题和各框架的使用细节。
+- [提交问题或建议](https://github.com/TyControls/TyAdvanceChart/issues) · [贡献指南](CONTRIBUTING.md) · [更新日志](CHANGELOG.md)
 
-TyControls 的主题编辑器（`tools/themebuilder`）是独立程序，不链接本项目。要它认得图表的令牌和主题键，二选一：
+## 与 TyControls 的关系
 
-- 把 `themes/advchart.tycss` 复制到主题编辑器程序旁边的 `addons\` 文件夹，下次启动时自动载入；
-- 或者在主题编辑器的「文件」菜单里点「载入附加包样式…」，选中 `themes/advchart.tycss`。
+TyAdvanceChart 从 [TyControls](https://github.com/TyControls/TyControls) 拆分出来，三个框架共用图表核心。LCL 版依赖 TyControls 和 BGRABitmap。Delphi 工程已包含所需的 [TyControls 核心源码](delphi/core/README.md)，无需另装 Lazarus 的控件包。
 
----
+## 许可与致谢
 
-## 界面语言
-
-图表有自己的翻译目录，和 TyControls 的分开。程序启动时多加一行：
-
-```pascal
-uses ..., LCLTranslator;
-
-SetDefaultLang('', LangDir);                                                        // 应用
-TranslateUnitResourceStringsEx('', LangDir, 'tycontrols', 'tyControls.StrConsts');  // TyControls
-TranslateUnitResourceStringsEx('', LangDir, 'tycontrols_advancechart',
-  'tyControls.AdvanceChart.StrConsts');                                             // 图表
-```
-
-部署时：
-
-- 把 `languages/tycontrols.advancechart.strconsts.<语言>.po` 改名成 `tycontrols_advancechart.<语言>.po`。
-- 它和 TyControls 的 `tycontrols.<语言>.po`、应用自己的 `.po` 放在同一个 `languages/` 目录。
-- 第三个参数必须是 `'tycontrols_advancechart'`，不能带点：LCL 会把点号后面当扩展名剥掉。
-- 第四个参数是真实单元名 `tyControls.AdvanceChart.StrConsts`。
-
-完整示例见 [examples/lazarus/advchart_example.lpr](examples/lazarus/advchart_example.lpr)。
-
----
-
-## 参与
-
-问题和建议提在 [GitHub](https://github.com/TyControls/TyAdvanceChart/issues)，做法见 [CONTRIBUTING.md](CONTRIBUTING.md)。
-
----
-
-## 许可
-
-修改版 LGPL，和 TyControls、FPC RTL、LCL、BGRABitmap 相同：可以静态链接进闭源商业软件分发；修改本项目的源码时，修改部分要以同样的许可开放。
-
-完整条款见 [COPYING.modifiedLGPL.txt](COPYING.modifiedLGPL.txt) 与 [COPYING.LGPL.txt](COPYING.LGPL.txt)。图表所移植的 ECharts、ZRender 源码的许可，以及示例里的 ECharts 示例配置、地图和 d3-geo 移植代码的许可，都在 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) 里。
+TyAdvanceChart 采用[修改版 LGPL](COPYING.modifiedLGPL.txt)，详见 [LGPL 正文](COPYING.LGPL.txt)及链接例外条款。感谢 Apache ECharts 和 ZRender 项目。移植代码、示例、地图和其他第三方材料的来源与许可见[第三方声明](THIRD-PARTY-NOTICES.md)。

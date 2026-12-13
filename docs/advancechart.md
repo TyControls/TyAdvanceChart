@@ -2,7 +2,7 @@
 
 ## 1. 概述
 
-`TTyAdvanceChart` 照 Apache ECharts 6.1 的 option 画图。配置就是 ECharts 的 option，写成 JSON 文本放进 `Option` 属性。ECharts 的配置项手册、示例和网上的现成答案都能直接用。
+`TTyAdvanceChart` 使用 Apache ECharts 6.1 风格的配置，将 JSON 文本赋给 `Option` 即可绘图。移植带 JavaScript 函数的示例时，请参考[函数型选项](#6-函数型选项)。本文的窗体和设计期说明以 Lazarus LCL 为主，VCL 和 FMX 用户请同时参阅 [Delphi 指南](../delphi/README.zh-CN.md)。
 
 - 系列：折线、柱、饼、散点、涟漪散点、K 线、箱线、热力图、雷达、仪表盘、漏斗、象形柱、主题河流、平行坐标、关系图、和弦、树图、矩形树图、旭日图、桑基图、地图、lines、自定义系列。
 - 组件：标题、图例、提示框、轴指示器、dataZoom、visualMap、toolbox、刷选、时间线、graphic、dataset、标注（markPoint / markLine / markArea）、日历、matrix、缩略图、无障碍描述（aria）。

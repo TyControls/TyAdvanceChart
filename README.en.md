@@ -1,165 +1,107 @@
 # TyAdvanceChart
 
-`TTyAdvanceChart` is a chart control for Lazarus that draws the way Apache ECharts 6.1 does. Its configuration is an ECharts option, written as JSON text in the `Option` property.
+[中文](README.md) · [Quick start](#installation) · [Example gallery](#example-gallery) · [API reference](docs/advancechart.md)
 
-It is an add-on package for [TyControls](https://github.com/ACTom/TyControls): it is drawn with BGRABitmap, and its axes, text and tooltips follow the TyControls theme.
+[![Lazarus 3.0+](docs/badges/lazarus.svg)](docs/lazarus.en.md) [![Delphi 10.4, 11, 12 and 13](docs/badges/delphi.svg)](delphi/README.md) [![Modified LGPL](docs/badges/license.svg)](COPYING.modifiedLGPL.txt)
 
-**Delphi preview** provides Windows VCL and FMX projects for Delphi 10.4, 11, 12 and 13. We built the packages and examples and tested the controls on Win32 and Win64 with Delphi 10.4.2, 11.3, 12.3 and 13.2. Build the [VCL example](examples/delphi/vcl/FirstChartVcl.dproj) or [FMX example](examples/delphi/fmx/FirstChartFMX.dproj) from the command line. [Install the design packages](delphi/README.md#install-the-packages) before opening the example forms in the IDE.
+**TyAdvanceChart is a native Object Pascal chart control for Lazarus LCL, Delphi VCL and FireMonkey (FMX).**
 
-> **中文:** [README.md](README.md) · **Changelog:** [CHANGELOG.en.md](CHANGELOG.en.md)
+Assign an Apache ECharts 6.1-style JSON configuration to `TTyAdvanceChart.Option` to draw an interactive chart on a form. The control renders the chart directly, so your application needs no browser, WebView or JavaScript runtime.
 
-![An ECharts-style chart](docs/images/advchart.png)
+## Gallery screenshots
 
-| Light | Dark |
-|---|---|
-| ![Light](docs/gallery/advchart/main-light.png) | ![Dark](docs/gallery/advchart/main-dark.png) |
+| Framework | Light | Dark |
+|:---|:---:|:---:|
+| Lazarus<br>**LCL** | [![Lazarus LCL gallery, bar chart in light mode](docs/gallery/advchart/main-light.png)](docs/gallery/advchart/main-light.png) | [![Lazarus LCL gallery, bar chart in dark mode](docs/gallery/advchart/main-dark.png)](docs/gallery/advchart/main-dark.png) |
+| Delphi<br>**VCL** | [![Delphi VCL gallery, gradient stacked area chart in light mode](docs/gallery/vcl/main-light.png)](docs/gallery/vcl/main-light.png) | [![Delphi VCL gallery, gradient stacked area chart in dark mode](docs/gallery/vcl/main-dark.png)](docs/gallery/vcl/main-dark.png) |
+| Delphi<br>**FMX** | [![Delphi FMX gallery, speed gauge in light mode](docs/gallery/fmx/main-light.png)](docs/gallery/fmx/main-light.png) | [![Delphi FMX gallery, speed gauge in dark mode](docs/gallery/fmx/main-dark.png)](docs/gallery/fmx/main-dark.png) |
 
----
+Click a screenshot to see it at full size. The LCL gallery switches the theme of the entire window. The VCL and FMX galleries switch the chart colours and keep the surrounding controls in their framework's style.
 
 ## Features
 
-- **ECharts options work as they are**: the ECharts option reference, the official examples and answers found online all apply.
-- **Series**: line, bar, pie, scatter, effect scatter, candlestick, boxplot, heatmap, radar, gauge, funnel, pictorial bar, theme river, parallel, graph, chord, tree, treemap, sunburst, sankey, map, lines and custom series.
-- **Components**: title, legend, tooltip, axis pointer, dataZoom, visualMap, toolbox, brush, timeline, graphic, dataset, markers, calendar, matrix, thumbnail and the aria description.
-- **ECharts behaviour**: animation, merged updates, dispatchAction, events, connect and image export.
-- **Checked item by item**: the same option runs in the real ECharts 6.1 under node; its layout, colours, events and animation values are compared with this control's.
-- **Themed**: the chart follows TyControls' themes, skins and light/dark modes; colours and font sizes written in the option win.
-- **HiDPI**: drawn in device pixels, and laid out again when the form moves to a display with another PPI.
-- **Design time**: an option editor (syntax highlighting, completion from the option reference, the reference tree, live diagnostics) and a series and data editor.
-- **English and Chinese UI**, translated with gettext `.po` files.
+- **Charts and data** — Plot lines, bars, pies and candlesticks, or explore graphs, Sankey diagrams, maps and custom series. Organise data with `dataset` and map values to colours and sizes with `visualMap`.
+- **Interaction and animation** — Use tooltips, legend filtering, zoom, brushing, timelines and linked charts. Merge changes into an existing chart or trigger an interaction with `dispatchAction`.
+- **Appearance and export** — Use TyControls themes, switch between light and dark modes, render on high-DPI displays and save a chart as a PNG.
+- **Design time** — Edit and validate `Option` in all three frameworks. Lazarus also offers completion, an option reference tree and editors for series and data.
 
----
+## Supported environments
 
-## Dependencies and versions
+| Framework | Tools | Targets |
+|---|---|---|
+| Lazarus LCL | Lazarus 3.0+, FPC 3.2.2+ | [Windows, Linux and macOS](https://github.com/TyControls/TyControls/blob/main/README.en.md#supported-platforms) |
+| Delphi VCL | Delphi 10.4, 11, 12 and 13 | Windows 32-bit and 64-bit |
+| Delphi FMX | Delphi 10.4, 11, 12 and 13 | Windows 32-bit and 64-bit |
 
-- Install TyControls first, then this project's packages.
-- Until TyControls releases 4.0, this project depends on TyControls' `main` branch.
-- When TyControls 4.0 is out, this project depends on TyControls 4.0 and releases its own 4.0, its first formal release.
-- After that, this project's minor versions are its own, but it stays compatible with the latest stable TyControls.
-- There is no formal release of this project before TyControls 4.0; its version stays 3.99.0 until then.
-
-The other requirements are the same as TyControls': Lazarus 3.0+, FPC 3.2.2+ and BGRABitmap (the OPM package `BGRABitmapPack`). The supported platforms and widgetsets are the same as TyControls' too; see its [README](https://github.com/ACTom/TyControls/blob/main/README.en.md#supported-platforms).
-
----
+**Delphi support is in preview.** We tested Win32 and Win64 with Delphi 10.4.2, 11.3, 12.3 and 13.2. See the [project groups by version](delphi/README.md) and [differences from Lazarus](delphi/README.md#options-themes-and-images).
 
 ## Installation
 
-**1. Install TyControls**
+### Lazarus LCL
 
-Take TyControls' `main` branch and install `tycontrols_dt.lpk` as its README's "Quick start" describes.
+1. Install `BGRABitmapPack` through the Online Package Manager. Follow the [TyControls quick start](https://github.com/TyControls/TyControls/blob/main/README.en.md#quick-start) to install `tycontrols_dt.lpk`.
+2. Open [tyadvancechart_dt.lpk](tyadvancechart_dt.lpk) and select **Use → Install**. Lazarus builds the runtime package as a dependency and restarts the IDE.
 
-**2. Install this project's two packages**
+[Create a chart in code, customise themes and deploy translations](docs/lazarus.en.md)
 
-| Package | Contents |
-|---|---|
-| `tyadvancechart.lpk` | Runtime package: the control |
-| `tyadvancechart_dt.lpk` | Design-time package: component registration, palette icon, option editor, series and data editor |
+### Delphi VCL and FMX
 
-Open `tyadvancechart_dt.lpk` in Lazarus and click **Use → Install**; the IDE rebuilds and restarts. The runtime package `tyadvancechart.lpk` installs with it as a dependency.
+To try the control, open and run [GalleryVcl](examples/delphi/vcl/GalleryVcl.dproj) or [GalleryFMX](examples/delphi/fmx/GalleryFMX.dproj). Both create the chart at runtime. **Install the matching design package before opening a FirstChart form in the designer.**
 
-**3. Use it**
+1. Open the project group for your version of Delphi — [10.4](delphi/packages/10.4/TyAdvanceChart.groupproj), [11](delphi/packages/11/TyAdvanceChart.groupproj), [12](delphi/packages/12/TyAdvanceChart.groupproj) or [13](delphi/packages/13/TyAdvanceChart.groupproj).
+2. Select **Release** and the **IDE architecture**. Right-click the group and select **Build All Projects**. A 32-bit IDE needs Win32 design packages even if your application targets Win64.
+3. Right-click `dclTyAdvanceChartVcl` or `dclTyAdvanceChartFMX` and choose **Install**. Install both if you use both frameworks. The six runtime packages only need to be built.
 
-`TTyAdvanceChart` is on the `TyControls Shapes & Charts` page of the component palette. Drop it on a form and click the "..." of `Option` in the Object Inspector to write the configuration.
+Packages go to the standard RAD Studio BPL directories. See the [Delphi installation guide](delphi/README.md#install-the-packages) for unit search paths in new projects.
 
-Or create it in code:
+## Your first chart
+
+Drop `TTyAdvanceChart` from **TyControls Shapes & Charts** onto a form and set its `Name` to `Chart`. Add the following code to the form's `OnCreate` handler. The same configuration works in all three frameworks.
 
 ```pascal
-uses tyControls.AdvanceChart;
-
-var
-  Chart: TTyAdvanceChart;
-begin
-  Chart := TTyAdvanceChart.Create(Self);
-  Chart.Parent := Self;  // on a TTyForm, put it on Surface
-  Chart.Align := alClient;
-  Chart.Option :=
-    '{' +
-    '  xAxis: { type: "category", data: ["Jan", "Feb", "Mar"] },' +
-    '  yAxis: { type: "value" },' +
-    '  tooltip: { trigger: "axis" },' +
-    '  series: [{ type: "bar", data: [120, 200, 150] }]' +
-    '}';
-end;
+Chart.Option :=
+  '{"xAxis":{"type":"category","data":["Jan","Feb","Mar"]},' +
+  '"yAxis":{"type":"value"},"tooltip":{"trigger":"axis"},' +
+  '"series":[{"type":"bar","data":[120,200,150]}]}';
 ```
 
----
+Run the application to see three bars. Change `"bar"` to `"line"` to plot the same data as a line. You can also click the ellipsis next to `Option` in the Object Inspector to edit the JSON directly.
 
-## Example
+## Example gallery
 
-All three frameworks share [one gallery index](examples/assets/gallery/index.json) with 273 entries in 25 categories.
-The browsers load 270 options and explain the other three entries. Browse by category, edit the option,
-inspect diagnostics, play sequences, change themes and export PNG files.
+All three frameworks share [one index](examples/assets/gallery/index.json) with 273 entries in 25 categories. You can load 270 configurations. The other three entries explain why they were omitted. Edit options, inspect diagnostics, play sequences and export PNGs in the gallery.
 
-| Framework | Full gallery | First chart |
+| Framework | Gallery | First chart |
 |---|---|---|
-| Lazarus | [advchart_example.lpi](examples/lazarus/advchart_example.lpi) | [Code sample](#installation) |
-| Delphi VCL | [GalleryVcl.dproj](examples/delphi/vcl/GalleryVcl.dproj) | [FirstChartVcl.dproj](examples/delphi/vcl/FirstChartVcl.dproj) |
-| Delphi FMX | [GalleryFMX.dproj](examples/delphi/fmx/GalleryFMX.dproj) | [FirstChartFMX.dproj](examples/delphi/fmx/FirstChartFMX.dproj) |
+| Lazarus LCL | [LCL gallery](examples/lazarus/advchart_example.lpi) | [Pascal example](docs/lazarus.en.md#create-a-chart-in-code) |
+| Delphi VCL | [Gallery](examples/delphi/vcl/GalleryVcl.dproj) | [FirstChart](examples/delphi/vcl/FirstChartVcl.dproj) |
+| Delphi FMX | [Gallery](examples/delphi/fmx/GalleryFMX.dproj) | [FirstChart](examples/delphi/fmx/FirstChartFMX.dproj) |
 
-With the Lazarus packages installed, run `lazbuild examples/lazarus/advchart_example.lpi`.
-Delphi projects include their source search paths. See [Delphi build instructions](delphi/README.md).
+The FMX gallery exported these nine charts. Click a chart name to see its JSON configuration.
 
-The example ships only maps without national borders: the USA, Switzerland, Iceland and three SVG maps. The few examples that ask for the `china`, `world` or `HK` map say the map is missing; save a file under that name in `examples/assets/maps/` and the example uses it.
+| [Stacked area](examples/assets/gallery/area-stack-gradient.json)<br><picture><source media="(prefers-color-scheme: dark)" srcset="docs/gallery/charts/area-stack-gradient-dark.png"><img src="docs/gallery/charts/area-stack-gradient-light.png" alt="Stacked area" width="270"></picture> | [Rounded bars](examples/assets/gallery/bar-stack-borderRadius.json)<br><picture><source media="(prefers-color-scheme: dark)" srcset="docs/gallery/charts/bar-stack-borderRadius-dark.png"><img src="docs/gallery/charts/bar-stack-borderRadius-light.png" alt="Rounded bars" width="270"></picture> | [Doughnut](examples/assets/gallery/pie-borderRadius.json)<br><picture><source media="(prefers-color-scheme: dark)" srcset="docs/gallery/charts/pie-borderRadius-dark.png"><img src="docs/gallery/charts/pie-borderRadius-light.png" alt="Doughnut" width="270"></picture> |
+|:---:|:---:|:---:|
+| [Candlesticks](examples/assets/gallery/candlestick-sh-2015.json)<br><picture><source media="(prefers-color-scheme: dark)" srcset="docs/gallery/charts/candlestick-sh-2015-dark.png"><img src="docs/gallery/charts/candlestick-sh-2015-light.png" alt="Candlesticks" width="270"></picture> | [Radar](examples/assets/gallery/radar.json)<br><picture><source media="(prefers-color-scheme: dark)" srcset="docs/gallery/charts/radar-dark.png"><img src="docs/gallery/charts/radar-light.png" alt="Radar" width="270"></picture> | [Gauge](examples/assets/gallery/gauge-stage.json)<br><picture><source media="(prefers-color-scheme: dark)" srcset="docs/gallery/charts/gauge-stage-dark.png"><img src="docs/gallery/charts/gauge-stage-light.png" alt="Gauge" width="270"></picture> |
+| [Graph](examples/assets/gallery/graph.json)<br><picture><source media="(prefers-color-scheme: dark)" srcset="docs/gallery/charts/graph-dark.png"><img src="docs/gallery/charts/graph-light.png" alt="Graph" width="270"></picture> | [Sankey](examples/assets/gallery/sankey-simple.json)<br><picture><source media="(prefers-color-scheme: dark)" srcset="docs/gallery/charts/sankey-simple-dark.png"><img src="docs/gallery/charts/sankey-simple-light.png" alt="Sankey" width="270"></picture> | [Heatmap](examples/assets/gallery/heatmap-cartesian.json)<br><picture><source media="(prefers-color-scheme: dark)" srcset="docs/gallery/charts/heatmap-cartesian-dark.png"><img src="docs/gallery/charts/heatmap-cartesian-light.png" alt="Heatmap" width="270"></picture> |
 
----
+If you move a gallery executable, put [assets](examples/assets/) beside it. Supply missing `china`, `world` or `HK` maps as `<name>.json` or `<name>.geo.json` in [assets/maps](examples/assets/maps/). See the [example guide](examples/README.md) (in Chinese).
 
-## Documentation
+## ECharts compatibility
 
-| Document | Contents |
-|---|---|
-| [docs/advancechart.md](docs/advancechart.md) | API reference, in Chinese: usage, properties, events, function-valued options, images and maps, keyboard and accessibility, design time, HiDPI |
-| [Differences from ECharts](docs/advancechart.md#12-与-echarts-的差异) | Section 12 of the same document |
-| [CHANGELOG.en.md](CHANGELOG.en.md) | Changelog |
-| [CONTRIBUTING.en.md](CONTRIBUTING.en.md) | Reporting problems, contributing code |
-| [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) | Licences of third-party material |
+TyAdvanceChart targets Apache ECharts 6.1. The [comparison tools](tools/advchart-oracle/) run ECharts in Node.js to check layout, colours, events and animation values for the same configuration. Applications using the control do not require Node.js.
 
----
+`Option` accepts JSON text. To port an example with JavaScript callbacks, register [Pascal methods](docs/advancechart.md#6-函数型选项) and refer to them by `@name`. The Chinese API reference lists [differences from ECharts](docs/advancechart.md#12-与-echarts-的差异) in text measurement, animation and other behaviour.
 
-## Themes
+## Documentation and contributions
 
-- The chart's tokens and theme keys are in `themes/advchart.tycss`.
-- At start-up the package registers these styles in the base layer of the TyControls themes, so every built-in theme and skin carries them.
-- Your own theme can override these tokens and keys the same way as for any other TyControls control.
+- The [API reference](docs/advancechart.md) covers properties, events, maps, images, keyboard navigation and design time. It is in Chinese and uses LCL for platform-specific details.
+- The [Lazarus guide](docs/lazarus.en.md) and [Delphi guide](delphi/README.md) cover installation, themes and framework-specific features.
+- [Report an issue or suggest a feature](https://github.com/TyControls/TyAdvanceChart/issues) · [Contributing](CONTRIBUTING.en.md) · [Changelog](CHANGELOG.en.md)
 
-The TyControls theme builder (`tools/themebuilder`) is a separate program and does not link this project. To make it know the chart's tokens and theme keys, either:
+## Relationship to TyControls
 
-- copy `themes/advchart.tycss` into the `addons\` folder next to the theme builder's executable; it loads at the next start;
-- or choose **Load add-on styles…** in the theme builder's **File** menu and pick `themes/advchart.tycss`.
+TyAdvanceChart began as part of [TyControls](https://github.com/TyControls/TyControls). All three frameworks share the chart engine. The LCL control depends on TyControls and BGRABitmap. The Delphi projects include the required [TyControls core units](delphi/core/README.md), so Delphi users can build them without installing Lazarus packages.
 
----
+## License and credits
 
-## UI language
-
-The chart has a translation catalogue of its own, separate from TyControls'. Add one line at start-up:
-
-```pascal
-uses ..., LCLTranslator;
-
-SetDefaultLang('', LangDir);                                                        // your app
-TranslateUnitResourceStringsEx('', LangDir, 'tycontrols', 'tyControls.StrConsts');  // TyControls
-TranslateUnitResourceStringsEx('', LangDir, 'tycontrols_advancechart',
-  'tyControls.AdvanceChart.StrConsts');                                             // the chart
-```
-
-To deploy:
-
-- Rename `languages/tycontrols.advancechart.strconsts.<lang>.po` to `tycontrols_advancechart.<lang>.po`.
-- Put it in the same `languages/` folder as TyControls' `tycontrols.<lang>.po` and your app's own `.po` files.
-- The third argument must be `'tycontrols_advancechart'`, with no dot: LCL strips everything after a dot as an extension.
-- The fourth argument is the real unit name, `tyControls.AdvanceChart.StrConsts`.
-
-Full example: [examples/lazarus/advchart_example.lpr](examples/lazarus/advchart_example.lpr).
-
----
-
-## Contributing
-
-Report problems and ideas on [GitHub](https://github.com/TyControls/TyAdvanceChart/issues); see [CONTRIBUTING.en.md](CONTRIBUTING.en.md).
-
----
-
-## License
-
-Modified LGPL, the same license as TyControls, the FPC RTL, LCL and BGRABitmap: you may statically link the chart into closed-source commercial applications; modifications to this project's own source must be released under the same license.
-
-Full terms: [COPYING.modifiedLGPL.txt](COPYING.modifiedLGPL.txt) and [COPYING.LGPL.txt](COPYING.LGPL.txt). The licences of the ECharts and ZRender code the chart is ported from, and of the ECharts example configurations, the maps and the d3-geo port in the example, are in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+TyAdvanceChart uses the [modified LGPL](COPYING.modifiedLGPL.txt). See the [LGPL text](COPYING.LGPL.txt) and the linking exception for details. Thanks to the Apache ECharts and ZRender projects. The [third-party notices](THIRD-PARTY-NOTICES.md) cover the ported code, examples, maps and other third-party materials.

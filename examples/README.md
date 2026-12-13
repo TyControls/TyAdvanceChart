@@ -2,7 +2,7 @@
 
 | 框架 | 完整图库 | 最小示例 |
 | --- | --- | --- |
-| Lazarus LCL | [advchart_example.lpi](lazarus/advchart_example.lpi) | [安装及代码示例](../README.md#安装) |
+| Lazarus LCL | [advchart_example.lpi](lazarus/advchart_example.lpi) | [安装及代码示例](../docs/lazarus.md) |
 | Delphi VCL | [GalleryVcl.dproj](delphi/vcl/GalleryVcl.dproj) | [FirstChartVcl.dproj](delphi/vcl/FirstChartVcl.dproj) |
 | Delphi FMX | [GalleryFMX.dproj](delphi/fmx/GalleryFMX.dproj) | [FirstChartFMX.dproj](delphi/fmx/FirstChartFMX.dproj) |
 
@@ -38,7 +38,7 @@ delphi\lib\13\examples\Win64\Release\GalleryFMX.exe --shot pie.png default dark 
 
 - Lazarus、VCL 和 FMX 的程序共用 [Ty 应用图标](lazarus/advchart_example.ico)。Delphi 工程在编译时引用它，发布程序时不需要单独分发图标。
 - [gallery/index.json](assets/gallery/index.json) 是三个程序的目录。当前 25 个分类共 273 项，270 项带配置，另外 3 项说明了缺失原因。18 个多步示例按顺序读取帧文件，列表只显示所属示例。
-- [handlers](assets/handlers/) 保存索引读取、回调、自定义系列、投影和数据生成的 Pascal 代码。FPC 和 Delphi 直接编译同一份源码。[data](assets/data/)、[images](assets/images/) 和 [maps](assets/maps/) 存放配套资源。缺少的地图可以按界面提示自行提供。
+- [handlers](assets/handlers/) 保存索引读取、回调、自定义系列、投影和数据生成的 Pascal 代码。FPC 和 Delphi 直接编译同一份源码。[data](assets/data/)、[images](assets/images/) 和 [maps](assets/maps/) 存放配套资源。图库附带美国、瑞士、冰岛的地图和三张 SVG。使用 `china`、`world` 或 `HK` 的示例会提示缺少地图。将 `<名称>.json` 或 `<名称>.geo.json` 放入 [assets/maps](assets/maps/) 后重新运行即可。
 - [delphi/shared](delphi/shared/) 保存 VCL 和 FMX 共用的图库窗口、编辑和播放逻辑。两个 FirstChart 各自使用原生 DFM 或 FMX 窗体，独立于图库。
 
 ## 回归测试
