@@ -20,7 +20,7 @@ unit test.advchart.treeinteract;
   where the normal one put it. Its lifted fill, a theme colour, likewise. }
 interface
 uses Classes, SysUtils, Math, fpcunit, testregistry, fpjson, jsonparser,
-     Controls, Graphics, Forms, BGRABitmap, BGRABitmapTypes,
+     Controls, Graphics, Forms, LCLType, LCLIntf, LMessages, BGRABitmap, BGRABitmapTypes,
      tyControls.Controller,
      tyControls.AdvanceChart.Types, tyControls.AdvanceChart.Paint, tyControls.AdvanceChart.Shape,
      tyControls.AdvanceChart.Color, tyControls.AdvanceChart.Graph, tyControls.AdvanceChart.Tooltip,
@@ -53,6 +53,11 @@ type
     { the row a hover step is over, or -1 }
     FHoverRow: Integer;
     FHoverLabelsPassed: Integer;
+    { the press TestAClickThroughTheWidgetsetIsAClick repeats inside OnMouseUp }
+    FNestAt: PtrInt;
+    FNest: Boolean;
+    procedure PressAgainAndLoseTheMouse(Sender: TObject; Button: TMouseButton;
+      Shift: TShiftState; X, Y: Integer);
     procedure Miss(const AWhat: string);
     procedure CompareState(AState: TJSONObject);
     procedure CompareHover(AHover: TJSONObject; AScale: Double);
@@ -66,6 +71,7 @@ type
     procedure TestTheHoverAsUpstream;
     procedure TestTheTooltipAsUpstream;
     procedure TestPressOnTheLabelReleaseOnTheDiscIsNoClick;
+    procedure TestAClickThroughTheWidgetsetIsAClick;
   end;
 
 implementation
@@ -764,6 +770,85 @@ begin
     FChart.Down(Round(cx) - 13, Round(cy));
     FChart.Up(Round(cx) - 10, Round(cy));
     AssertEquals('label then label is a click', 1, FChart.Events.Count);
+  finally
+    bmp.Free;
+  end;
+end;
+
+{ THROUGH THE WIDGETSET A RELEASE IS STILL A CLICK. Every other press in the
+  suite calls MouseDown and MouseUp itself. A real one arrives as two
+  messages, and on the second the LCL lets go of the mouse it captured on the
+  first BEFORE it calls MouseUp; Windows reports that at once
+  (LM_CAPTURECHANGED). Taken for a mouse lost mid-drag, it ended the press
+  the click was about to be judged against: no node of a tree ever toggled
+  under a real mouse. A mouse that IS taken away mid-press still ends it. }
+procedure TAdvChartTreeInteractOracleTest.PressAgainAndLoseTheMouse(Sender: TObject;
+  Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+begin
+  if not FNest then Exit;
+  FNest := False;
+  SendMessage(FChart.Handle, LM_LBUTTONDOWN, MK_LBUTTON, FNestAt);
+  ReleaseCapture;
+  SendMessage(FChart.Handle, LM_LBUTTONUP, 0, FNestAt);
+end;
+
+procedure TAdvChartTreeInteractOracleTest.TestAClickThroughTheWidgetsetIsAClick;
+const
+  { the leaf C: its toggle hides nothing, so nothing moves under the pointer }
+  cLeaf = 4;
+var
+  bmp: TBGRABitmap;
+  lst: TTyPaintList;
+  k: Integer;
+  cx, cy: Double;
+  at: LPARAM;
+begin
+  bmp := TBGRABitmap.Create(800, 600, BGRA(255, 255, 255, 255));
+  try
+    FChart.HandleNeeded;
+    FChart.Option := '{"animation":false,"series":[{"type":"tree",'
+      + '"data":[{"name":"A","children":[{"name":"B","children":[{"name":"D"}]},{"name":"C"}]}]}]}';
+    FChart.SetBounds(0, 0, 800, 600);
+    FChart.Render(bmp.Canvas, Classes.Rect(0, 0, 800, 600), 96);
+    lst := FChart.List;
+    cx := NaN;
+    cy := NaN;
+    for k := 0 to lst.Count - 1 do
+      if (lst.Element(k).Datum.DataIndex = cLeaf) and (lst.Element(k).Shape.Kind = cskCircle) then
+      begin
+        cx := lst.Element(k).Shape.CX;
+        cy := lst.Element(k).Shape.CY;
+      end;
+    AssertFalse('C is drawn', IsNan(cx));
+    at := MakeLParam(Round(cx), Round(cy));
+    FChart.Events.Clear;
+    SendMessage(FChart.Handle, LM_LBUTTONDOWN, MK_LBUTTON, at);
+    SendMessage(FChart.Handle, LM_LBUTTONUP, 0, at);
+    AssertEquals('a press and a release where they were: one toggle', 1, FChart.Events.Count);
+    AssertEquals('and C is still under the pointer', cLeaf,
+      FChart.HitTestAt(Round(cx), Round(cy)).DataIndex);
+    {$IFDEF MSWINDOWS}
+    { another window takes the mouse between the two: no click }
+    FChart.Events.Clear;
+    SendMessage(FChart.Handle, LM_LBUTTONDOWN, MK_LBUTTON, at);
+    AssertTrue('the press holds the mouse', GetCapture = FChart.Handle);
+    ReleaseCapture;
+    SendMessage(FChart.Handle, LM_LBUTTONUP, 0, at);
+    AssertEquals('a mouse lost mid-press is no click', 0, FChart.Events.Count);
+    { ONLY THE RELEASE'S OWN LETTING GO IS NONE: a handler of that release
+      presses again and the mouse is taken from THAT press, all inside the
+      one message -- lost all the same, so one toggle and not two }
+    FChart.Events.Clear;
+    FNestAt := at;
+    FNest := True;
+    FChart.OnMouseUp := @PressAgainAndLoseTheMouse;
+    SendMessage(FChart.Handle, LM_LBUTTONDOWN, MK_LBUTTON, at);
+    SendMessage(FChart.Handle, LM_LBUTTONUP, 0, at);
+    FChart.OnMouseUp := nil;
+    AssertFalse('the handler ran', FNest);
+    AssertEquals('the click toggles, the press lost inside its handler does not', 1,
+      FChart.Events.Count);
+    {$ENDIF}
   finally
     bmp.Free;
   end;

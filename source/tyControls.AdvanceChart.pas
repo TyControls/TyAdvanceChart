@@ -27,7 +27,7 @@ interface
 uses
   Classes, SysUtils, Math, Types,
   {$IFDEF FPC}
-  Controls, Graphics, LCLType, ExtCtrls, tyControls.Base,
+  Controls, Graphics, LCLType, LMessages, ExtCtrls, tyControls.Base,
   {$ELSE}
   System.UITypes, tyControls.Keys, tyControls.PaintCache,
   {$IFDEF TY_VCL}
@@ -1532,6 +1532,8 @@ type
     { THE PRESS a click is judged against: zrender's -- the same target
       (datum, and caption or not) within 4 px }
     FPressArmed, FPressCaption: Boolean;
+    { the next capture change is a release letting go: see WndProc }
+    {$IFDEF FPC}FOwnRelease: Boolean;{$ENDIF}
     FPressDatum: TTyChartDatumRef;
     FPressX, FPressY: Integer;
     FFilterCats: TTyGraphCategoryArray;
@@ -5250,6 +5252,9 @@ type
     function DoMouseWheel(Shift: TShiftState; WheelDelta: Integer;
       MousePos: TPoint): Boolean; override;
     procedure CaptureChanged; override;
+    {$IFDEF FPC}
+    procedure WndProc(var TheMessage: TLMessage); override;
+    {$ENDIF}
     { The graph a gesture at (AX, AY) goes to: the first, in upstream's order
       -- highest zlevel, then z, then the lowest series index -- whose roam
       allows it and whose area holds the point. -1 when none does. }

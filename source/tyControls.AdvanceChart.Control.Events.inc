@@ -10,6 +10,8 @@ var
 begin
   TbFrame;
   FPressEl := -1;
+  { (a widgetset that reports no capture change on a release leaves this up) }
+  {$IFDEF FPC}FOwnRelease := False;{$ENDIF}
   inherited MouseDown(Button, Shift, X, Y);
   if csDesigning in ComponentState then Exit;
   EventDown(Button, X, Y);
@@ -216,8 +218,49 @@ begin
   inherited MouseUp(Button, Shift, X, Y);
 end;
 
+{$IFDEF FPC}
+procedure TTyCustomAdvanceChart.WndProc(var TheMessage: TLMessage);
+var
+  b: TMouseButton;
+  up: Boolean;
+begin
+  { A RELEASE THAT WILL LET GO OF THE MOUSE. The LCL gives up the capture it
+    took on the press before it calls MouseUp, and Windows says so at once.
+    The NEXT capture change is that letting go and no mouse lost:
+    CaptureChanged takes it, once, and leaves the press to the MouseUp that
+    follows. One change and no more -- a menu that opens inside the message,
+    or a press a handler of the release makes and loses, is a mouse lost.
+    (The VCL does the same; its base control keeps that change to itself.)
+    Nothing is touched after the message: a handler may have freed the chart. }
+  up := True;
+  b := mbLeft;
+  case TheMessage.Msg of
+    LM_LBUTTONUP: b := mbLeft;
+    LM_RBUTTONUP: b := mbRight;
+    LM_MBUTTONUP: b := mbMiddle;
+  else
+    up := False;
+  end;
+  if up then
+    FOwnRelease := (csCaptureMouse in ControlStyle) and (b in CaptureMouseButtons)
+      and MouseCapture;
+  inherited WndProc(TheMessage);
+end;
+{$ENDIF}
+
 procedure TTyCustomAdvanceChart.CaptureChanged;
 begin
+  {$IFDEF FPC}
+  { NOT THE RELEASE'S OWN LETTING GO: ending the press here would end it
+    before its click was judged -- no tree node toggled under a real mouse,
+    and nothing triggered on a click heard one. }
+  if FOwnRelease then
+  begin
+    FOwnRelease := False;
+    inherited CaptureChanged;
+    Exit;
+  end;
+  {$ENDIF}
   { THE BUTTON CAME UP SOMEWHERE THIS CONTROL WILL NOT HEAR OF, or another
     window took the mouse. Either way the drag is over. A dataZoom's ends as
     a mouseup where the pointer was last would end it -- its commit and all;
