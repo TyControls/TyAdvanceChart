@@ -8,6 +8,8 @@
 
 ## 运行
 
+在 Delphi 窗体设计器中打开 FirstChart 前，先[安装对应的 VCL 或 FMX 设计期包](../delphi/README.zh-CN.md#安装到-ide)。Gallery 在运行时创建图表，可以直接打开。
+
 在仓库根目录构建。Lazarus 需先安装 TyControls、BGRABitmap 和图表包。Delphi 共用上表中的四个工程，已用 10.4.2、11.3、12.3 和 13.2 分别构建并测试 Win32、Win64 版本。使用对应版本的 RAD Studio 命令提示符运行 MSBuild，工程已经包含源码搜索路径，命令行编译无需安装设计期包。将 `Win64` 换成 `Win32` 可生成 32 位程序。
 
 ```bat

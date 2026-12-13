@@ -11,21 +11,28 @@
         <TargetedPlatforms>3</TargetedPlatforms>
         <AppType>Package</AppType>
     </PropertyGroup>
-    <PropertyGroup Condition="'$(Platform)'=='Win32' or '$(Base_Win32)'!=''">
+    <PropertyGroup Condition="'$(Config)'=='Base' or '$(Base)'!=''">
+        <Base>true</Base>
+    </PropertyGroup>
+    <PropertyGroup Condition="('$(Platform)'=='Win32' and '$(Base)'=='true') or '$(Base_Win32)'!=''">
         <Base_Win32>true</Base_Win32>
         <CfgParent>Base</CfgParent>
+        <Base>true</Base>
     </PropertyGroup>
-    <PropertyGroup Condition="'$(Platform)'=='Win64' or '$(Base_Win64)'!=''">
+    <PropertyGroup Condition="('$(Platform)'=='Win64' and '$(Base)'=='true') or '$(Base_Win64)'!=''">
         <Base_Win64>true</Base_Win64>
         <CfgParent>Base</CfgParent>
+        <Base>true</Base>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Config)'=='Release' or '$(Cfg_1)'!=''">
         <Cfg_1>true</Cfg_1>
         <CfgParent>Base</CfgParent>
+        <Base>true</Base>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Config)'=='Debug' or '$(Cfg_2)'!=''">
         <Cfg_2>true</Cfg_2>
         <CfgParent>Base</CfgParent>
+        <Base>true</Base>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Base)'!=''">
         <SanitizedProjectName>TyAdvanceChartFMX</SanitizedProjectName>
@@ -38,9 +45,14 @@
         <DCC_CBuilderOutput>None</DCC_CBuilderOutput>
         <DCC_DcuOutput>..\..\lib\10.4\$(Platform)\$(Config)</DCC_DcuOutput>
         <DCC_DcpOutput>..\..\lib\10.4\$(Platform)\$(Config)</DCC_DcpOutput>
-        <DCC_BplOutput>..\..\lib\10.4\$(Platform)\$(Config)</DCC_BplOutput>
         <DCC_ResourceOutput>..\..\lib\10.4\$(Platform)\$(Config)</DCC_ResourceOutput>
         <DCC_UnitSearchPath>..\..\lib\10.4\$(Platform)\$(Config);..\..\core-delphi;..\..\..\source;..\..\shared;..\..\fmx;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Base_Win32)'!=''">
+        <DCC_BplOutput>$(BDSCOMMONDIR)\Bpl</DCC_BplOutput>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Base_Win64)'!=''">
+        <DCC_BplOutput>$(BDSCOMMONDIR)\Bpl\$(Platform)</DCC_BplOutput>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Cfg_1)'!=''">
         <DCC_Define>RELEASE;$(DCC_Define)</DCC_Define>

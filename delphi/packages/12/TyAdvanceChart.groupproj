@@ -108,5 +108,14 @@
     <Target Name="dclTyAdvanceChartFMX:Make">
         <MSBuild Projects="dclTyAdvanceChartFMX.dproj" Targets="Make" Condition="'$(Platform)'!='Win64' Or Exists('$(BDS)\lib\win64\release\designide.dcp')" />
     </Target>
+    <Target Name="Build">
+        <CallTarget Targets="TyControlsCore;TyControlsVcl;TyControlsFMX;TyAdvanceChartCore;TyAdvanceChartVcl;TyAdvanceChartFMX;dclTyAdvanceChartVcl;dclTyAdvanceChartFMX" />
+    </Target>
+    <Target Name="Clean">
+        <CallTarget Targets="TyControlsCore:Clean;TyControlsVcl:Clean;TyControlsFMX:Clean;TyAdvanceChartCore:Clean;TyAdvanceChartVcl:Clean;TyAdvanceChartFMX:Clean;dclTyAdvanceChartVcl:Clean;dclTyAdvanceChartFMX:Clean" />
+    </Target>
+    <Target Name="Make">
+        <CallTarget Targets="TyControlsCore:Make;TyControlsVcl:Make;TyControlsFMX:Make;TyAdvanceChartCore:Make;TyAdvanceChartVcl:Make;TyAdvanceChartFMX:Make;dclTyAdvanceChartVcl:Make;dclTyAdvanceChartFMX:Make" />
+    </Target>
     <Import Project="$(BDS)\Bin\CodeGear.Group.Targets" />
 </Project>

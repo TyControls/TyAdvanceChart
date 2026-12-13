@@ -61,10 +61,10 @@ begin
   end;
 
   {$IFNDEF TY_RUNTIME_ONLY}
-  { Read the palette resources without executing the design package. }
-  Design := LoadLibraryEx(PChar(ExtractFilePath(ParamStr(0)) + 'dclTyAdvanceChart' + Suffix + '.bpl'),
-    0, LOAD_LIBRARY_AS_DATAFILE);
-  Check(Design <> 0, 'design BPL ' + Suffix);
+  { Resolve imports as well as palette resources, without registering in the IDE. }
+  Design := LoadLibrary(PChar('dclTyAdvanceChart' + Suffix + '.bpl'));
+  if Design = 0 then
+    raise Exception.CreateFmt('design BPL %s: %s', [Suffix, SysErrorMessage(GetLastError)]);
   try
     Check(FindResource(Design, 'TTYADVANCECHART', RT_BITMAP) <> 0, 'palette bitmap ' + Suffix);
     Check(FindResource(Design, 'TTYADVANCECHART128_PNG', RT_RCDATA) <> 0, 'palette PNG ' + Suffix);
@@ -75,6 +75,7 @@ begin
 end;
 
 begin
+  SetErrorMode(SEM_FAILCRITICALERRORS or SEM_NOOPENFILEERRORBOX);
   try
     Vcl.Forms.Application.Initialize;
     FMX.Forms.Application.Initialize;

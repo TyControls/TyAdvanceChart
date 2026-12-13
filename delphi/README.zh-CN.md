@@ -22,7 +22,7 @@ Delphi 13 的 FMX 还检查了 macOS Intel 和 Apple Silicon 单元编译。Mac 
 
 示例带有源码搜索路径，可以直接编译。图库按[索引](../examples/assets/gallery/index.json)展示 25 类示例。可切换中英文标题、内置主题和明暗模式，编辑或格式化 Option，查看诊断，播放多步示例并保存 PNG。移动程序时，把 [assets](../examples/assets) 目录放到程序旁，或把目录作为第一个参数传入。详见[示例说明](../examples/README.md)。
 
-入门示例把图表和 `Option` 保存在 [DFM](../examples/delphi/vcl/ChartWindow.dfm) 或 [FMX](../examples/delphi/fmx/ChartWindow.fmx) 窗体里。未安装设计期包时，建议使用下面的命令行构建方式。若 IDE 提示找不到控件类，请取消打开窗体，安装设计期包后再打开，避免保存时丢失控件。
+入门示例把图表和 `Option` 保存在 [DFM](../examples/delphi/vcl/ChartWindow.dfm) 或 [FMX](../examples/delphi/fmx/ChartWindow.fmx) 窗体里。在窗体设计器里打开前，请先[安装对应的设计期包](#安装到-ide)。只想运行示例时，可以直接用下面的命令构建。若 IDE 提示找不到控件类，请取消打开窗体，安装设计期包后再打开，避免保存时丢失控件。
 
 在仓库根目录打开 RAD Studio 命令提示符，按需将 `Win64` 换成 `Win32`。
 
@@ -35,14 +35,32 @@ msbuild examples\delphi\fmx\GalleryFMX.dproj /t:Build /p:Platform=Win64 /p:Confi
 
 ## 安装到 IDE
 
-1. 从上表打开与本机 IDE 版本匹配的工程组，选择 Release。先为 IDE 构建包，再按需构建其他应用平台。以下命令使用 Delphi 13，其他版本把目录 `13` 换成 `10.4`、`11` 或 `12`，并使用对应版本的 RAD Studio 命令提示符。
-   ```bat
-   msbuild delphi\packages\13\TyAdvanceChart.groupproj /t:Build /p:Platform=Win32 /p:Config=Release
-   msbuild delphi\packages\13\TyAdvanceChart.groupproj /t:Build /p:Platform=Win64 /p:Config=Release
-   ```
-2. 在 `delphi\lib\<版本>\<平台>\Release` 下可找到 6 个运行期包及对应的 DCU 和 DCP。支持设计器的平台还会生成 2 个设计期包。启动 IDE 时，将匹配该版本和位数的目录加入进程的 `PATH`，避免混用不同版本或位数的同名包。
-3. 在 IDE 的 Component → Install Packages → Add 中选择 `dclTyAdvanceChartVcl.bpl` 和 `dclTyAdvanceChartFMX.bpl`，可按需只装一个。为每个**应用目标平台**把对应的 Release 目录加入项目的 Delphi Compiler → Search path，或该平台的 Library path。
-4. 在 VCL 或 FMX 窗体上，从 **TyControls Shapes & Charts** 放入 `TTyAdvanceChart`。点 `Option` 属性的省略号或右键选 **Edit chart Option...**，可以编辑多行 JSON、格式化、检查问题，双击诊断可定位。保存、关闭再打开窗体，检查内容是否保留。
+1. 正常启动 Delphi，从上表打开对应版本的 `TyAdvanceChart.groupproj`。选择 **Release**，平台按 **IDE 的位数** 选择。32 位 IDE 选 **Win32**，即使最终应用要编译成 Win64。
+2. 在工程管理器中右键工程组，选择 **Build All Projects**。支持设计器的平台会生成 6 个运行期包和 2 个设计期包。
+3. 右键 `dclTyAdvanceChartVcl` 或 `dclTyAdvanceChartFMX`，选择 **Install**。两种框架都用就分别安装。其余 6 个包只需编译。
+4. 打开对应的 FirstChart 窗体，或从 **TyControls Shapes & Charts** 拖一个 `TTyAdvanceChart` 到新窗体。点 `Option` 旁的省略号或右键选 **Edit chart Option...** 即可编辑和检查 JSON。
+
+**包文件的位置**
+
+工程使用 [RAD Studio 标准包目录](https://docwiki.embarcadero.com/RADStudio/Florence/en/Package_Dynamic_Library_File)。默认安装下无需修改 `PATH`。也可通过 **Component → Install Packages → Add** 从下表对应目录选择 `dclTyAdvanceChartVcl.bpl` 或 `dclTyAdvanceChartFMX.bpl`。
+
+| 平台 | 运行期和设计期 BPL | DCU、DCP 和编译资源 |
+| --- | --- | --- |
+| Win32 | `$(BDSCOMMONDIR)\Bpl` | `delphi\lib\<版本>\Win32\Release` |
+| Win64 | `$(BDSCOMMONDIR)\Bpl\Win64` | `delphi\lib\<版本>\Win64\Release` |
+
+例如 Delphi 13 的 Win32 目录通常是 `C:\Users\Public\Documents\Embarcadero\Studio\37.0\Bpl`。同一平台的 Debug 和 Release 使用相同的 BPL 文件名，安装时请使用 Release。
+
+升级时，若已注册过 `delphi\lib` 下的设计期包，先在 **Component → Install Packages** 中移除对应旧条目。重新打开工程组，完整构建后安装新包。若上次安装失败且没有对应条目，可跳过移除步骤。
+
+**编译自己的应用**
+
+示例自带搜索路径。新工程若使用预编译单元，为每个应用目标平台构建对应的 Release 包，将上表右栏目录的绝对路径加入项目的 **Delphi Compiler → Search path** 或该平台的 **Library path**。也可在仓库根目录用对应版本的 RAD Studio 命令提示符构建包。下面以 Delphi 13 为例，其他版本把目录 `13` 换成 `10.4`、`11` 或 `12`。
+
+```bat
+msbuild delphi\packages\13\TyAdvanceChart.groupproj /t:Build /p:Platform=Win32 /p:Config=Release
+msbuild delphi\packages\13\TyAdvanceChart.groupproj /t:Build /p:Platform=Win64 /p:Config=Release
+```
 
 也可以按示例工程的搜索路径从源码编译。VCL 引用 `Vcl.tyControls.AdvanceChart`，FMX 引用 `FMX.tyControls.AdvanceChart`。不要直接把 Lazarus 的同名单元或 `source/lazarus` 放进 Delphi 工程。
 
@@ -89,7 +107,7 @@ python -B scripts\delphi-matrix.py --list
 python -B scripts\delphi-matrix.py --all-examples --jobs 4
 ```
 
-脚本从 RAD Studio 环境、注册表和默认安装目录查找编译器，依次构建每版的包和四个示例，再运行 VCL、FMX 控件测试。`--all-examples` 还会逐项渲染图库。`--jobs` 只控制同一版本的控件测试并行数。`MISSING` 表示未找到该版本，加 `--require-all` 可在缺少任一版本时返回失败。只测当前 RAD Studio 命令提示符对应的版本可用 `--bin "%BDS%\bin"`。脚本不会向 IDE 注册包。
+脚本从 RAD Studio 环境、注册表和默认安装目录查找编译器，依次构建每版的包和四个示例，再运行 VCL、FMX 控件测试。`--all-examples` 还会逐项渲染图库。`--jobs` 只控制同一版本的控件测试并行数。`MISSING` 表示未找到该版本，加 `--require-all` 可在缺少任一版本时返回失败。只测当前 RAD Studio 命令提示符对应的版本可用 `--bin "%BDS%\bin"`。自动测试将 BPL 定向到 `delphi\lib\<版本>\Bpl` 及其 Win64 子目录，不覆盖公共目录里的包，也不向 IDE 注册组件。
 
 同一个示例工程的 `.res` 等临时文件由 MSBuild 写入工程目录。多版本验证请在一次脚本调用中完成，避免用多个进程同时构建同一示例。编译器装在自定义目录时，脚本会将该版本、该平台的 `lib\Win32\release` 或 `lib\Win64\release` 加入命令行单元搜索路径，无需改动全局 `dcc*.cfg`。
 

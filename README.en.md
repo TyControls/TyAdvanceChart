@@ -4,7 +4,7 @@
 
 It is an add-on package for [TyControls](https://github.com/ACTom/TyControls): it is drawn with BGRABitmap, and its axes, text and tooltips follow the TyControls theme.
 
-**Delphi preview** provides Windows VCL and FMX projects for Delphi 10.4, 11, 12 and 13. We built the packages and examples and tested the controls on Win32 and Win64 with Delphi 10.4.2, 11.3, 12.3 and 13.2. Build the [VCL example](examples/delphi/vcl/FirstChartVcl.dproj) or [FMX example](examples/delphi/fmx/FirstChartFMX.dproj) directly. See the [Delphi guide](delphi/README.md) for installation, the gallery, themes and differences from Lazarus.
+**Delphi preview** provides Windows VCL and FMX projects for Delphi 10.4, 11, 12 and 13. We built the packages and examples and tested the controls on Win32 and Win64 with Delphi 10.4.2, 11.3, 12.3 and 13.2. Build the [VCL example](examples/delphi/vcl/FirstChartVcl.dproj) or [FMX example](examples/delphi/fmx/FirstChartFMX.dproj) from the command line. [Install the design packages](delphi/README.md#install-the-packages) before opening the example forms in the IDE.
 
 > **中文:** [README.md](README.md) · **Changelog:** [CHANGELOG.en.md](CHANGELOG.en.md)
 

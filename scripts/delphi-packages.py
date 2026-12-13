@@ -25,7 +25,7 @@ VERSIONS = {
     '10.4': ('21.0', '19.2', '270'),
     '11': ('22.0', '19.5', '280'),
     '12': ('23.0', '20.3', '290'),
-    '13': ('37.0', '20.3', '370'),
+    '13': ('37.0', '20.5', '370'),
 }
 
 
@@ -122,18 +122,24 @@ def dproj(name, description, requires, files, version):
     ET.SubElement(options, 'Platform', Condition="'$(Platform)'==''").text = 'Win32'
     ET.SubElement(options, 'TargetedPlatforms').text = '1' if len(platforms) == 1 else '3'
     ET.SubElement(options, 'AppType').text = 'Package'
+    # The IDE needs a named Base configuration to retain the compiler
+    # options below. MSBuild alone would accept the unconditional Base flag.
+    activation = ET.SubElement(root, 'PropertyGroup', Condition="'$(Config)'=='Base' or '$(Base)'!=''")
+    ET.SubElement(activation, 'Base').text = 'true'
     for platform in platforms:
         key = 'Base_' + platform
-        group = ET.SubElement(root, 'PropertyGroup',
-                              Condition=f"'$(Platform)'=='{platform}' or '$({key})'!=''")
+        cond = f"('$(Platform)'=='{platform}' and '$(Base)'=='true') or '$({key})'!=''"
+        group = ET.SubElement(root, 'PropertyGroup', Condition=cond)
         ET.SubElement(group, key).text = 'true'
         ET.SubElement(group, 'CfgParent').text = 'Base'
+        ET.SubElement(group, 'Base').text = 'true'
     configs = {'Release': 'Cfg_1', 'Debug': 'Cfg_2'}
     for config, key in configs.items():
         group = ET.SubElement(root, 'PropertyGroup',
                               Condition=f"'$(Config)'=='{config}' or '$({key})'!=''")
         ET.SubElement(group, key).text = 'true'
         ET.SubElement(group, 'CfgParent').text = 'Base'
+        ET.SubElement(group, 'Base').text = 'true'
     base = ET.SubElement(root, 'PropertyGroup', Condition="'$(Base)'!=''")
     ET.SubElement(base, 'SanitizedProjectName').text = name
     ET.SubElement(base, 'GenDll').text = 'true'
@@ -144,13 +150,19 @@ def dproj(name, description, requires, files, version):
     ET.SubElement(base, 'DCC_CodePage').text = '65001'
     ET.SubElement(base, 'DCC_CBuilderOutput').text = 'None'
     output = rf'..\..\lib\{version}\$(Platform)\$(Config)'
-    for kind in ('Dcu', 'Dcp', 'Bpl', 'Resource'):
+    for kind in ('Dcu', 'Dcp', 'Resource'):
         ET.SubElement(base, 'DCC_' + kind + 'Output').text = output
     # DCPs first. Only this package's source folders and the two common
     # include paths should be visible. The Lazarus units never belong here.
     search = [output, relative(DELPHI / 'core-delphi', version), relative(ROOT / 'source', version),
               relative(DELPHI / 'shared', version), *(relative(p.parent, version) for p in files)]
     ET.SubElement(base, 'DCC_UnitSearchPath').text = ';'.join(dict.fromkeys(search)) + ';$(DCC_UnitSearchPath)'
+    # Match RAD Studio's version-specific package directories even before the
+    # IDE has created EnvOptions.proj. Win32 uses Bpl itself, without a subfolder.
+    bpl = r'$(BDSCOMMONDIR)\Bpl'
+    for platform in platforms:
+        group = ET.SubElement(root, 'PropertyGroup', Condition=f"'$(Base_{platform})'!=''")
+        ET.SubElement(group, 'DCC_BplOutput').text = bpl if platform == 'Win32' else bpl + r'\$(Platform)'
     release = ET.SubElement(root, 'PropertyGroup', Condition="'$(Cfg_1)'!=''")
     ET.SubElement(release, 'DCC_Define').text = 'RELEASE;$(DCC_Define)'
     ET.SubElement(release, 'DCC_DebugInformation').text = '0'
@@ -210,6 +222,12 @@ def groupproj(graph, version):
         for verb in ('Build', 'Clean', 'Make'):
             target = ET.SubElement(root, 'Target', Name=name if verb == 'Build' else name + ':' + verb)
             ET.SubElement(target, 'MSBuild', Projects=name + '.dproj', Targets=verb, **condition(name))
+    # Keep the IDE project order explicit even though CodeGear.Group.Targets
+    # can build the Projects items directly from the command line.
+    for verb in ('Build', 'Clean', 'Make'):
+        target = ET.SubElement(root, 'Target', Name=verb)
+        suffix = '' if verb == 'Build' else ':' + verb
+        ET.SubElement(target, 'CallTarget', Targets=';'.join(name + suffix for name in graph))
     ET.SubElement(root, 'Import', Project=r'$(BDS)\Bin\CodeGear.Group.Targets')
     return xml(root)
 
@@ -248,14 +266,18 @@ def generate(check):
     return graph
 
 
-def check_streaming(bindir, names, platform, out, env):
+def check_streaming(bindir, names, platform, out, bpls, env):
     """Use only the produced packages and Delphi's compiled libraries."""
     bits = platform[-2:]
     libraries = [name for name in names if not name.startswith('dcl')]
     test = DELPHI / 'tests/dialogs/tyadvchart_packages.dpr'
     # dcc*.cfg can still point to the original drive after a custom installation.
     lib = bindir.parent / 'lib' / platform / 'release'
-    command = [str(bindir / f'dcc{bits}.exe'), '-Q', '--codepage:65001', '-NU.', '-E.', '-U.;' + str(lib),
+    # Run away from the unit directory, which may contain old local BPLs.
+    runner = out / 'tests'
+    runner.mkdir(parents=True, exist_ok=True)
+    command = [str(bindir / f'dcc{bits}.exe'), '-Q', '--codepage:65001', '-NU.', '-E' + str(runner),
+               '-U.;' + str(lib),
                '-LU' + ';'.join(['rtl', 'vcl', 'vclimg', 'fmx', *libraries]), str(test)]
     if len(libraries) == len(names):
         command.insert(-1, '-DTY_RUNTIME_ONLY')
@@ -263,8 +285,8 @@ def check_streaming(bindir, names, platform, out, env):
     # Each compiler is 32-bit. The corresponding RTL BPLs for 64-bit programs
     # are in bin64, and must precede the Win32 ones in the child process PATH.
     dlls = bindir if bits == '32' else bindir.parent / 'bin64'
-    env = dict(env, PATH=str(dlls) + os.pathsep + env['PATH'])
-    subprocess.run([str(out / (test.stem + '.exe'))], cwd=out, env=env, check=True, timeout=60)
+    env = dict(env, PATH=os.pathsep.join([str(bpls), str(dlls), env['PATH']]))
+    subprocess.run([str(runner / (test.stem + '.exe'))], cwd=runner, env=env, check=True, timeout=60)
 
 
 def build_environment(bindir):
@@ -280,10 +302,12 @@ def build_environment(bindir):
     return env
 
 
-def msbuild(env, project, platform):
+def msbuild(env, project, platform, *, common_dir=None):
     exe = Path(env['FRAMEWORKDIR']) / 'MSBuild.exe'
     command = [str(exe), project.name, '/t:Build', '/p:Config=Release', '/p:Platform=' + platform,
                '/p:ImportEnvOptions=false', '/nologo', '/nr:false', '/v:minimal']
+    if common_dir is not None:
+        command.append('/p:BDSCOMMONDIR=' + str(common_dir))
     result = subprocess.run(command, cwd=project.parent, env=env, stdout=subprocess.PIPE,
                             stderr=subprocess.STDOUT, timeout=600)
     lines = result.stdout.decode('mbcs', 'replace').splitlines()
@@ -295,17 +319,20 @@ def msbuild(env, project, platform):
 
 def build_packages(bindir, graph, root, env):
     version = version_of(bindir)
+    # Exercise the actual project paths without replacing any installed packages.
+    common = root / 'delphi/lib' / version
     for platform in PLATFORMS:
         design = supports_design(version, platform, bindir)
         names = [name for name in graph if design or not name.startswith('dcl')]
-        msbuild(env, root / 'delphi/packages' / version / GROUP, platform)
-        out = root / 'delphi/lib' / version / platform / 'Release'
+        msbuild(env, root / 'delphi/packages' / version / GROUP, platform, common_dir=common)
+        out = common / platform / 'Release'
+        bpls = common / 'Bpl' if platform == 'Win32' else common / 'Bpl' / platform
         for name in names:
-            for ext in ('.bpl', '.dcp'):
-                if not (out / (name + ext)).is_file():
-                    raise SystemExit(f'Missing {platform} {name}{ext}')
+            for path in (bpls / (name + '.bpl'), out / (name + '.dcp')):
+                if not path.is_file():
+                    raise SystemExit(f'Missing {platform} {path}')
         print(f'Delphi {version} {platform}: {len(names)} BPLs and DCPs', flush=True)
-        check_streaming(bindir, names, platform, out, env)
+        check_streaming(bindir, names, platform, out, bpls, env)
 
 
 def build(bindir, names):

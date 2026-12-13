@@ -42,27 +42,53 @@ the option, apply it and inspect the notes. Use **Next** to advance a sequence, 
 export the chart. You can change the title language, theme and light/dark mode. If moving a program,
 put [assets](../examples/assets) beside it or pass that directory as its first argument.
 
-FirstChart stores the component and its `Option` in a DFM or FMX file. Install the design package before
-using the form designer. If the IDE reports an unknown class, cancel opening the form to preserve it.
+FirstChart stores the component and its `Option` in a DFM or FMX file. [Install the design package](#install-the-packages)
+before using the form designer. If the IDE reports an unknown class, cancel opening the form to preserve it.
 
 ## Install the packages
 
-1. Open the project group for your IDE in the table above. Build Release for the IDE and application
-   architectures you need. For command-line builds, use the matching RAD Studio prompt. Replace `13`
-   in these paths with `10.4`, `11` or `12` for the other compilers.
-   ```bat
-   msbuild delphi\packages\13\TyAdvanceChart.groupproj /t:Build /p:Platform=Win32 /p:Config=Release
-   msbuild delphi\packages\13\TyAdvanceChart.groupproj /t:Build /p:Platform=Win64 /p:Config=Release
-   ```
-2. Find six runtime packages, DCUs and DCPs in `delphi\lib\<version>\<platform>\Release`. IDE
-   targets also produce two design packages. Add the absolute directory for the IDE version and
-   architecture to its `PATH` before starting the IDE. Keep other versions and architectures out of it.
-3. Under Component → Install Packages → Add, select `dclTyAdvanceChartVcl.bpl`,
-   `dclTyAdvanceChartFMX.bpl` or both. For each **application target**, add the corresponding Release
-   directory to its Delphi compiler search path or platform library path.
-4. Drop `TTyAdvanceChart` from **TyControls Shapes & Charts** on a VCL or FMX form. Open the ellipsis
-   on `Option` or choose **Edit chart Option...** on the component. Format or validate the multiline
-   text and double-click a diagnostic to select the offending option.
+1. Start Delphi normally and open the `TyAdvanceChart.groupproj` for your version from the table
+   above. Select **Release** and the **IDE architecture**. Use **Win32** for a 32-bit IDE even if
+   your application targets Win64.
+2. Right-click the group in Project Manager and select **Build All Projects**. Targets with designer
+   support produce six runtime packages and two design packages.
+3. Right-click `dclTyAdvanceChartVcl` or `dclTyAdvanceChartFMX` and choose **Install**. Install
+   both if you use both frameworks. The six runtime packages only need to be built.
+4. Open the matching FirstChart form or drop `TTyAdvanceChart` from **TyControls Shapes & Charts**
+   onto a new form. Click the ellipsis on `Option` or choose **Edit chart Option...** to edit and
+   validate JSON.
+
+**Package locations**
+
+The projects use the [standard RAD Studio package directories](https://docwiki.embarcadero.com/RADStudio/Florence/en/Package_Dynamic_Library_File).
+A default IDE installation needs no `PATH` changes. You can also use **Component → Install Packages → Add**
+and select `dclTyAdvanceChartVcl.bpl` or `dclTyAdvanceChartFMX.bpl` from the matching directory.
+
+| Platform | Runtime and design BPLs | DCUs, DCPs and compiler resources |
+| --- | --- | --- |
+| Win32 | `$(BDSCOMMONDIR)\Bpl` | `delphi\lib\<version>\Win32\Release` |
+| Win64 | `$(BDSCOMMONDIR)\Bpl\Win64` | `delphi\lib\<version>\Win64\Release` |
+
+For example, Delphi 13 normally puts Win32 packages in
+`C:\Users\Public\Documents\Embarcadero\Studio\37.0\Bpl`. Debug and Release use the same BPL
+filenames on each platform. Build Release for installation.
+
+When upgrading, if you registered design packages under `delphi\lib`, remove those entries
+in **Component → Install Packages**. Reopen the group, rebuild all packages and install the new
+ones. Skip removal if the previous installation failed and left no entries.
+
+**Compile your application**
+
+The examples include their own search paths. To use precompiled units in a new project, build Release
+for each application target and add the absolute directory from the last column to the project's
+**Delphi Compiler → Search path** or the platform's **Library path**. To build the packages from the
+command line, use the matching RAD Studio prompt at the repository root. Replace `13` with `10.4`,
+`11` or `12` for the other compilers.
+
+```bat
+msbuild delphi\packages\13\TyAdvanceChart.groupproj /t:Build /p:Platform=Win32 /p:Config=Release
+msbuild delphi\packages\13\TyAdvanceChart.groupproj /t:Build /p:Platform=Win64 /p:Config=Release
+```
 
 Use `Vcl.tyControls.AdvanceChart` for VCL and `FMX.tyControls.AdvanceChart` for FMX. To compile from
 source, follow the search and include paths in the example for your framework. Keep `source/lazarus`
@@ -120,7 +146,8 @@ python -B scripts/delphi-matrix.py --all-examples --jobs 4
 ```
 
 The matrix builds the packages and four examples under `delphi/lib/<version>` and runs control
-tests. Use `--require-all` to fail on missing compilers. Pass `--bin` once per bin directory to
+tests. It redirects BPLs to the local `Bpl` and `Bpl/Win64` directories under that version to protect
+installed packages. Use `--require-all` to fail on missing compilers. Pass `--bin` once per bin directory to
 select specific compilers. `--jobs` controls parallel Windows tests within each version.
 Run all versions in one invocation. Separate processes building the same example can overwrite
 MSBuild’s temporary resources in the project directory. Direct compiler calls in the scripts
@@ -147,7 +174,8 @@ python -B scripts/delphi-controls.py --bin "$bin" --mac --pcp "C:\path\to\lazaru
 - `delphi-frameworks.py` generates the prefixed controllers, theme sources, base and chart entry
   points. `delphi-packages.py` generates all four project groups and their packages. Run either
   without switches to regenerate. The standalone package check (`--build`) uses a clean temporary
-  copy, loads both runtime sets in one process, reads both class groups and checks design resources.
+  copy, loads both runtime sets in one process, reads both class groups and loads the available
+  design packages to check their dependencies and palette resources.
 - `delphi-controls.py` runs the native canvas, codec, dialog, editor, control, streaming and example
   tests on both Windows targets. Offscreen redraws cover 96, 144 and 192 PPI with and without dirty
   rectangles. The VCL hover test sends mouse moves to an inactive offscreen window and checks
