@@ -15,6 +15,10 @@ procedure TyToBitmap(ASource: TTyBitmap; ADest: TBitmap);
 procedure TyFromBitmap(ASource: TBitmap; ADest: TTyBitmap);
 procedure TyDrawBitmapPart(ABmp: TTyBitmap; const ASrc: TRect; ACanvas: TCanvas; const ADest: TRect);
 procedure TySaveJpeg(ABmp: TTyBitmap; AStream: TStream; AQuality: Integer);
+{ The opacity of what is drawn on ACanvas from here on, until the next call:
+  a control says its AbsoluteOpacity before it paints and nil, 1 after it.
+  FMX leaves a control's opacity to the control's own drawing. }
+procedure TyCanvasOpacity(ACanvas: TCanvas; AOpacity: Single);
 
 implementation
 
@@ -44,6 +48,16 @@ type
     class procedure LoadFromStream(AStream: TStream; ABitmap: TTyBitmap); override;
     class procedure SaveToStream(ABitmap: TTyBitmap; AStream: TStream); override;
   end;
+
+var
+  GOpacityCanvas: TCanvas;
+  GOpacity: Single = 1;
+
+procedure TyCanvasOpacity(ACanvas: TCanvas; AOpacity: Single);
+begin
+  GOpacityCanvas := ACanvas;
+  GOpacity := AOpacity;
+end;
 
 procedure CopyToBitmap(ASource: TTyBitmap; const ASrc: TRect; ADest: TBitmap; AOpaque: Boolean);
 var
@@ -102,8 +116,10 @@ procedure DrawPart(ABmp: TTyBitmap; const ASrc: TRect; ACanvas: TCanvas; const A
   AOpaque: Boolean);
 var
   native: TBitmap;
+  opacity: Single;
 begin
   if ASrc.IsEmpty or ADest.IsEmpty then Exit;
+  if ACanvas = GOpacityCanvas then opacity := GOpacity else opacity := 1;
   native := TBitmap.Create;
   try
     CopyToBitmap(ABmp, ASrc, native, AOpaque);
@@ -111,7 +127,8 @@ begin
       and starts a scene here for an offscreen RenderTo. }
     if not ACanvas.BeginScene then Exit;
     try
-      ACanvas.DrawBitmap(native, RectF(0, 0, native.Width, native.Height), TRectF.Create(ADest), 1);
+      ACanvas.DrawBitmap(native, RectF(0, 0, native.Width, native.Height), TRectF.Create(ADest),
+        opacity);
     finally
       ACanvas.EndScene;
     end;
@@ -138,7 +155,10 @@ end;
 
 class function TTyFMXCanvas.DeviceScale(ACanvas: TObject): TTyCanvasScale;
 begin
-  Result.Scale := TyDeviceScaleOf(TCanvas(ACanvas).Scale);
+  { THE NEXT WHOLE SCALE UP where the screen's is none (125%, 175%, 250%):
+    the painter draws at whole scales only, and a picture with fewer pixels
+    than the screen would be stretched over it. FMX scales this one down. }
+  Result.Scale := TyDeviceScaleOf(Ceil(TCanvas(ACanvas).Scale - 0.001));
   Result.DeviceUnits := False;
 end;
 

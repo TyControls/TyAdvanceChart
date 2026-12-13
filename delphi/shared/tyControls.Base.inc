@@ -6,7 +6,7 @@ uses
   {$IFDEF TY_VCL}
   Winapi.Messages, Vcl.Controls, Vcl.Graphics, Vcl.tyControls.Controller,
   {$ELSE}
-  FMX.Controls, FMX.Types, FMX.Graphics, FMX.tyControls.Controller,
+  System.Messaging, FMX.Controls, FMX.Types, FMX.Graphics, FMX.tyControls.Controller,
   {$ENDIF}
   tyControls.Types, tyControls.StyleModel, tyControls.Painter,
   tyControls.Accessible, tyControls.ControllerSupport;
@@ -21,7 +21,23 @@ type
     FController: TTyCustomStyleController;
     FStyleClass, FStyleOverride: string;
     FAccRoot: TLazAccessibleObject;
-    {$IFDEF TY_FMX}FPointer: TPoint;{$ENDIF}
+    {$IFDEF TY_VCL}
+    { the next capture change is a release letting go: see WndProc }
+    FOwnRelease: Boolean;
+    {$ENDIF}
+    {$IFDEF TY_FMX}
+    FPointer: TPoint;
+    { the presses this control has heard and not seen end }
+    FDown: set of TMouseButton;
+    { ShowContextMenu is ending the right press; it has ended it }
+    FInMenu, FMenuUp: Boolean;
+    FPainting: Boolean;
+    FRepaintTimer: TTimer;
+    procedure FormDeactivated(const Sender: TObject; const M: System.Messaging.TMessage);
+    procedure EndPresses;
+    procedure RepaintTimerFired(Sender: TObject);
+    function ContextPopupAt(const P: TPoint): Boolean;
+    {$ENDIF}
     function GetVersion: string;
     procedure SetController(Value: TTyCustomStyleController);
     procedure SetStyleClass(const Value: string);
@@ -46,8 +62,14 @@ type
     procedure CMMouseLeave(var Message: TMessage); message CM_MOUSELEAVE;
     function GetClientRect: TRect; override;
     function GetClientOrigin: TPoint; override;
+    procedure MouseDown(Button: TMouseButton; Shift: TShiftState; X, Y: Integer); override;
+    procedure WndProc(var Message: TMessage); override;
     {$ELSE}
     procedure DoMouseLeave; override;
+    function GetCanFocus: Boolean; override;
+    function ShowContextMenu(const ScreenPosition: TPointF): Boolean; override;
+    procedure Painting; override;
+    procedure AfterPaint; override;
     {$ENDIF}
     {$IFDEF TY_FMX}
     function ClientRect: TRect;
@@ -126,9 +148,9 @@ procedure TyInvalidateRect(Wnd: NativeUInt; Area: PRect; Erase: Boolean);
 
 implementation
 
-{$IFDEF MSWINDOWS}
-uses Winapi.Windows;
-{$ENDIF}
+uses
+  {$IFDEF MSWINDOWS}Winapi.Windows,{$ENDIF}
+  {$IFDEF TY_VCL}Vcl.Forms{$ELSE}FMX.Forms, FMX.tyControls.Canvas{$ENDIF};
 
 {$IFDEF TY_VCL}
 procedure TyInvalidateRect(Wnd: NativeUInt; Area: PRect; Erase: Boolean);
@@ -155,12 +177,17 @@ begin
   {$ELSE}
   CanFocus := True;
   AutoCapture := True;
+  TMessageManager.DefaultManager.SubscribeToMessage(TFormDeactivateMessage, FormDeactivated);
   {$ENDIF}
   ActiveController.RegisterStyleable(Self);
 end;
 
 destructor TTyCustomControl.Destroy;
 begin
+  {$IFDEF TY_FMX}
+  TMessageManager.DefaultManager.Unsubscribe(TFormDeactivateMessage, FormDeactivated);
+  FRepaintTimer.Free;
+  {$ENDIF}
   ActiveController.UnregisterStyleable(Self);
   FAccRoot.Free;
   inherited;
@@ -290,16 +317,50 @@ begin
   else Result := Point(Left, Top);
 end;
 
+procedure TTyCustomControl.WndProc(var Message: TMessage);
+begin
+  { A RELEASE THAT WILL LET GO OF THE MOUSE. The VCL captures on the left
+    button and gives the capture up before it calls MouseUp, and Windows says
+    so at once: the NEXT capture change is that letting go. One change and no
+    more -- Windows asks for a context menu inside the right button's
+    release, and a menu that takes the mouse from a left drag is a mouse
+    lost. Nothing is touched after the message: a handler may have freed the
+    control. }
+  if Message.Msg = WM_LBUTTONUP then
+    FOwnRelease := (csCaptureMouse in ControlStyle) and MouseCapture;
+  inherited;
+end;
+
 procedure TTyCustomControl.WMCaptureChanged(var Message: TMessage);
 begin
   inherited;
-  if not (csDestroying in ComponentState) then CaptureChanged;
+  { CaptureChanged is a mouse LOST: taken by another window, or let go where
+    this control will hear of no release. The release's own letting go is
+    none -- told as one, it ended the press before its click was judged. }
+  if FOwnRelease then FOwnRelease := False
+  else if not (csDestroying in ComponentState) then CaptureChanged;
 end;
 
 procedure TTyCustomControl.WMGetDlgCode(var Message: TMessage);
 begin
   inherited;
   Message.Result := Message.Result or DLGC_WANTARROWS;
+end;
+
+procedure TTyCustomControl.MouseDown(Button: TMouseButton; Shift: TShiftState; X, Y: Integer);
+var
+  Form: TCustomForm;
+begin
+  FOwnRelease := False;
+  inherited;
+  { THE VCL FOCUSES ONLY A NATIVE CONTROL ON A CLICK. This one takes focus on
+    the left button where the host made it a tab stop, the rule of the LCL
+    base: a control that is none never pulls the keyboard off an editor. }
+  if (Button = mbLeft) and TabStop and CanFocus and not Focused then
+  begin
+    Form := GetParentForm(Self);
+    if (Form <> nil) and Form.Visible and Form.Enabled then SetFocus;
+  end;
 end;
 {$ELSE}
 function TTyCustomControl.GetClientWidth: Integer;
@@ -325,11 +386,118 @@ end;
 procedure TTyCustomControl.Invalidate;
 begin
   Repaint;
+  { FMX DROPS A REPAINT ASKED FOR WHILE ITS FORM IS DRAWING, where the VCL
+    and the LCL keep one asked for inside WM_PAINT: a handler that changes
+    the option from inside a paint would leave the old frame standing until
+    the mouse moved. Asked again once the scene has finished -- by a timer
+    of this control's own, which dies with it (a call queued to the main
+    thread can outlive the control it was queued for). }
+  if FPainting then
+  begin
+    if FRepaintTimer = nil then
+    begin
+      FRepaintTimer := TTimer.Create(nil);
+      FRepaintTimer.Enabled := False;
+      FRepaintTimer.Interval := 1;
+      FRepaintTimer.OnTimer := RepaintTimerFired;
+    end;
+    FRepaintTimer.Enabled := True;
+  end;
+end;
+
+procedure TTyCustomControl.RepaintTimerFired(Sender: TObject);
+begin
+  FRepaintTimer.Enabled := False;
+  Repaint;
+end;
+
+procedure TTyCustomControl.Painting;
+begin
+  inherited;
+  FPainting := True;
+  { FMX hands a control its opacity and leaves the drawing to apply it. }
+  TyCanvasOpacity(Canvas, AbsoluteOpacity);
+end;
+
+procedure TTyCustomControl.AfterPaint;
+begin
+  TyCanvasOpacity(nil, 1);
+  FPainting := False;
+  inherited;
+end;
+
+function TTyCustomControl.GetCanFocus: Boolean;
+begin
+  { THE FOCUS RULE OF EVERY FRAMEWORK: none unless the host made the control
+    a tab stop, and then by Tab or the left button. FMX would focus it on any
+    press, and Windows once more as the right button comes up. (Where the
+    platform asks for the context menu at the press -- macOS, and Windows
+    before Delphi 12 -- it focuses before any press is heard here, and a tab
+    stop takes focus on the right button too: FMX's own rule.) }
+  Result := inherited GetCanFocus and TabStop and (FDown - [TMouseButton.mbLeft] = []);
+end;
+
+procedure TTyCustomControl.FormDeactivated(const Sender: TObject;
+  const M: System.Messaging.TMessage);
+begin
+  { another window has the mouse, and the release will not come here }
+  if (FDown <> []) and (Root <> nil) and (Root.GetObject = Sender) then EndPresses;
+end;
+
+procedure TTyCustomControl.EndPresses;
+begin
+  { FMX has no WM_CAPTURECHANGED to hand on. }
+  FDown := [];
+  ReleaseCapture;
+  if not (csDestroying in ComponentState) then CaptureChanged;
+end;
+
+function TTyCustomControl.ContextPopupAt(const P: TPoint): Boolean;
+begin
+  Result := False;
+  DoContextPopup(P, Result);
+end;
+
+function TTyCustomControl.ShowContextMenu(const ScreenPosition: TPointF): Boolean;
+var
+  P: TPointF;
+  Shift: TShiftState;
+begin
+  { NO MENU: the right button's MouseUp follows and raises the event. }
+  if PopupMenu = nil then Exit(inherited ShowContextMenu(ScreenPosition));
+  { A MENU, which the platform shows in place of the MouseUp (Windows from
+    Delphi 12 on) or in place of the MouseDown (macOS, and Windows before
+    Delphi 12). A press that was heard ends here: the release, the context
+    event, then the menu unless the event was taken -- a browser's order, and
+    the LCL's. Where there was no press, the context event and the menu. }
+  P := ScreenToLocal(ScreenPosition);
+  if TMouseButton.mbRight in FDown then
+  begin
+    Shift := [ssRight];
+    {$IFDEF MSWINDOWS}
+    if GetKeyState(VK_SHIFT) < 0 then Include(Shift, ssShift);
+    if GetKeyState(VK_CONTROL) < 0 then Include(Shift, ssCtrl);
+    if GetKeyState(VK_MENU) < 0 then Include(Shift, ssAlt);
+    {$ENDIF}
+    FInMenu := True;
+    try
+      MouseUp(TMouseButton.mbRight, Shift, P.X, P.Y);
+    finally
+      FInMenu := False;
+    end;
+  end;
+  FPointer := Point(Round(P.X), Round(P.Y));
+  { a platform that still sends the MouseUp finds it done }
+  FMenuUp := True;
+  if not ContextPopupAt(FPointer) then inherited ShowContextMenu(ScreenPosition);
+  Result := True;
 end;
 
 procedure TTyCustomControl.MouseDown(Button: TMouseButton; Shift: TShiftState; X,Y: Single);
 begin
   FPointer := Point(Round(X), Round(Y));
+  FMenuUp := False;
+  Include(FDown, Button);
   MouseDown(Button, Shift, FPointer.X, FPointer.Y);
 end;
 
@@ -339,15 +507,21 @@ begin
 end;
 
 procedure TTyCustomControl.MouseUp(Button: TMouseButton; Shift: TShiftState; X,Y: Single);
-var Handled: Boolean;
 begin
   FPointer := Point(Round(X), Round(Y));
-  MouseUp(Button, Shift, FPointer.X, FPointer.Y);
-  if Button = TMouseButton.mbRight then
+  if FMenuUp then
   begin
-    Handled := False;
-    DoContextPopup(FPointer, Handled);
+    { THE RELEASE OF A PRESS THE MENU TOOK. ShowContextMenu has ended the
+      right button's, the host's OnMouseUp included; and where the menu
+      opened in place of the press (macOS: Control and the left button) there
+      was no press to end. }
+    FMenuUp := False;
+    ReleaseCapture;
+    Exit;
   end;
+  Exclude(FDown, Button);
+  MouseUp(Button, Shift, FPointer.X, FPointer.Y);
+  if (Button = TMouseButton.mbRight) and not FInMenu then ContextPopupAt(FPointer);
 end;
 
 procedure TTyCustomControl.MouseUp(Button: TMouseButton; Shift: TShiftState; X,Y: Integer);
@@ -358,6 +532,15 @@ end;
 procedure TTyCustomControl.MouseMove(Shift: TShiftState; X,Y: Single);
 begin
   FPointer := Point(Round(X), Round(Y));
+  FMenuUp := False;
+  {$IFDEF MSWINDOWS}
+  { THE BUTTON CAME UP WHERE THIS FORM DID NOT HEAR OF IT: no button in the
+    move, and none down on the mouse itself -- a form the pointer leaves
+    reports a move with no buttons at all, mid-drag too. }
+  if (FDown <> []) and (Shift * [ssLeft, ssRight, ssMiddle] = [])
+    and (GetKeyState(VK_LBUTTON) >= 0) and (GetKeyState(VK_RBUTTON) >= 0)
+    and (GetKeyState(VK_MBUTTON) >= 0) then EndPresses;
+  {$ENDIF}
   MouseMove(Shift, FPointer.X, FPointer.Y);
 end;
 

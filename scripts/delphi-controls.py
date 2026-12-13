@@ -119,7 +119,7 @@ def check_all_examples(exe, out):
 def check_host(args, root, fw, bits, tokens, values):
     out = root / (fw + bits)
     out.mkdir()
-    tests = [f'canvas/{fw}_canvas', 'dialogs/dialogs', f'framework/{fw}',
+    tests = [f'canvas/{fw}_canvas', 'dialogs/dialogs', f'framework/{fw}', f'framework/input_{fw}',
              f'framework/form_{fw}', 'framework/gallery_form']
     tests.append('canvas/fmx_text' if fw == 'fmx' else 'dialogs/optioneditor')
     if fw == 'vcl':
