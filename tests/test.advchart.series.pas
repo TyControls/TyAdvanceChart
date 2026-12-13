@@ -62,6 +62,7 @@ type
     procedure TestEachValueAxisGetsItsOwnRange;
     procedure TestAnAxisIncludesZeroUnlessToldToFit;
     procedure TestACategoryAxisRangeIsNotTouchedByData;
+    procedure TestABlankCategoryAxisStillTurnsItsEndsRound;
     procedure TestEachAxisUnionsItsOwnColumn;
     { ---- end to end ---- }
     procedure TestTheHeadlineCase;
@@ -489,6 +490,19 @@ begin
   e := FBuild.Axis('xAxis', 0).Scale.GetExtent;
   AssertEquals('still all four', 0, e.Start, 0);
   AssertEquals(3, e.Stop, 0);
+end;
+
+procedure TAdvChartSeriesTest.TestABlankCategoryAxisStillTurnsItsEndsRound;
+var e: TTyRange;
+begin
+  { `data: []` is blank over ends that ARE numbers, so a min above its max is
+    turned round like any other. Only an end that is not a number has nothing
+    to turn: skipping every blank axis here left this one running backwards. }
+  Run('{ xAxis: { data: [], min: 5, max: 1 }, yAxis: {},'
+    + ' series: [{ type: ''line'', data: [[1, 1], [5, 2]] }] }');
+  e := FBuild.Axis('xAxis', 0).Scale.GetExtent;
+  AssertEquals('the lower end first', 1, e.Start, 0);
+  AssertEquals('then the upper', 5, e.Stop, 0);
 end;
 
 procedure TAdvChartSeriesTest.TestEachAxisUnionsItsOwnColumn;

@@ -1802,7 +1802,7 @@ function TyAxisRawExtent(ANode: TJSONObject; AAxis: TTyAxis;
 var
   d: TJSONData;
   dLo, dHi, v, span, sv: Double;
-  hasLo, hasHi, interval, needZero, svSpecified, ordinal, emptyCats: Boolean;
+  hasLo, hasHi, interval, needZero, svSpecified, ordinal, emptyCats, noEnd: Boolean;
   nCat: Integer;
   mask: TFPUExceptionMask;
 begin
@@ -1937,9 +1937,11 @@ begin
     interval := (AAxis <> nil) and (AAxis.AxisType = atValue);
     needZero := interval and not ((ANode <> nil) and JsTruthyOf(ANode.Find('scale')));
     Result.Incl0 := needZero;
-    { Delphi 10.4/11 Win32 can report NaN as both greater and less.
-      An empty extent cannot cross zero or reverse the axis. }
-    if needZero and not Result.Blank then
+    { Delphi 10.4/11 Win32 can report NaN as both greater and less. An end
+      that is not a number cannot cross zero or reverse the axis -- which is
+      not every blank axis: `data: []` is blank over ends that are numbers. }
+    noEnd := IsNan(Result.Lo) or IsNan(Result.Hi);
+    if needZero and not noEnd then
     begin
       if (Result.Lo > 0) and (Result.Hi > 0) and not Result.FixLo then
         Result.Lo := 0;
@@ -1949,7 +1951,7 @@ begin
 
     { (6) BACKWARDS IS TURNED ROUND, and the axis inverted -- the pin flags
       stay on their index, as upstream leaves them. }
-    if not Result.Blank and (Result.Lo > Result.Hi) then
+    if not noEnd and (Result.Lo > Result.Hi) then
     begin
       v := Result.Lo;
       Result.Lo := Result.Hi;
