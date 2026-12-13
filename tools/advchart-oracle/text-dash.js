@@ -14,7 +14,7 @@ Three parts:
           them after a paint: text, stroke, lineWidth, the lineDash as
           written, the lineDashOffset, the pattern normalizeLineDash makes.
   anim    the gallery's graphic-stroke-animation (its option verbatim from
-          examples/advchart/gallery): a looping keyframe animation of the
+          examples/assets/gallery): a looping keyframe animation of the
           text's style -- lineDash [0, 200] to [200, 0] and lineDashOffset 0
           to 200 by 70 %, then the fill -- sampled on the animation clock
           (the clock of keyframe-animation.js: the global Date replaced
@@ -63,7 +63,7 @@ const DIST = process.env.ECHARTS_DIST || 'D:/Projects/echarts/dist/echarts.js';
 const echarts = require(DIST);
 const ROOT = path.resolve(__dirname, '..', '..');
 const OUT = process.env.ORACLE_OUT || path.join(ROOT, 'tests', 'fixtures', 'advchart-text-dash.json');
-const GALLERY = path.join(ROOT, 'examples', 'advchart', 'gallery', 'graphic-stroke-animation.json');
+const GALLERY = path.join(ROOT, 'examples', 'assets', 'gallery', 'graphic-stroke-animation.json');
 
 class OracleError extends Error {}
 function must(c, msg) { if (!c) throw new OracleError(msg); }

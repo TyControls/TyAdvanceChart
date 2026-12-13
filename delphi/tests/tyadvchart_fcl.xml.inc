@@ -34,7 +34,7 @@
                entity under a DOCTYPE with an internal subset only, and with no DOCTYPE; a CR from &#13; in
                an entity value, used in an attribute and in text, and CR LF from &#13;&#10;; a lone
                surrogate in UTF-16 LE input; ']]>' whose brackets are character references
-    13 48-50   the three SVG files of examples/advchart/maps (read relative to delphi/tests, the working
+    13 48-50   the three SVG files of examples/assets/maps (read relative to delphi/tests, the working
                directory the probe gives): the number of element and of text nodes, the FNV-1a (32 bits)
                of all the node lines (each followed by a line feed), and the first 40 node lines
     -  51-54   what FPC does with: encoding="" in the XML declaration; '<?pi?data?>' (no white space
@@ -56,7 +56,7 @@ const
     + '"http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">';
   cXmlMapFiles: array[0..2] of string = (
     'Beef_cuts_France.svg', 'Map_of_Iceland.svg', 'Sicily_prehellenic_topographic_map.svg');
-  cXmlMapDir = '..' + PathDelim + '..' + PathDelim + 'examples' + PathDelim + 'advchart' + PathDelim
+  cXmlMapDir = '..' + PathDelim + '..' + PathDelim + 'examples' + PathDelim + 'assets' + PathDelim
     + 'maps' + PathDelim;
   { "<U+4E2D U+6587>" and "<U+56FD>" }
   cXmlZhText = #$E4#$B8#$AD#$E6#$96#$87;

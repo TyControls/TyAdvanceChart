@@ -256,7 +256,8 @@ CHART_TEST_INPUTS = (
     "source",
     "tests",
     CHART_PACKAGE,
-    "examples/advchart",
+    "examples/assets",
+    "examples/lazarus",
     "designtime",
     # Read by the tests while they run.
     "tools/advchart",

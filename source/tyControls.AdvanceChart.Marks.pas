@@ -5688,10 +5688,7 @@ begin
       end;
     end;
   finally
-    ClearExceptions(False);
-    {$IFDEF CPUX64}
-    SetMXCSR(GetMXCSR and not Cardinal($3F));
-    {$ENDIF}
+    TyClearPendingMathExceptions;
     SetExceptionMask(m);
   end;
 end;

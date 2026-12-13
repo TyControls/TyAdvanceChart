@@ -196,10 +196,7 @@ end;
 
 procedure UnmaskFP(const AMask: TFPUExceptionMask);
 begin
-  ClearExceptions(False);
-  {$IFDEF CPUX64}
-  SetMXCSR(GetMXCSR and not Cardinal($3F));
-  {$ENDIF}
+  TyClearPendingMathExceptions;
   SetExceptionMask(AMask);
 end;
 

@@ -1646,7 +1646,7 @@ var
   si, row, o: Integer;
   p: TTyChartAnimProxy;
 
-  function Was(const AArr: TTyBoolArray; ARow: Integer): Boolean;
+  function Was(const AArr: array of Boolean; ARow: Integer): Boolean;
   begin
     Result := (ARow >= 0) and (ARow <= High(AArr)) and AArr[ARow];
   end;
@@ -1692,7 +1692,7 @@ var
   p: TTyChartAnimProxy;
   tasks: array of TTask;
   TS: ^TTyTreemapSolved;
-  oldLabels: array of TTyTmProxyPair;
+  oldLabels: TTyTmProxies;
   el, lel: TTyChartElement;
   props: TTyAnimProps;
   { [R2-C] old -> new rows of a new tree }
@@ -1701,7 +1701,7 @@ var
   { [R5-I] the old rows' elements where they are now }
   now_: TTyTmNow;
 
-  function Was(const AArr: TTyBoolArray; ARow: Integer): Boolean;
+  function Was(const AArr: array of Boolean; ARow: Integer): Boolean;
   begin
     Result := (ARow >= 0) and (ARow <= High(AArr)) and AArr[ARow];
   end;

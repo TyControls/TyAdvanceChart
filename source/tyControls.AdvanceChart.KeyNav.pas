@@ -37,7 +37,7 @@ unit tyControls.AdvanceChart.KeyNav;
 interface
 
 uses
-  Classes, LCLType;
+  Classes, {$IFDEF FPC}LCLType{$ELSE}tyControls.Keys{$ENDIF};
 
 type
   TTyKbCommand = (kbcNone, kbcPrev, kbcNext, kbcPrevSeries, kbcNextSeries,

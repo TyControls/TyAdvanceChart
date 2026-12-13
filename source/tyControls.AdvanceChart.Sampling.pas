@@ -133,13 +133,7 @@ end;
 
 procedure UnmaskFP(const AMask: TFPUExceptionMask);
 begin
-  ClearExceptions(False);
-  {$IFDEF CPUX64}
-  { the SSE flags too: ClearExceptions clears only the x87 status word here,
-    and a sticky invalid-operation flag would make the host's next division
-    by zero report as an invalid operation }
-  SetMXCSR(GetMXCSR and not Cardinal($3F));
-  {$ENDIF}
+  TyClearPendingMathExceptions;
   SetExceptionMask(AMask);
 end;
 

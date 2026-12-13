@@ -418,7 +418,7 @@ with Lazarus or with Delphi.
 
 ## Apache ECharts example gallery
 
-`examples/advchart/gallery/*.json` are the option trees of the official Apache ECharts
+`examples/assets/gallery/*.json` are the option trees of the official Apache ECharts
 example gallery, converted from TypeScript to JSON by `tools/advchart-gallery/harvest.js`.
 They are DATA, not code: each file is one chart configuration, and the conversion changes
 only the notation. A function cannot survive the trip to JSON: each is written as a name
@@ -426,33 +426,33 @@ only the notation. A function cannot survive the trip to JSON: each is written a
 (`*.json.gz`), and six whose data the page computes are stored without that data.
 
 Three demo units carry code of the same examples, translated to Pascal under the same licence:
-`examples/advchart/urenderitems.pas` (the custom series' `renderItem` functions),
-`examples/advchart/ucallbacks.pas` (the pages' other functions: formatters, symbol sizes,
+`examples/assets/handlers/urenderitems.pas` (the custom series' `renderItem` functions),
+`examples/assets/handlers/ucallbacks.pas` (the pages' other functions: formatters, symbol sizes,
 colours, label layouts, tooltip positions, animation delays, and the colour table
 scatter-nutrients-matrix computes from its axes) and
-`examples/advchart/ugenerated.pas` (the data generators of the six, including the
+`examples/assets/handlers/ugenerated.pas` (the data generators of the six, including the
 Perlin-noise helper heatmap-large carries, credited there to
 https://github.com/josephg/noisejs).
 
 Data and pictures of the same repository, used unmodified (the same licence; the repository
 records no other source for them):
 
-- `examples/advchart/data/winds.json.gz` -- `public/data-gl/asset/data/winds.json`, gzipped:
+- `examples/assets/data/winds.json.gz` -- `public/data-gl/asset/data/winds.json`, gzipped:
   the wind field custom-wind draws (ugenerated.pas makes the example's vectors from it).
-- `examples/advchart/data/lines-airline-tables.json.gz` -- the airport names and each
+- `examples/assets/data/lines-airline-tables.json.gz` -- the airport names and each
   route's two airports out of `public/data/asset/data/flights.json`, gzipped: the tables
   lines-airline's tooltip reads (the harvest carries them).
-- `examples/advchart/data/scatter-painter-choice-marker.json` -- the `marker.size`,
+- `examples/assets/data/scatter-painter-choice-marker.json` -- the `marker.size`,
   `marker.color` and `marker.sizeref` of `public/data/asset/data/masterPainterColorChoice.json`,
   the part of that file scatter-painter-choice's two functions read (the page credits the
   data to Plot.ly).
-- `examples/advchart/images/weather/sunny_128.png`, `cloudy_128.png`, `showers_128.png` --
+- `examples/assets/images/weather/sunny_128.png`, `cloudy_128.png`, `showers_128.png` --
   `public/data/asset/img/weather/`, the weather icons wind-barb, bar-rich-text and
   pie-rich-text show; the same three files are in apache/echarts itself (`test/data/weather/`),
   whose LICENSE lists no other terms for them.
 
 Not included: `hill-Kilimanjaro.png` and `hill-Qomolangma.png` (pictorialBar-hill), photographs
-for which the repository records no source; saved in `examples/advchart/images/` under their
+for which the repository records no source; saved in `examples/assets/images/` under their
 names they are drawn.
 
 They are used as a conformance corpus -- the point of the demo is to show what
@@ -504,8 +504,8 @@ the one in this project's `COPYING.modifiedLGPL.txt`, and the licence is the one
 project ships as `COPYING.LGPL.txt` (a later printing of the same version 2.1: they differ only in
 the Free Software Foundation's address and web links and in the sample names of its appendix).
 
-**You would ship this with a program built with Delphi that uses these units.** A Delphi build of
-`TTyAdvanceChart` itself is not possible yet (see `delphi/README.md`). The exception lets such a
+**You would ship this with a program built with Delphi that uses these units.** Both the VCL and FMX
+builds of `TTyAdvanceChart` use them (see `delphi/README.md`). The exception lets such a
 program link them under terms of your choice; changes to these units stay under the same licence.
 
 ---
@@ -634,8 +634,8 @@ either.
 
 **You would ship this with a program built with Delphi that uses the painter** (`tyControls.Painter`,
 or one of the units named above, `tyControls.AdvanceChart.FastBatch` among them). The exception lets such a program link them under terms of your
-choice; changes to these units stay under the same licence. A Delphi build of `TTyAdvanceChart` itself
-is not possible yet (see `delphi/README.md`). Lazarus never sees `delphi/`: a Lazarus build links
+choice; changes to these units stay under the same licence. Both the VCL and FMX controls use this
+painter (see `delphi/README.md`). Lazarus never sees `delphi/`: a Lazarus build links
 BGRABitmap itself, through TyControls.
 
 ### BGRABitmap — `COPYING.modifiedLGPL.txt`
@@ -923,7 +923,7 @@ the painter**, as with BGRABitmap's code above.
 
 ---
 
-## d3-geo — `examples/advchart/ualbersusa.pas`
+## d3-geo — `examples/assets/handlers/ualbersusa.pas`
 
 The demo's Albers USA projection (map-usa-projection) is a Pascal transcription of
 `geoAlbersUsa` and the code it runs (`albers`, `conicEqualArea`, the projection's point stream
@@ -963,10 +963,10 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ---
 
-## Maps for the AdvChart demo — `examples/advchart/maps/`
+## Maps for the AdvChart demo — `examples/assets/maps/`
 
 GeoJSON the gallery examples register with `echarts.registerMap` before they draw; the demo
-registers them the same way (`examples/advchart/umaps.pas`). They are data, used unmodified
+registers them the same way (`examples/assets/handlers/umaps.pas`). They are data, used unmodified
 (`maps.json`, the name-to-file list, is ours).
 
 - `USA.json`, `ch.geo.json`, `iceland.geo.json` — `public/data/asset/geo/` of

@@ -3,6 +3,16 @@
   Moved out of the unit only to keep it readable; what the control is and why it is built
   the way it is, see the unit header. }
 
+{ FMX layout uses logical units. The canvas target handles device pixels. }
+function TTyCustomAdvanceChart.ChartPPI: Integer;
+begin
+  {$IFDEF FPC}
+  Result := Font.PixelsPerInch;
+  {$ELSE}
+  {$IFDEF TY_VCL}Result := CurrentPPI;{$ELSE}Result := 96;{$ENDIF}
+  {$ENDIF}
+end;
+
 { ==================== construction ==================== }
 
 constructor TTyCustomAdvanceChart.Create(AOwner: TComponent);
@@ -38,8 +48,10 @@ begin
   FKbGeoIndex := -1;
   FAccGen := -1;
   FAccLink := TTyAccessibleLink.Create(Self);
+  {$IFDEF FPC}
   AccessibleRole := larChart;
   AccessibleName := rsTyChartTypeChart;
+  {$ENDIF}
   FRoamSeries := -1;
   FRoamGeo := -1;
   FGraphDragSlot := -1;
@@ -122,7 +134,12 @@ begin
     it keeps the surface deliberately, for reuse -- so dropping is not freeing. }
   FreeAndNil(FStatic);
   { the dirty-rect path's surfaces, and a flush still queued [Batch 142] }
+  {$IFDEF FPC}
   if FDrQueued and (Application <> nil) then Application.RemoveAsyncCalls(Self);
+  {$ENDIF}
+  {$IFDEF TY_VCL}
+  if FDrQueued then TThread.RemoveQueuedEvents(DrFlushAsync);
+  {$ENDIF}
   FreeAndNil(FDrWork);
   FreeAndNil(FDrBase);
   FreeAndNil(FDrDyn);
@@ -832,7 +849,7 @@ end;
 procedure TTyCustomAdvanceChart.MediaViewSize;
 var ppi: Integer;
 begin
-  ppi := Font.PixelsPerInch;
+  ppi := ChartPPI;
   if ppi <= 0 then ppi := 96;
   FOption.SetViewSize(ClientWidth * 96 / ppi, ClientHeight * 96 / ppi);
 end;
@@ -927,7 +944,7 @@ end;
 procedure TTyCustomAdvanceChart.EmitUpdated;
 var
   ev: TTyChartEvent;
-  regs: array of TTyChartEventReg;
+  regs: TTyEventRegs;
   i, saved: Integer;
 begin
   if FEvSilent > 0 then Exit;
@@ -1283,11 +1300,11 @@ begin
     Exit;
   end;
   { never: where the first paint will lay it out (Paint: ClientRect,
-    Font.PixelsPerInch) -- that paint then finds it done, and finishes the
+    ChartPPI) -- that paint then finds it done, and finishes the
     update (FLaidAhead) }
   r := ClientRect;
   if (r.Right <= r.Left) or (r.Bottom <= r.Top) then Exit;
-  ppi := Font.PixelsPerInch;
+  ppi := ChartPPI;
   if ppi <= 0 then Exit;
   m := NewTextMeasurer(ppi);
   Relayout(nil, TyRectF(r.Left, r.Top, r.Right, r.Bottom), ppi, m);
@@ -1377,16 +1394,22 @@ begin
     when the queue next runs -- once, however many asked -- and only the
     rects it changed are invalidated; zrender likewise renders at its next
     animation frame, not when it is asked. }
+  {$IFNDEF TY_FMX}
   if FUseDirtyRect and HandleAllocated and not (csDesigning in ComponentState) then
   begin
     FDrPending := True;
-    if not FDrQueued and (Application <> nil) then
+    if not FDrQueued {$IFDEF FPC}and (Application <> nil){$ENDIF} then
     begin
       FDrQueued := True;
+      {$IFDEF FPC}
       Application.QueueAsyncCall(DrFlushAsync, 0);
+      {$ELSE}
+      TThread.ForceQueue(nil, DrFlushAsync);
+      {$ENDIF}
     end;
     Exit;
   end;
+  {$ENDIF}
   { The static layer is KEPT -- see the declaration. This is the repaint an
     animation tick asks for: same model, same layout, same axes, one frame on.
     [F4b] Quiet: whoever asked marks zrender dirty, or not. }

@@ -178,7 +178,7 @@ const PROD_PATH = DIST.replace(/echarts(\.min)?\.js$/, 'echarts.min.js');
 const PROD = require(PROD_PATH);
 const ROOT = path.resolve(__dirname, '..', '..');
 const OUT = process.env.ORACLE_OUT || path.join(ROOT, 'tests', 'fixtures', 'advchart-calendar-layout.json');
-const GALLERY = path.join(ROOT, 'examples', 'advchart', 'gallery');
+const GALLERY = path.join(ROOT, 'examples', 'assets', 'gallery');
 // [R7-K] the gallery file without its function names (gallery-functions.js):
 // a '@<id>.<key>' handed to upstream is a string, not the function
 const { withoutFunctions } = require('./gallery-functions.js');
@@ -961,7 +961,7 @@ const CASES = [
 // the gallery, verbatim minus series
 for (const f of fs.readdirSync(GALLERY).filter(f => /^calendar-.*\.json$/.test(f) || f === 'custom-calendar-icon.json').sort()) {
   const name = f.replace(/\.json$/, '');
-  CASES.push({ id: 'G-' + name, gallery: name, note: 'examples/advchart/gallery/' + f + ' verbatim with `series` removed' });
+  CASES.push({ id: 'G-' + name, gallery: name, note: 'examples/assets/gallery/' + f + ' verbatim with `series` removed' });
 }
 
 // ============================================================================

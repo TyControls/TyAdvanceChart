@@ -2123,7 +2123,7 @@ begin
   if (FBuild = nil) or (FOption = nil) or (FPaintList = nil) or FDirty then Exit;
   { Number.MIN_VALUE, the least subnormal }
   minBits := 1;
-  Move(minBits, minValue, SizeOf(Double));
+  System.Move(minBits, minValue, SizeOf(Double));
   keys := nil;
   for slot := 0 to High(FBindings) do
   begin

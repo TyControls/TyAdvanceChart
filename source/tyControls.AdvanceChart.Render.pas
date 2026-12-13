@@ -1156,7 +1156,7 @@ var
   kTop, kRight, kBottom, kLeft: Integer;
   o: TTyHaloOutline;
   rowOr: Cardinal;
-  px: PLongWord;
+  px: PCardinal;
   keep: Boolean;
   hk: UInt64;
   kt, kFirst: TTyTraceKept;
@@ -1231,7 +1231,7 @@ begin
       alpha byte's top bit is set exactly where the alpha is 128 or more, and
       the OR of the row's pixels, read as a pixel, has it set exactly where one
       of them does -- most of a turned label's square mask is such rows }
-    px := PLongWord(row);
+    px := PCardinal(row);
     rowOr := 0;
     for x := 0 to w - 1 do
     begin

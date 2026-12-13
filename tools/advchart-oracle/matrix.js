@@ -43,7 +43,7 @@ are plain JSON.
 Top level: source, version, seed, W, H, measure {firstCode, ratio[] (hex)},
 notes[], cases[], guards[].
 
-A case: id, note, gallery (the file name under examples/advchart/gallery,
+A case: id, note, gallery (the file name under examples/assets/gallery,
 fed VERBATIM; option is then null) or option (as fed, before animation:false
 was added), matrices[], series[], fails[] (recipe mismatches; must be empty).
 
@@ -114,7 +114,7 @@ const echarts = require(DIST);
 const ZRENDER_SRC = process.env.ZRENDER_SRC || 'D:/Projects/zrender/src/core/platform.ts';
 const ROOT = path.resolve(__dirname, '..', '..');
 const OUT = process.env.ORACLE_OUT || path.join(ROOT, 'tests', 'fixtures', 'advchart-matrix.json');
-const GALLERY = path.join(ROOT, 'examples', 'advchart', 'gallery');
+const GALLERY = path.join(ROOT, 'examples', 'assets', 'gallery');
 // [R2-J2] the gallery as it was before every function got a name
 const { withoutFunctions } = require('./gallery-functions.js');
 const W = 800;

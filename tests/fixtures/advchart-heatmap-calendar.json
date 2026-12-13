@@ -12460,7 +12460,7 @@
   },
   {
    "id": "G-calendar-simple",
-   "note": "calendar-simple.json verbatim: {range: '2017'}, 365 rows, a hidden continuous visualMap 0..10000 (examples/advchart/gallery, harvested with real dates at acf43175)",
+   "note": "calendar-simple.json verbatim: {range: '2017'}, 365 rows, a hidden continuous visualMap 0..10000 (examples/assets/gallery, harvested with real dates at acf43175)",
    "gallery": "calendar-simple",
    "option": null,
    "productionBuild": false,
@@ -17266,7 +17266,7 @@
   },
   {
    "id": "G-calendar-heatmap",
-   "note": "calendar-heatmap.json verbatim: calendar borderWidth 0.5 (inset 0.25) on 'auto' x 13 cells, leap 2016 (366 rows), a shown piecewise visualMap, a title (examples/advchart/gallery, harvested with real dates at acf43175)",
+   "note": "calendar-heatmap.json verbatim: calendar borderWidth 0.5 (inset 0.25) on 'auto' x 13 cells, leap 2016 (366 rows), a shown piecewise visualMap, a title (examples/assets/gallery, harvested with real dates at acf43175)",
    "gallery": "calendar-heatmap",
    "option": null,
    "productionBuild": false,
@@ -26090,7 +26090,7 @@
   },
   {
    "id": "G-calendar-horizontal",
-   "note": "calendar-horizontal.json verbatim: three calendars (2017, 2016, 2015), one heatmap each by calendarIndex, a shown calculable continuous visualMap (examples/advchart/gallery, harvested with real dates at acf43175)",
+   "note": "calendar-horizontal.json verbatim: three calendars (2017, 2016, 2015), one heatmap each by calendarIndex, a shown calculable continuous visualMap (examples/assets/gallery, harvested with real dates at acf43175)",
    "gallery": "calendar-horizontal",
    "option": null,
    "productionBuild": false,
@@ -50675,7 +50675,7 @@
   },
   {
    "id": "G-calendar-vertical",
-   "note": "calendar-vertical.json verbatim: three vertical calendars (2015, 2016, 2017 with bottom 10 / cellSize [20, auto]), one heatmap each (examples/advchart/gallery, harvested with real dates at acf43175)",
+   "note": "calendar-vertical.json verbatim: three vertical calendars (2015, 2016, 2017 with bottom 10 / cellSize [20, auto]), one heatmap each (examples/assets/gallery, harvested with real dates at acf43175)",
    "gallery": "calendar-vertical",
    "option": null,
    "productionBuild": false,
@@ -65074,7 +65074,7 @@
   },
   {
    "id": "G-calendar-lunar",
-   "note": "calendar-lunar.json verbatim: its heatmap (series 2, 365 rows of 2017 on a March 2017 calendar: all but March skipped 'before' / 'after') coloured by a visualMap with inRange opacity 0.3; the two scatter series (label-only lunar dates) are NOT recorded (recorded false) but paint in paintRuns (examples/advchart/gallery, harvested with real dates at acf43175)",
+   "note": "calendar-lunar.json verbatim: its heatmap (series 2, 365 rows of 2017 on a March 2017 calendar: all but March skipped 'before' / 'after') coloured by a visualMap with inRange opacity 0.3; the two scatter series (label-only lunar dates) are NOT recorded (recorded false) but paint in paintRuns (examples/assets/gallery, harvested with real dates at acf43175)",
    "gallery": "calendar-lunar",
    "option": null,
    "productionBuild": false,
@@ -69883,7 +69883,7 @@
   },
   {
    "id": "G-calendar-charts",
-   "note": "calendar-charts.json verbatim: heatmap series 1 (2017 rows on calendar 0 = Feb 2017: the rest skipped; the visualMap with opacity [0, 0.3]) and series 4 (on calendar 3); the graph / effectScatter / scatter series are NOT recorded but paint in paintRuns (examples/advchart/gallery, harvested with real dates at acf43175)",
+   "note": "calendar-charts.json verbatim: heatmap series 1 (2017 rows on calendar 0 = Feb 2017: the rest skipped; the visualMap with opacity [0, 0.3]) and series 4 (on calendar 3); the graph / effectScatter / scatter series are NOT recorded but paint in paintRuns (examples/assets/gallery, harvested with real dates at acf43175)",
    "gallery": "calendar-charts",
    "option": null,
    "productionBuild": false,
@@ -79530,7 +79530,7 @@
   },
   {
    "id": "G-calendar-graph",
-   "note": "calendar-graph.json verbatim: heatmap series 1 (2017 rows on the Feb-Mar 2017 vertical calendar, piecewise visualMap); the graph series is NOT recorded but paints in paintRuns (examples/advchart/gallery, harvested with real dates at acf43175)",
+   "note": "calendar-graph.json verbatim: heatmap series 1 (2017 rows on the Feb-Mar 2017 vertical calendar, piecewise visualMap); the graph series is NOT recorded but paints in paintRuns (examples/assets/gallery, harvested with real dates at acf43175)",
    "gallery": "calendar-graph",
    "option": null,
    "productionBuild": false,

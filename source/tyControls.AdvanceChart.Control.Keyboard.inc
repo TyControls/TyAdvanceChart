@@ -413,6 +413,7 @@ begin
   inherited DoExit;
 end;
 
+{$IFNDEF TY_FMX}
 procedure TTyCustomAdvanceChart.CreateWnd;
 begin
   inherited CreateWnd;
@@ -424,6 +425,7 @@ begin
   if FAccLink <> nil then FAccLink.Detach;
   inherited DestroyWnd;
 end;
+{$ENDIF}
 
 function TTyCustomAdvanceChart.KeyboardItem: TTyChartDatumRef;
 begin
@@ -1994,7 +1996,11 @@ var
   begin
     if not KbRectFinite(R) then Exit;
     AObj.Position := Point(Floor(R.Left), Floor(R.Top));
+    {$IFDEF FPC}
     AObj.Size := Types.Size(Ceil(R.Right) - Floor(R.Left), Ceil(R.Bottom) - Floor(R.Top));
+    {$ELSE}
+    AObj.Size := TSize.Create(Ceil(R.Right) - Floor(R.Left), Ceil(R.Bottom) - Floor(R.Top));
+    {$ENDIF}
   end;
 
   procedure AddItem(AObj: TLazAccessibleObject; ASeries, ARow: Integer; AEdge: Boolean);
@@ -2319,7 +2325,11 @@ begin
   if csDesigning in ComponentState then Exit;
   { [F5] Tab coming in starts at the first stop, Shift+Tab at the last, as
     a composite control does; a click keeps the stop the keyboard had }
+  {$IFDEF FPC}
   if LCLIntf.GetKeyState(VK_TAB) < 0 then KbEnter(LCLIntf.GetKeyState(VK_SHIFT) < 0);
+  {$ELSE}
+  if TyTabHeld then KbEnter(TyShiftHeld);
+  {$ENDIF}
 end;
 
 procedure TTyCustomAdvanceChart.KbEnter(ABackward: Boolean);

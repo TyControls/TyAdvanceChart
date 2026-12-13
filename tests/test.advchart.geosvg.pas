@@ -1632,7 +1632,7 @@ end;
 
 { the gallery's seven SVG examples (their options as harvested) draw with
   their maps registered: the three this repository ships from
-  examples/advchart/maps, the others from the echarts-examples checkout
+  examples/assets/maps, the others from the echarts-examples checkout
   where it is on this machine }
 procedure TAdvChartGeoSvgTest.TestTheGallerySvgExamplesDraw;
 const
@@ -1653,12 +1653,12 @@ begin
   for i := 0 to High(cCases) do
   begin
     TyChartClearMaps;
-    fn := RepoRoot + 'examples' + PathDelim + 'advchart' + PathDelim + 'maps' + PathDelim + cCases[i][2];
+    fn := RepoRoot + 'examples' + PathDelim + 'assets' + PathDelim + 'maps' + PathDelim + cCases[i][2];
     if not FileExists(fn) then
       fn := 'D:\Projects\echarts-examples\public\data\asset\geo\' + cCases[i][2];
     if not FileExists(fn) then Continue;
     AssertTrue(cCases[i][0] + ' registers', TyChartRegisterMap(cCases[i][1], ReadUtf8(fn)));
-    opt := ReadUtf8(RepoRoot + 'examples' + PathDelim + 'advchart' + PathDelim + 'gallery'
+    opt := ReadUtf8(RepoRoot + 'examples' + PathDelim + 'assets' + PathDelim + 'gallery'
       + PathDelim + cCases[i][0] + '.json');
     NewChart(opt, 800, 600);
     geo := FChart.GeoLayout(0);

@@ -81,7 +81,7 @@ end;
 function GalleryPath(const AName: string): string;
 begin
   Result := ExtractFilePath(ParamStr(0)) + '..' + PathDelim + 'examples'
-    + PathDelim + 'advchart' + PathDelim + 'gallery' + PathDelim + AName + '.json';
+    + PathDelim + 'assets' + PathDelim + 'gallery' + PathDelim + AName + '.json';
 end;
 
 function Bits(A: Double): QWord;

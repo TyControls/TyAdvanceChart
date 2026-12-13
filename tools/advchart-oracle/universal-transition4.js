@@ -41,11 +41,11 @@ const DIST = process.env.ECHARTS_DIST || 'D:/Projects/echarts/dist/echarts.js';
 const echarts = require(DIST);
 const ROOT = path.resolve(__dirname, '..', '..');
 const OUT = process.env.ORACLE_OUT || path.join(ROOT, 'tests', 'fixtures', 'advchart-universal-transition4.json');
-const GALLERY = path.join(ROOT, 'examples', 'advchart', 'gallery');
+const GALLERY = path.join(ROOT, 'examples', 'assets', 'gallery');
 // [R7-K] the gallery file without its function names (gallery-functions.js):
 // a '@<id>.<key>' handed to upstream is a string, not the function
 const { withoutFunctions } = require('./gallery-functions.js');
-const MAPS_DIR = path.join(ROOT, 'examples', 'advchart', 'maps');
+const MAPS_DIR = path.join(ROOT, 'examples', 'assets', 'maps');
 
 echarts.env.node = false;
 

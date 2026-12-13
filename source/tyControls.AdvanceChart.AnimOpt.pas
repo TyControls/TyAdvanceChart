@@ -824,10 +824,7 @@ begin
     if IsNan(ATiming.Duration) then ATiming.Duration := 0;
     ATiming.Easing := EasingOf(eas);
   finally
-    ClearExceptions(False);
-    {$IFDEF CPUX64}
-    SetMXCSR(GetMXCSR and not Cardinal($3F));
-    {$ENDIF}
+    TyClearPendingMathExceptions;
     SetExceptionMask(mask);
   end;
 end;

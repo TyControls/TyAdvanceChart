@@ -2,9 +2,9 @@ unit test.advchart.galleryrenderitem;
 {$mode objfpc}{$H+}
 { THE GALLERY'S renderItem HANDLERS, HELD TO UPSTREAM [R2-J].
 
-  The demo (examples/advchart) draws fifteen gallery examples whose custom
+  The demo (examples/lazarus) draws fifteen gallery examples whose custom
   series upstream draws with a JavaScript renderItem; the harvest names each
-  function and examples/advchart/urenderitems.pas registers a Pascal
+  function and examples/assets/handlers/urenderitems.pas registers a Pascal
   transcription under that name. tools/advchart-oracle/gallery-renderitem.js
   runs the same gallery files through the real ECharts 6.1 build with the
   page's own functions (the harvest's sandbox, seeded the same way) and
@@ -14,16 +14,16 @@ unit test.advchart.galleryrenderitem;
   series' clip. This sets the same files on the control, with the demo's
   handlers registered, and compares them bit for bit.
 
-  The gallery files are read from examples/advchart/gallery, as the demo
-  reads them; the SVG map an option names from examples/advchart/maps.
+  The gallery files are read from examples/assets/gallery, as the demo
+  reads them; the SVG map an option names from examples/assets/maps.
 
   [R2-J2] THE GALLERY'S OTHER FUNCTIONS: the label, axis label and gauge
   formatters, symbolSize, itemStyle.color, labelLayout and a transform's
   itemNameFormatter the gallery names '<id>.<key>' and
-  examples/advchart/ucallbacks.pas transcribes -- every answer each gives
+  examples/assets/handlers/ucallbacks.pas transcribes -- every answer each gives
   while the chart draws, held to what the page's own function answers
   upstream (tools/advchart-oracle/gallery-callbacks.js); and d3-geo's
-  geoAlbersUsa, transcribed in examples/advchart/ualbersusa.pas, held to
+  geoAlbersUsa, transcribed in examples/assets/handlers/ualbersusa.pas, held to
   d3-geo 2.0.1 point by point (gallery-projection.js).
 
   [R2-J3] THE FUNCTIONS NOTHING CALLS WHILE A CHART DRAWS: an animation
@@ -73,7 +73,7 @@ type
   end;
 
   { THE GALLERY'S GENERATED DATA [R2-J]: the five examples whose data the
-    page computes ship without it, and examples/advchart/ugenerated.pas makes
+    page computes ship without it, and examples/assets/handlers/ugenerated.pas makes
     it. The harvest ran the page's own generator on the seeded Math.random and
     wrote, for every array it emptied, the length and an FNV-1a hash of the
     values (index.json `generated.fill`); each Pascal generator must give the
@@ -207,8 +207,8 @@ end;
 procedure TAdvChartGalleryRenderItemTest.SetUp;
 begin
   inherited SetUp;
-  FGallery := FindUp('examples' + PathDelim + 'advchart' + PathDelim + 'gallery');
-  FMaps := FindUp('examples' + PathDelim + 'advchart' + PathDelim + 'maps');
+  FGallery := FindUp('examples' + PathDelim + 'assets' + PathDelim + 'gallery');
+  FMaps := FindUp('examples' + PathDelim + 'assets' + PathDelim + 'maps');
   AssertTrue('the gallery is where the test can reach it', FGallery <> '');
 end;
 
@@ -621,9 +621,9 @@ end;
 procedure TAdvChartGalleryCallbackOracleTest.SetUp;
 begin
   inherited SetUp;
-  FGallery := FindUp('examples' + PathDelim + 'advchart' + PathDelim + 'gallery');
-  FMaps := FindUp('examples' + PathDelim + 'advchart' + PathDelim + 'maps');
-  GalleryDataDir := FindUp('examples' + PathDelim + 'advchart' + PathDelim + 'data');
+  FGallery := FindUp('examples' + PathDelim + 'assets' + PathDelim + 'gallery');
+  FMaps := FindUp('examples' + PathDelim + 'assets' + PathDelim + 'maps');
+  GalleryDataDir := FindUp('examples' + PathDelim + 'assets' + PathDelim + 'data');
   AssertTrue('the gallery is where the test can reach it', FGallery <> '');
   FLogs := TObjectList.Create(True);
   Wrap;
@@ -1163,7 +1163,7 @@ var
   n: Integer;
 begin
   RegisterGalleryCallbacks;
-  GalleryDataDir := FindUp('examples' + PathDelim + 'advchart' + PathDelim + 'data');
+  GalleryDataDir := FindUp('examples' + PathDelim + 'assets' + PathDelim + 'data');
   sl := TStringList.Create;
   try
     sl.LoadFromFile(FixturePath('advchart-gallery-callbacks.json'));
@@ -1236,7 +1236,7 @@ end;
 procedure TAdvChartGalleryCallbackTest.SetUp;
 begin
   inherited SetUp;
-  FGallery := FindUp('examples' + PathDelim + 'advchart' + PathDelim + 'gallery');
+  FGallery := FindUp('examples' + PathDelim + 'assets' + PathDelim + 'gallery');
   AssertTrue('the gallery is where the test can reach it', FGallery <> '');
 end;
 
@@ -1376,8 +1376,8 @@ var sl: TStringList;
 begin
   inherited SetUp;
   { [R2-J2] custom-wind reads data/winds.json.gz }
-  GalleryDataDir := FindUp('examples' + PathDelim + 'advchart' + PathDelim + 'data');
-  FGallery := FindUp('examples' + PathDelim + 'advchart' + PathDelim + 'gallery');
+  GalleryDataDir := FindUp('examples' + PathDelim + 'assets' + PathDelim + 'data');
+  FGallery := FindUp('examples' + PathDelim + 'assets' + PathDelim + 'gallery');
   AssertTrue('the gallery is where the test can reach it', FGallery <> '');
   sl := TStringList.Create;
   try

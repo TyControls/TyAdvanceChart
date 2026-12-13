@@ -139,15 +139,17 @@ function TyProgNowMs: Double;
 
 implementation
 
-{$IFDEF MSWINDOWS}
+{$IF Defined(MSWINDOWS)}
 uses Windows, tyControls.NumberText;
-{$ELSE}
+{$ELSEIF Defined(FPC)}
 { BaseUnix has TTimeVal; fpgettimeofday is declared in Unix }
 uses BaseUnix, Unix, tyControls.NumberText;
+{$ELSE}
+uses System.Diagnostics, tyControls.NumberText;
 {$ENDIF}
 
 function TyProgNowMs: Double;
-{$IFDEF MSWINDOWS}
+{$IF Defined(MSWINDOWS)}
 var c, fq: Int64;
 begin
   c := 0;
@@ -157,13 +159,17 @@ begin
   else
     Result := TThread.GetTickCount64;
 end;
-{$ELSE}
+{$ELSEIF Defined(FPC)}
 var tv: TTimeVal;
 begin
   if fpgettimeofday(@tv, nil) = 0 then
     Result := tv.tv_sec * 1000.0 + tv.tv_usec / 1000.0
   else
     Result := TThread.GetTickCount64;
+end;
+{$ELSE}
+begin
+  Result := TStopwatch.GetTimeStamp / TStopwatch.Frequency * 1000;
 end;
 {$ENDIF}
 

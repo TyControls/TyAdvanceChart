@@ -160,7 +160,7 @@ const DIST = process.env.ECHARTS_DIST || 'D:/Projects/echarts/dist/echarts.js';
 const echarts = require(DIST);
 const ROOT = path.resolve(__dirname, '..', '..');
 const OUT = process.env.ORACLE_OUT || path.join(ROOT, 'tests', 'fixtures', 'advchart-datazoom-window.json');
-const GALLERY = path.join(ROOT, 'examples', 'advchart', 'gallery');
+const GALLERY = path.join(ROOT, 'examples', 'assets', 'gallery');
 // [spec 264] a gallery file as this fixture was made from it: without the
 // '@<id>.<key>' names the harvest has written for a page's functions since
 // R2-J2 (fed to upstream, a name is a formatter template that prints

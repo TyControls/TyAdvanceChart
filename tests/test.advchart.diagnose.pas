@@ -73,7 +73,7 @@ begin
   sl := TStringList.Create;
   try
     sl.LoadFromFile(ExtractFilePath(ParamStr(0)) + '..' + PathDelim + 'examples'
-      + PathDelim + 'advchart' + PathDelim + 'gallery' + PathDelim + AFile);
+      + PathDelim + 'assets' + PathDelim + 'gallery' + PathDelim + AFile);
     Result := sl.Text;
   finally
     sl.Free;

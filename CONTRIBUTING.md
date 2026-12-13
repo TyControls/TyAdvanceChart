@@ -2,7 +2,7 @@
 
 > English: [CONTRIBUTING.en.md](CONTRIBUTING.en.md)
 
-欢迎报告问题、提建议、提交代码。issue 统一提在 [GitHub](https://github.com/ACTom/TyAdvanceChart/issues)，中英文都可以。
+欢迎报告问题、提建议、提交代码。issue 统一提在 [GitHub](https://github.com/TyControls/TyAdvanceChart/issues)，中英文都可以。
 
 ## 报告 bug
 
@@ -18,7 +18,7 @@
 
 ## 功能建议
 
-先看[路线图](https://github.com/ACTom/TyAdvanceChart/milestones)，也许已经在计划里。
+先看[路线图](https://github.com/TyControls/TyAdvanceChart/milestones)，也许已经在计划里。
 
 说清楚你要用它做什么，比直接给出方案更有用：同一个需求往往有更合适的做法。
 

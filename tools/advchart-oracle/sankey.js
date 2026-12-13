@@ -60,7 +60,7 @@ Top level
 Per case
   id, note, gallery (the gallery file name or null), option (the exact JSON
   fed, animation false included; null for a gallery case: load
-  examples/advchart/gallery/<gallery>.json and set animation false),
+  examples/assets/gallery/<gallery>.json and set animation false),
   animationForced, W, H (the canvas), random (null or {graph, variant}),
   palette   ecModel.option.color: the global palette (the theme's nine colours
             unless the option has a top-level `color`); inject it
@@ -157,7 +157,7 @@ const PROD = require(DIST.replace(/echarts(\.min)?\.js$/, 'echarts.min.js'));
 const ZRENDER_SRC = process.env.ZRENDER_SRC || 'D:/Projects/zrender/src/core/platform.ts';
 const ROOT = path.resolve(__dirname, '..', '..');
 const OUT = process.env.ORACLE_OUT || path.join(ROOT, 'tests', 'fixtures', 'advchart-sankey.json');
-const GALLERY = path.join(ROOT, 'examples', 'advchart', 'gallery');
+const GALLERY = path.join(ROOT, 'examples', 'assets', 'gallery');
 
 class OracleError extends Error {}
 function must(cond, msg) {
@@ -1341,7 +1341,7 @@ if (require.main !== module) {
   for (const g of GALLERY_FILES) {
     for (const [W, H] of [[800, 600], [700, 420]]) {
       const id = 'G-' + g.replace(/^sankey-/, '') + (W === 800 ? '' : '@700');
-      defs.push({ id, gallery: g, note: 'examples/advchart/gallery/' + g + '.json verbatim (animation forced false where the file lacks it; a title is another component and is left out) at ' + W + ' x ' + H, W, H });
+      defs.push({ id, gallery: g, note: 'examples/assets/gallery/' + g + '.json verbatim (animation forced false where the file lacks it; a title is another component and is left out) at ' + W + ' x ' + H, W, H });
     }
   }
   for (const d of randomCases(NRANDOM)) defs.push(d);

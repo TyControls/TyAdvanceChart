@@ -1,5 +1,5 @@
-unit tyControls.AdvanceChart;
 {$I tyControls.AdvanceChart.Compiler.inc}
+{$IFDEF FPC}unit tyControls.AdvanceChart;{$ENDIF}
 { TTyAdvanceChart -- the control the whole AdvanceChart layer exists under.
 
   WINDOWED, not graphic, and that decision was made on day one: focus, keyboard,
@@ -25,9 +25,19 @@ unit tyControls.AdvanceChart;
   the chart follows a skin instead of looking pasted onto one. }
 interface
 uses
-  Classes, SysUtils, Math, Types, Controls, Graphics, LCLType, ExtCtrls,
+  Classes, SysUtils, Math, Types,
+  {$IFDEF FPC}
+  Controls, Graphics, LCLType, ExtCtrls, tyControls.Base,
+  {$ELSE}
+  System.UITypes, tyControls.Keys, tyControls.PaintCache,
+  {$IFDEF TY_VCL}
+  Vcl.Controls, Vcl.Graphics, Vcl.ExtCtrls, Vcl.tyControls.Base, Vcl.tyControls.Canvas,
+  {$ELSE}
+  FMX.Controls, FMX.Graphics, FMX.Types, FMX.tyControls.Base, FMX.tyControls.Canvas,
+  {$ENDIF}
+  {$ENDIF}
   tyControls.Bitmap,
-  tyControls.Types, tyControls.Base, tyControls.Painter, tyControls.StyleModel,
+  tyControls.Types, tyControls.Painter, tyControls.StyleModel,
   tyControls.AdvanceChart.Types, tyControls.AdvanceChart.Option, tyControls.AdvanceChart.OptionMerge,
   tyControls.AdvanceChart.Media,
   tyControls.AdvanceChart.Data, tyControls.AdvanceChart.Scale,
@@ -837,11 +847,12 @@ type
     GX, GY: TTyDoubleArray;
     Rects: array of array[0..1] of TTyTmNowRect;
   end;
+  TTyTmProxies = array of TTyTmProxyPair;
   TTyTmAnim = record
     Wrap: TTyTmWrap;
     Groups: array of TTyChartAnimProxy;
     Rects: array of TTyTmProxyPair;
-    Labels: array of TTyTmProxyPair;
+    Labels: TTyTmProxies;
     GhostGroup: TTyBoolArray;
     Ghosts: array of TTyTmGhost;
     Old: TTyTreemapSolved;
@@ -953,6 +964,12 @@ type
     Index: Integer;
   end;
   TTyCompRectArray = array of TTyCompRect;
+
+  { dcc treats separately declared dynamic arrays as distinct types. }
+  TTyEventRegs = array of TTyChartEventReg;
+  TTyTmSolutions = array of TTyTreemapSolved;
+  TTyTmPresence = array of TTyTreemapHave;
+  TTyStateSeriesArray = array of TTyStSeries;
 
   TTyCustomAdvanceChart = class(TTyCustomControl, ITyAccessibleHost)
   private
@@ -1264,7 +1281,7 @@ type
     FSunbursts: array of TTySunburstSolved;
     { THE TREEMAPS and their inks, per slot: the labels are cut to their
       cells when the layout is, so the specs are read then. [Batch 76] }
-    FTreemaps: array of TTyTreemapSolved;
+    FTreemaps: TTyTmSolutions;
     FTreemapInks: array of TTyTreemapInk;
     { [Batch 115] THE DRILL-DOWNS, by series index: a sunburst's view root
       (0: none) and its return circle's last layout; a treemap's view (the
@@ -1280,15 +1297,15 @@ type
       render at the root removes the piece, and them }
     FSunHandlers: array of TTyIntegerArray;
     FTmView: array of TTyTreemapView;
-    FTmPrev: array of TTyTreemapSolved;
-    FTmHave: array of TTyTreemapHave;
+    FTmPrev: TTyTmSolutions;
+    FTmHave: TTyTmPresence;
     FTmAnim: array of TTyTmAnim;
     { [R2-C] THE LAST SOLVE AND STORAGE a setOption's new tree takes over
       (TreemapView keeps _oldTree and _storage across it), by series index,
       with the view keys of the render they were drawn in; consumed by the
       next solve }
-    FTmOld: array of TTyTreemapSolved;
-    FTmOldHave: array of TTyTreemapHave;
+    FTmOld: TTyTmSolutions;
+    FTmOldHave: TTyTmPresence;
     { [R5-I] and where its elements were when the setOption came }
     FTmOldNow: array of TTyTmNow;
     FTmOldKeys: TTyStringArray;
@@ -1426,7 +1443,7 @@ type
       they were made, the published catch-all, and zrender's bookkeeping --
       what is hovered, what the last press and release were on, and the press
       point a click is judged against (cleared by the click it makes). }
-    FEventRegs: array of TTyChartEventReg;
+    FEventRegs: TTyEventRegs;
     { echarts.connect [Batch 141]: chart.group ('' is none), the connect
       status (-1 never set, 0 pending, 2 updated -- upstream never sets its
       1) and the chart's number in creation order (its view uids) }
@@ -1445,10 +1462,10 @@ type
       frame applied them, and the highlightKey digits in order of first use. }
     FSel: array of TTySelModel;
     FSelInit: TTyBoolArray;
-    FSt: array of TTyStSeries;
+    FSt: TTyStateSeriesArray;
     { the old option's records and keys, until the new one's first sync maps
       them across; the hovered item's series and raw row [Batch 96] }
-    FStCarry: array of TTyStSeries;
+    FStCarry: TTyStateSeriesArray;
     { taken since the last render: a second setOption before it carries
       nothing new -- the render the records belong to is still the old one
       [Batch 99] }
@@ -4541,6 +4558,7 @@ type
       var AContent: TTyChartDataViewContent; AReadOnly, AEditable: Boolean;
       const ACloseCaption, ARefreshCaption: string): Boolean; virtual;
     function ToolboxAskFileName(var AFileName: string; const AType: string): Boolean; virtual;
+    function ChartPPI: Integer;
     function GetStyleTypeKey: string; override;
     { A RESIZE ASKS THE MEDIA QUERIES AGAIN (upstream's resize ->
       resetOption('media')) [Batch 107] }
@@ -4565,7 +4583,8 @@ type
     { the window's paint: composite the clip, preparing first unless a
       flush already did }
     procedure DrPaintWindow;
-    procedure DrFlushAsync(AData: IntPtr);
+    {$IFDEF FPC}procedure DrFlushAsync(AData: IntPtr);{$ENDIF}
+    {$IFDEF TY_VCL}procedure DrFlushAsync;{$ENDIF}
     function DrCanPartial(AW, AH: Integer): Boolean;
     function DrStaticPartial(const R: TRect; APPI: Integer;
       var APool: TTyRepaintPool): Boolean;
@@ -4857,8 +4876,10 @@ type
     procedure DoEnter; override;
     procedure KbEnter(ABackward: Boolean);
     { the window: its accessibility link is attached to it [Batch 144] }
+    {$IFNDEF TY_FMX}
     procedure CreateWnd; override;
     procedure DestroyWnd; override;
+    {$ENDIF}
     procedure DoContextPopup(MousePos: TPoint; var Handled: Boolean); override;
     { the chart's mouse events [Batch 84] }
     function EventTargetAt(AX, AY: Integer): TTyChartEventTarget;
@@ -6260,6 +6281,7 @@ type
   published
     { The universal properties the base classes stopped publishing in 4.0 (LCL visibility);
       RTTI order is the 3.0 order. }
+    {$IFDEF FPC}
     property Version;
     property Enabled;
     property Visible;
@@ -6307,15 +6329,18 @@ type
     property OnEnter;
     property OnExit;
     property OnEditingDone;
+    {$ENDIF}
     property StyleClass;
     property StyleOverride;
     property Controller;
     property Option;
     property OptionError;
+    {$IFDEF FPC}
     property Align;
     property Anchors;
     property Color;
     property ParentFont;
+    {$ENDIF}
     property OnGraphRoam;
     property OnTreeExpandAndCollapse;
     property OnChartEvent;
@@ -6406,13 +6431,22 @@ function TyAdvChartStCarryDiffsForTest: Integer;
 implementation
 
 uses
+  {$IFDEF FPC}
   tyControls.Controller,
+  {$ELSE}
+  System.NetEncoding,
+  {$IFDEF TY_VCL}
+  Vcl.tyControls.Controller, Vcl.tyControls.AdvanceChart.ToolboxDlg,
+  {$ELSE}
+  FMX.tyControls.Controller, FMX.tyControls.AdvanceChart.ToolboxDlg,
+  {$ENDIF}
+  {$ENDIF}
   { the chart's own tokens and rules (themes/advchart.tycss): that unit's initialization
     registers them as an add-on of every style model's base layer }
   tyControls.AdvanceChart.Theme,
   { the frame a dirty-rect window flushes before it is painted, and the
     rects it invalidates [Batch 142] }
-  Forms, LCLIntf,
+  {$IFDEF FPC}Forms, LCLIntf,{$ENDIF}
   { Only for the diagnostic resourcestrings -- the same one-way dependency the
     rest of the AdvanceChart family keeps, invisible to a host. }
   tyControls.StrConsts, tyControls.AdvanceChart.StrConsts,
@@ -6420,10 +6454,12 @@ uses
   { [R7-N] innerTextLayout for a cartesian pointer's label }
   tyControls.AdvanceChart.AxisName,
   tyControls.AdvanceChart.LinePath, tyControls.AdvanceChart.LabelGuide,
+  {$IFDEF FPC}
   BGRABitmapTypes, FPImage, FPWriteJPEG, base64,
   { [R5-D] the WebP export, libwebp loaded when it is asked for }
   BGRAWriteWebP,
   tyControls.AdvanceChart.ToolboxDlg,
+  {$ENDIF}
   tyControls.AdvanceChart.AxisBreak, tyControls.AdvanceChart.DataTransform,
   { ecStat's three transforms, registered by its initialization [Batch 134] }
   tyControls.AdvanceChart.StatTransform,
@@ -6729,10 +6765,7 @@ end;
 
 procedure GeoUnmaskFpu(const AMask: TFPUExceptionMask);
 begin
-  ClearExceptions(False);
-  {$IFDEF CPUX64}
-  SetMXCSR(GetMXCSR and not Cardinal($3F));
-  {$ENDIF}
+  TyClearPendingMathExceptions;
   SetExceptionMask(AMask);
 end;
 
@@ -6964,11 +6997,7 @@ end;
 
 procedure ConvertUnmask(const AMask: TFPUExceptionMask);
 begin
-  ClearExceptions(False);
-  {$IFDEF CPUX64}
-  { the SSE flags too, which ClearExceptions leaves standing on this CPU }
-  SetMXCSR(GetMXCSR and not Cardinal($3F));
-  {$ENDIF}
+  TyClearPendingMathExceptions;
   SetExceptionMask(AMask);
 end;
 

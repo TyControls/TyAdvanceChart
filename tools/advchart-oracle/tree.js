@@ -59,7 +59,7 @@ Top level
   cases[]  one per chart:
     id, note, gallery (file name or null), option (as fed, animation false
     included; null for a gallery case: load
-    examples/advchart/gallery/<gallery>.json, set animation false when
+    examples/assets/gallery/<gallery>.json, set animation false when
     animationForced, and feed it VERBATIM otherwise), animationForced (bool),
     productionBuild (bool), devError (the development build's message, or null)
     ground     {background, isDark}
@@ -197,7 +197,7 @@ const PROD_PATH = DIST.replace(/echarts(\.min)?\.js$/, 'echarts.min.js');
 const PROD = require(PROD_PATH);
 const ROOT = path.resolve(__dirname, '..', '..');
 const OUT = process.env.ORACLE_OUT || path.join(ROOT, 'tests', 'fixtures', 'advchart-tree.json');
-const GALLERY = path.join(ROOT, 'examples', 'advchart', 'gallery');
+const GALLERY = path.join(ROOT, 'examples', 'assets', 'gallery');
 
 const W = 800;
 const H = 600;
@@ -1193,7 +1193,7 @@ for (const [name, note] of [
   ['tree-orient-bottom-top', 'tree-orient-bottom-top.json verbatim: flare BT, labels bottom / top with rotate 90'],
   ['tree-polyline', "tree-polyline.json verbatim: polyline, edgeForkPosition '63%', initialTreeDepth 3, lineStyle width 2, label backgroundColor '#fff'"],
   ['tree-radial', 'tree-radial.json verbatim: flare radial, initialTreeDepth 3, box top 18% / bottom 14%, automatic label sides and rotation'],
-]) CASES.push({ id: 'G-' + name, gallery: name, note: note + ' (examples/advchart/gallery; animation forced false)' });
+]) CASES.push({ id: 'G-' + name, gallery: name, note: note + ' (examples/assets/gallery; animation forced false)' });
 
 // ============================================================================
 // The guards

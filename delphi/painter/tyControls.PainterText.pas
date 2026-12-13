@@ -40,16 +40,6 @@ interface
 uses
   System.SysUtils, System.Types, System.Classes, System.UITypes, tyControls.TextSource;
 
-var
-  { tyControls.Painter 1134-1141: the concrete font used when a style provides no font-family
-    ('' leaves it empty); the controller sets it from the real system font for GUI apps. }
-  TyFallbackFontName: string;
-  { 1143-1148: the logical size used when a resolved style has a font-size <= 0. }
-  TyFallbackFontSize: Integer = 13;
-  { 1150-1160: the caption-measurement memo's off switch; turning it off never changes an
-    answer, only how long it takes. }
-  TyTextMeasureCacheEnabled: Boolean = True;
-
 { tyControls.Painter 740-757, 1707-1717: the height, in device pixels, of a theme font size at
   APPI -- the em height (BGRA's FontHeight, the LCL's negative Font.Height); never below 1. A size
   in CSS px (tyControls.FontUnits) is Round(px * APPI / 96); a size in points is the LCL's
@@ -62,7 +52,7 @@ function TyFontStylesOf(AWeight: Integer): TFontStyles;
 function TyFontWeightWithStyle(AWeight: Integer; AStyle: TFontStyles): Integer;
 
 { 912-924, 1295-1309: the font name and logical size a measurement or draw really uses: the
-  caller's, or the fallbacks above when the caller has none. }
+  caller's, or the fallbacks of tyControls.Painter when the caller has none. }
 function TyEffectiveFontName(const AName: string): string;
 function TyEffectiveFontSizeLogical(AFontSizeLogical: Integer): Integer;
 
@@ -123,7 +113,7 @@ function TyTextHasRTL(const AText: string): Boolean;
 implementation
 
 uses
-  System.Math, tyControls.Types, tyControls.FontUnits, tyControls.PainterMath;
+  System.Math, tyControls.Types, tyControls.FontUnits, tyControls.PainterMath, tyControls.Painter;
 
 { ---- code points of a UTF-16 string ---- }
 
@@ -732,8 +722,6 @@ begin
 end;
 
 initialization
-  { 9100-9104: no fallback family until the controller sets one }
-  TyFallbackFontName := '';
 
 finalization
   { 9117-9119 }

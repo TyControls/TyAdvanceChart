@@ -53,14 +53,14 @@
  * [R2-J] NAMED, NOT DROPPED: a custom series' renderItem function is written
  * as '@<id>' ('@<id>#2' ...), a geo projection's project / unproject as
  * '@<id>.project' / '@<id>.unproject' (makeNamer); the entry lists them under
- * `handlers`. examples/advchart/urenderitems.pas registers a transcription of
+ * `handlers`. examples/assets/handlers/urenderitems.pas registers a transcription of
  * every renderItem the gallery names. [R2-J2] Every other function too --
  * formatters, symbolSize, tooltip.position, animationDelay ... -- as
- * '@<id>.<key>' ('@<id>.<key>#2' ...); examples/advchart/ucallbacks.pas
+ * '@<id>.<key>' ('@<id>.<key>#2' ...); examples/assets/handlers/ucallbacks.pas
  * registers those.
  *
  * [R2-J] TOO LARGE: the five that compute megabytes of data are stored
- * without it (GENERATED: `generated.fill` says what examples/advchart/
+ * without it (GENERATED: `generated.fill` says what examples/assets/handlers/
  * ugenerated.pas must fill, with a hash of the values), three that load a
  * large file are stored gzipped (SHIP_GZ: `file: '<id>.json.gz'`), the rest
  * keep their reason. A typed array under `data` is written as rows.
@@ -95,7 +95,7 @@
  *   a canvas, $.when / $.getScript, data-gl paths), queued timeouts, the live
  *   sequences, the generated and gzipped large ones, the virtual clock -- every
  *   entry these change, seeded (TY_TSC pointing at a typescript package):
- *     node harvest.js D:/Projects/echarts-examples examples/advchart/gallery
+ *     node harvest.js D:/Projects/echarts-examples examples/assets/gallery
  *       --seeded --only bar-large,bar-race-country,bar-race,candlestick-large,
  *       custom-bar-trend,custom-calendar-icon,custom-cartesian-polygon,
  *       custom-error-bar,custom-error-scatter,custom-ohlc,custom-polar-heatmap,
@@ -148,7 +148,7 @@ const ONLY = onlyArg.split(',').map((x) => x.trim()).filter(Boolean);
 
 const SRC = positional[0] || 'D:/Projects/echarts-examples';
 const OUT = positional[1] ||
-  path.join(__dirname, '..', '..', 'examples', 'advchart', 'gallery');
+  path.join(__dirname, '..', '..', 'examples', 'assets', 'gallery');
 const TS_DIR = path.join(SRC, 'public/examples/ts');
 const MAX_BYTES = Number(process.env.TY_GALLERY_MAX || 1048576);
 const DATA_DIR = path.join(SRC, 'public/data');
@@ -213,7 +213,7 @@ function deTypeScript(src) {
    between 1 and 64 MB of points with a few lines of code (a random walk, a
    noise field). The gallery file keeps the option with those arrays empty,
    and the entry says which paths the demo fills (generated.fill: the path,
-   the length and a hash of the values); examples/advchart/ugenerated.pas
+   the length and a hash of the values); examples/assets/handlers/ugenerated.pas
    ports each generator, on the same seeded Math.random (harvest with
    --seeded), and the test suite holds its output to these hashes.
    THE HASH: FNV-1a (32-bit) over a walk of the value -- 'z' null, 'n' and the
@@ -221,7 +221,7 @@ function deTypeScript(src) {
    '[' ... ']' around an array. */
 const GENERATED = {
   /* [R2-J2] custom-wind's 5.3 MB of vectors are made from data-gl's
-     winds.json (700 KB, shipped gzipped in examples/advchart/data) and the
+     winds.json (700 KB, shipped gzipped in examples/assets/data) and the
      page's own shuffle */
   'custom-wind': ['series.data'],
   'bar-large': ['xAxis.data', 'series.0.data'],
@@ -240,7 +240,7 @@ const SHIP_GZ = new Set(['lines-airline', 'parallel-nutrients', 'scatter-weibo']
    tooltip names a route by flights.json's airports and routes -- and the
    option does not hold it. CARRY[id] picks out of the loaded file what the
    function reads; the harvest writes it beside the gallery, into
-   examples/advchart/data (gzipped), and the entry's `carried` names it.
+   examples/assets/data (gzipped), and the entry's `carried` names it.
    A table the page computes from the chart instead (scatter-nutrients-
    matrix's colour per axis name) is computed by the demo from the option. */
 const CARRY = {
@@ -321,7 +321,7 @@ function seededMath() {
    in the order the stringifier meets them; the same function object is one
    name wherever it is met. A formatter was dropped before, and a chart whose
    labels come from one drew no text at all (matrix-confusion,
-   matrix-periodic-table); examples/advchart/ucallbacks.pas registers a
+   matrix-periodic-table); examples/assets/handlers/ucallbacks.pas registers a
    transcription of every one. The renderItem names stay as they were (their
    own numbering: a page's first renderItem is `<id>` whatever else it has). */
 function makeNamer(id) {

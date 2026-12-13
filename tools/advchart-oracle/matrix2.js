@@ -52,7 +52,7 @@ Top level: source, version, seed, W, H, measure {firstCode, ratio[] (hex)},
 notes[], cases[], guards[].
 
 A case: id, group ('algebra' | 'convert' | 'series' | 'view' | 'pointer'),
-note, gallery (a file under examples/advchart/gallery, fed verbatim but for
+note, gallery (a file under examples/assets/gallery, fed verbatim but for
 a custom series' renderItem, then option is null) or option (as run,
 renderItem '@name'), fails[] (recipe mismatches; must be empty), and per
 group:
@@ -134,7 +134,7 @@ const echarts = require(DIST);
 const ZRENDER_SRC = process.env.ZRENDER_SRC || 'D:/Projects/zrender/src/core/platform.ts';
 const ROOT = path.resolve(__dirname, '..', '..');
 const OUT = process.env.ORACLE_OUT || path.join(ROOT, 'tests', 'fixtures', 'advchart-matrix2.json');
-const GALLERY = path.join(ROOT, 'examples', 'advchart', 'gallery');
+const GALLERY = path.join(ROOT, 'examples', 'assets', 'gallery');
 // [R7-K] the gallery file without its function names (gallery-functions.js):
 // a '@<id>.<key>' handed to upstream is a string, not the function
 const { withoutFunctions } = require('./gallery-functions.js');

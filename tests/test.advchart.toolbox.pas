@@ -2115,7 +2115,7 @@ var
   bl: TTyDvTableBlockArray;
 begin
   dir := ExtractFilePath(ParamStr(0)) + '..' + PathDelim + 'examples' + PathDelim
-    + 'advchart' + PathDelim + 'gallery' + PathDelim;
+    + 'assets' + PathDelim + 'gallery' + PathDelim;
   n := 0;
   cells := 0;
   if FindFirst(dir + '*.json', faAnyFile, sr) = 0 then

@@ -45,7 +45,7 @@
 //   source, W, H, seed, head (the truncation size: 200), api, notes[]
 //   cases[]  one per chart:
 //     id, note, width, height, gallery (file name or null), option (as fed;
-//     null for a gallery case: load examples/advchart/gallery/<gallery>.json
+//     null for a gallery case: load examples/assets/gallery/<gallery>.json
 //     and feed it verbatim)
 //     series[]  every LINE series in series order (other types are skipped):
 //       seriesIndex, name (option.name; null when unset: upstream's generated
@@ -124,7 +124,7 @@ const DIST = process.env.ECHARTS_DIST || 'D:/Projects/echarts/dist/echarts.js';
 const echarts = require(DIST);
 const ROOT = path.resolve(__dirname, '..', '..');
 const OUT = process.env.ORACLE_OUT || path.join(ROOT, 'tests', 'fixtures', 'advchart-line-smooth.json');
-const GALLERY = path.join(ROOT, 'examples', 'advchart', 'gallery');
+const GALLERY = path.join(ROOT, 'examples', 'assets', 'gallery');
 // [R7-K] the gallery file without its function names (gallery-functions.js):
 // a '@<id>.<key>' handed to upstream is a string, not the function
 const { withoutFunctions } = require('./gallery-functions.js');

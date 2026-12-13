@@ -21,8 +21,8 @@ unit tyControls.Painter;
   CANVASES. The original paints on an LCL TCanvas, or with none on a bitmap. Here the canvas
   parameters are TObject. nil works as nil does in the original (the chart passes nil wherever it
   paints on its own bitmaps). A framework's canvas (VCL's or FMX's TCanvas) needs the framework's
-  package, which registers a TTyCanvasTarget for it with TyRegisterCanvasTarget -- THE HOOK this
-  unit leaves for phase 3. A canvas no registered target accepts raises EInvalidOperation.
+  package, which registers a TTyCanvasTarget for it with TyRegisterCanvasTarget.
+  A canvas no registered target accepts raises EInvalidOperation.
 
   WHAT IS SIMPLER THAN THE ORIGINAL, AND WHY.
     * StrokePathKept strokes as StrokePath: what it adds in the original is a replay of BGRA's
@@ -30,8 +30,7 @@ unit tyControls.Painter;
       distance (the raster's StrokeByDistance) but keeps no bands to replay (speed only).
     * TyPinBgraRandom and TyUnpinBgraRandom do nothing: the raster's filler takes BGRA's pivots from
       the pinned sequence every time (see tyControls.Raster.Image32).
-    * No clip-mask pool, no text ground read from the canvas (PrepareTextGround): they buy speed,
-      or read a real canvas, and the pixels are the same without them.
+    * No clip-mask pool (speed only).
     * The chrome (FillBackground, StrokeBorder, DropShadow) is drawn by a raster of its own over the
       bitmap, as BGRA's shape routines ignore the canvas' state: BGRA's round rectangles as finely
       flattened polygons, blended as BGRA blends them (gamma-aware), and BGRA's fast radial blur
@@ -53,8 +52,7 @@ interface
 
 uses
   System.SysUtils, System.Types, System.Classes, System.UITypes,
-  tyControls.Types, tyControls.Bitmap, tyControls.Raster, tyControls.TextSource,
-  tyControls.PainterText;
+  tyControls.Types, tyControls.Bitmap, tyControls.Raster, tyControls.TextSource;
 
 type
   { 61-63: the winding rule, the caps and the joins of the vector path API }
@@ -76,7 +74,7 @@ type
     DeviceUnits: Boolean;  // the canvas's own coordinates are device pixels (an S-times cache)
   end;
 
-  { THE HOOK A FRAMEWORK PACKAGE FILLS (phase 3: the VCL and FMX packages). A framework's canvas
+  { THE HOOK A FRAMEWORK PACKAGE FILLS. A framework's canvas
     reaches the painter as a TObject. The painter asks the registered targets, the last registered
     first, whether one Accepts it; that one then answers how many device pixels a unit of the canvas
     covers (TyCanvasDeviceScale's answer: TyControls asks the LCL control the canvas belongs to)
@@ -90,6 +88,9 @@ type
       AOpaque: Boolean); overload; virtual; abstract;
     class procedure Draw(ACanvas: TObject; ABitmap: TTyBitmap; const ARect: TRect;
       AOpaque: Boolean); overload; virtual; abstract;
+    { An opaque snapshot of the frame for subpixel text, owned by the caller.
+      The default is nil for canvases without readable opaque pixels. }
+    class function ReadTextGround(ACanvas: TObject; const ARect: TRect): TTyBitmap; virtual;
   end;
   TTyCanvasTargetClass = class of TTyCanvasTarget;
 
@@ -99,6 +100,8 @@ type
     FRaster: TTyRaster;          // FBmp's Canvas2D
     FCanvas: TObject;
     FTarget: TTyCanvasTargetClass;
+    FGround: TTyBitmap;
+    FGroundTried: Boolean;
     FRect: TRect;
     FPPI: Integer;
     FOwnsBmp: Boolean;
@@ -139,6 +142,7 @@ type
     procedure DrawImageFillAt(const ARect: TRect; const AImagePath: string;
       AMode: TTyImageMode; ABlurLogical: Integer);
     procedure BlitRegion(ASrc: TTyBitmap; const ASrcR, ADstR: TRect; ATile: Boolean);
+    procedure PrepareTextGround(const ARect: TRect);
     procedure DrawTextAt(const ARect: TRect; const AText, AFontName: string;
       AFontSizeLogical, AWeight: Integer; AColor: TTyColor; AHAlign: TAlignment;
       AVAlign: TTextLayout; AEllipsis: Boolean; AMnemonicPos: Integer; ASmallCrisp: Boolean;
@@ -316,8 +320,8 @@ function TyVecPoint(AX, AY: Double): TTyVecPoint;
 { 509, 3067-3070: a TTyColor as a pixel }
 function TyColorToBGRA(c: TTyColor): TTyPixel;
 { 882-883: nothing here -- the raster draws no random numbers -- kept for the callers }
-function TyPinBgraRandom: LongWord;
-procedure TyUnpinBgraRandom(ASaved: LongWord);
+function TyPinBgraRandom: Cardinal;
+procedure TyUnpinBgraRandom(ASaved: Cardinal);
 { 1093-1105, 3394-3405: a device-px corner radius clamped to half the shorter side
   (tyControls.PainterMath's) }
 function TyClampRadiusPx(ARadiusPx, AWidthPx, AHeightPx: Integer): Integer;
@@ -325,10 +329,15 @@ function TyClampRadiusPx(ARadiusPx, AWidthPx, AHeightPx: Integer): Integer;
 { ---- the text routines of tyControls.PainterText, under the names the chart and the core
   copy's controller reach through this unit on Lazarus; each is that unit's (see there) ---- }
 
+{ Keep the storage here, where a caller sees it. Cross-unit absolute aliases
+  cannot be emitted by dccosxarm64. PainterText reads these at measurement time. }
 var
-  TyFallbackFontName: string absolute tyControls.PainterText.TyFallbackFontName;
-  TyFallbackFontSize: Integer absolute tyControls.PainterText.TyFallbackFontSize;
-  TyTextMeasureCacheEnabled: Boolean absolute tyControls.PainterText.TyTextMeasureCacheEnabled;
+  { 1134-1148: a missing font family and a nonpositive logical size resolve
+    to these values. The controller sets the family from the system font. }
+  TyFallbackFontName: string;
+  TyFallbackFontSize: Integer = 13;
+  { 1150-1160: whether to memoise caption measurements. }
+  TyTextMeasureCacheEnabled: Boolean = True;
 
 function TyFontHeightPx(AFontSizeLogical, APPI: Integer): Integer;
 function TyFontStylesOf(AWeight: Integer): TFontStyles;
@@ -355,7 +364,8 @@ function TyTextHasRTL(const AText: string): Boolean;
 implementation
 
 uses
-  System.Math, tyControls.PainterMath, tyControls.PainterBidi, tyControls.Raster.Image32;
+  System.Math, tyControls.PainterMath, tyControls.PainterText, tyControls.PainterBidi,
+  tyControls.Raster.Image32;
 
 const
   { 6020: the thinnest dashed pen laid, in device px }
@@ -561,12 +571,12 @@ begin
   Result := TyPixel(TyRedOf(c), TyGreenOf(c), TyBlueOf(c), TyAlphaOf(c));
 end;
 
-function TyPinBgraRandom: LongWord;
+function TyPinBgraRandom: Cardinal;
 begin
   Result := 0;
 end;
 
-procedure TyUnpinBgraRandom(ASaved: LongWord);
+procedure TyUnpinBgraRandom(ASaved: Cardinal);
 begin
 end;
 
@@ -2082,6 +2092,11 @@ end;
 { ============================================================================================ }
 { TTyPainter }
 
+class function TTyCanvasTarget.ReadTextGround(ACanvas: TObject; const ARect: TRect): TTyBitmap;
+begin
+  Result := nil;
+end;
+
 constructor TTyPainter.Create;
 begin
   inherited Create;
@@ -2090,6 +2105,7 @@ end;
 
 destructor TTyPainter.Destroy;
 begin
+  FGround.Free;
   inherited Destroy;
 end;
 
@@ -2098,6 +2114,7 @@ procedure TTyPainter.StartFrame(ACanvas: TObject; const ARect: TRect; APPI: Inte
   const AScale: TTyCanvasScale; ARightToLeft: Boolean);
 begin
   FTarget := CanvasTarget(ACanvas);
+  FGroundTried := False;
   FVecDash := nil;
   FVecDashStack := nil;
   FVecDashOffset := 0;
@@ -2230,6 +2247,7 @@ var
   rw, rh: Integer;
   partOnly: Boolean;
 begin
+  FreeAndNil(FGround);
   if FKeptC2D then
   begin
     FKeptC2D := False;
@@ -2905,6 +2923,47 @@ begin
   end;
 end;
 
+{ TyControls PrepareTextGround. A run on translucent pixels can use subpixel
+  coverage when we know the ground it will be painted on. Read it once per
+  frame and make only the text rectangle opaque. }
+procedure TTyPainter.PrepareTextGround(const ARect: TRect);
+var
+  r: TRect;
+  x, y, a: Integer;
+  s, g: PTyPixel;
+begin
+  if (FTarget = nil) or not FOwnsBmp or (FScale <> 1) or (Opacity < 1)
+    or (FGroundTried and (FGround = nil)) then Exit;
+  if not IntersectRect(r, ARect, FBmp.ClipRect) then Exit;
+  s := FBmp.ScanLine[(r.Top + r.Bottom) div 2];
+  if (s[r.Left].alpha = 255) and (s[(r.Left + r.Right) div 2].alpha = 255)
+    and (s[r.Right - 1].alpha = 255) then Exit;
+  if not TyTextBySubpixels then Exit;
+  if not FGroundTried then
+  begin
+    FGroundTried := True;
+    FGround := FTarget.ReadTextGround(FCanvas, FRect);
+    if FGround = nil then Exit;
+  end;
+  for y := r.Top to r.Bottom - 1 do
+  begin
+    s := FBmp.ScanLine[y];
+    g := FGround.ScanLine[y];
+    for x := r.Left to r.Right - 1 do
+    begin
+      a := s[x].alpha;
+      if a = 0 then s[x] := g[x]
+      else if a < 255 then
+      begin
+        s[x].red := g[x].red + (Integer(s[x].red) - g[x].red) * a div 255;
+        s[x].green := g[x].green + (Integer(s[x].green) - g[x].green) * a div 255;
+        s[x].blue := g[x].blue + (Integer(s[x].blue) - g[x].blue) * a div 255;
+        s[x].alpha := 255;
+      end;
+    end;
+  end;
+end;
+
 { 4183-4274 }
 procedure TTyPainter.DrawTextLine(const ARect: TRect; const AText, AFontName: string;
   AFontSizeLogical, AWeight: Integer; AColor: TTyColor; AHAlign: TAlignment;
@@ -2937,6 +2996,7 @@ begin
   end;
   if not BitmapTextTarget(FBmp, target) then Exit;
   style := TyTextStyle(AHAlign, TTyTextLayout(Ord(AVAlign)), True);
+  PrepareTextGround(ARect);
   TyTextRect(target, ARect, ARect.Left, ARect.Top, s, font, InkOf(AColor), style);
   if (AMnemonicPos >= 1) and (AMnemonicPos <= Length(s)) and (s = AText) then
   begin
@@ -2981,6 +3041,7 @@ begin
     oldClip := FBmp.ClipRect;
     FBmp.ClipRect := TRect.Intersect(oldClip, ARect);
     try
+      PrepareTextGround(ARect);
       if BitmapTextTarget(FBmp, target) then
         lay.DrawText(target, InkOf(AColor));
       if (AMnemonicPos >= 1) and (AMnemonicPos <= Length(AText)) then

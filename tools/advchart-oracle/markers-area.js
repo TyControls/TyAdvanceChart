@@ -55,7 +55,7 @@ Top level
   source, W, H, seed, api, notes[], cases[], guards[]
   cases[]  one per chart:
     id, note, width, height, gallery (file name or null), option (as fed;
-    null for a gallery case: load examples/advchart/gallery/<gallery>.json and
+    null for a gallery case: load examples/assets/gallery/<gallery>.json and
     feed it verbatim), nan (true: an area of this case holds NaN corner points
     -- its polygon, rect and label are NaN, documented in the note)
     ground   {background: zr.getBackgroundColor() (the option's
@@ -209,7 +209,7 @@ const DIST = process.env.ECHARTS_DIST || 'D:/Projects/echarts/dist/echarts.js';
 const echarts = require(DIST);
 const ROOT = path.resolve(__dirname, '..', '..');
 const OUT = process.env.ORACLE_OUT || path.join(ROOT, 'tests', 'fixtures', 'advchart-markers-area.json');
-const GALLERY = path.join(ROOT, 'examples', 'advchart', 'gallery');
+const GALLERY = path.join(ROOT, 'examples', 'assets', 'gallery');
 // [R7-K] the gallery file without its function names (gallery-functions.js):
 // a '@<id>.<key>' handed to upstream is a string, not the function
 const { withoutFunctions } = require('./gallery-functions.js');

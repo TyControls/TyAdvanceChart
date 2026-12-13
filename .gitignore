@@ -11,6 +11,26 @@ backup/
 *.rsj
 *.lps
 
+# Delphi IDE and compiler output
+/delphi/**/*.dcu
+/delphi/**/*.dcp
+/delphi/**/*.bpl
+/delphi/**/*.dproj.local
+/delphi/**/*.groupproj.local
+/delphi/**/*.identcache
+/delphi/**/*.dsk
+/delphi/**/__history/
+/delphi/**/__recovery/
+/examples/delphi/**/*.dcu
+/examples/delphi/**/*.dcp
+/examples/delphi/**/*.bpl
+/examples/delphi/**/*.dproj.local
+/examples/delphi/**/*.groupproj.local
+/examples/delphi/**/*.identcache
+/examples/delphi/**/*.dsk
+/examples/delphi/**/__history/
+/examples/delphi/**/__recovery/
+
 # 备份文件
 *.bak
 *.bak[0-9]
@@ -25,7 +45,8 @@ backup/
 
 # 构建出的二进制（非 Windows 平台没有扩展名）
 /tests/tyadvchart_tests
-/examples/advchart/advchart_example
+/examples/lazarus/advchart_example
+/examples/lazarus/languages/*.pot
 /tools/advchart-bench/advchart_bench
 /tools/advchart-probe/advchart_probe
 

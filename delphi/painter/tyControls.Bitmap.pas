@@ -12,8 +12,8 @@ unit tyControls.Bitmap;
 
   PIXEL MEMORY. Four bytes a pixel, blue, green, red, alpha in that order (TBGRAPixel on Windows,
   Image32's TARGB), straight (not premultiplied) alpha, rows from the top, each row right after
-  the previous one: ScanLine[y] + Width = ScanLine[y + 1], and a PLongWord walk over a row holds,
-  alpha in the top byte of each LongWord. Coordinates are pixels, (0, 0) the top-left one.
+  the previous one: ScanLine[y] + Width = ScanLine[y + 1], and a PCardinal walk over a row holds,
+  alpha in the top byte of each Cardinal. Coordinates are pixels, (0, 0) the top-left one.
 
   THE CANVAS. Canvas2D is the bitmap's canvas, made on first use and kept with the bitmap, as
   BGRABitmap keeps its TBGRACanvas2D: the chart reads Canvas2D.matrix[i, j] (i 1..2, j 1..3,
@@ -104,6 +104,20 @@ type
   end;
   TTyBitmapCodecClass = class of TTyBitmapCodec;
 
+  { Both frameworks use the same names and signatures. The concrete codecs in the
+    framework units supply the two stream operations and register themselves. }
+  TTyPngCodec = class abstract(TTyBitmapCodec)
+  public
+    class function FormatName: string; override;
+    class function Recognizes(AStream: TStream): Boolean; override;
+  end;
+
+  TTyJpegCodec = class abstract(TTyBitmapCodec)
+  public
+    class function FormatName: string; override;
+    class function Recognizes(AStream: TStream): Boolean; override;
+  end;
+
   TTyBitmap = class
   private
     FImage: TImage32;
@@ -184,6 +198,10 @@ type
     property ClipRect: TRect read FClipRect write SetClipRect;
     { the first pixel of row AY (ERangeError outside the bitmap) }
     property ScanLine[AY: Integer]: PTyPixel read GetScanLine;
+    { For a native canvas or codec: premultiplied BGRA, with the source
+      repeated as in PutImagePart. AOpaque copies RGB and forces alpha 255. }
+    procedure CopyPremultipliedRow(AX, AY, AWidth: Integer; ADest: PTyPixel;
+      AOpaque: Boolean = False);
     property Canvas2D: TTyBitmapCanvas2D read GetCanvas2D;
     { the Image32 bitmap underneath (Delphi only, for the framework packages) }
     property Image32: TImage32 read FImage;
@@ -195,6 +213,10 @@ const
 
 { the pixel of these channels: BGRA(ARed, AGreen, ABlue, AAlpha) }
 function TyPixel(ARed, AGreen, ABlue, AAlpha: Byte): TTyPixel; inline;
+
+{ From native BGRA into a bitmap row, possibly in place. AOpaque ignores
+  the native alpha byte and supplies 255. }
+procedure TyUnpremultiplyRow(ASrc, ADst: PTyPixel; AWidth: Integer; AOpaque: Boolean = False);
 
 { ---- the canvas a bitmap makes (tyControls.Raster.Image32 registers its class) ---- }
 
@@ -520,6 +542,106 @@ begin
 end;
 
 { ---------------------------------------------------------------------------------------------- }
+{ native scanlines }
+
+procedure OpaqueRow(ASrc, ADst: PTyPixel; AWidth: Integer);
+var
+  x: Integer;
+begin
+  for x := 0 to AWidth - 1 do
+  begin
+    ADst[x] := ASrc[x];
+    ADst[x].alpha := 255;
+  end;
+end;
+
+procedure PremultiplyRow(ASrc, ADst: PTyPixel; AWidth: Integer; AOpaque: Boolean);
+var
+  x, a: Integer;
+  c: TTyPixel;
+begin
+  if AOpaque then
+  begin
+    OpaqueRow(ASrc, ADst, AWidth);
+    Exit;
+  end;
+  for x := 0 to AWidth - 1 do
+  begin
+    c := ASrc[x];
+    a := c.alpha;
+    if a = 0 then c := TyPixelTransparent
+    else if a < 255 then
+    begin
+      c.red := (c.red * a + 127) div 255;
+      c.green := (c.green * a + 127) div 255;
+      c.blue := (c.blue * a + 127) div 255;
+    end;
+    ADst[x] := c;
+  end;
+end;
+
+function PositiveMod(AValue, AModulo: Integer): Integer;
+begin
+  Result := AValue mod AModulo;
+  if Result < 0 then Inc(Result, AModulo);
+end;
+
+procedure TTyBitmap.CopyPremultipliedRow(AX, AY, AWidth: Integer; ADest: PTyPixel;
+  AOpaque: Boolean);
+var
+  src: PTyPixel;
+  n: Integer;
+begin
+  if AWidth <= 0 then Exit;
+  if (Width = 0) or (Height = 0) then
+  begin
+    FillChar(ADest^, AWidth * SizeOf(TTyPixel), 0);
+    Exit;
+  end;
+  if (AX < 0) or (AX >= Width) then AX := PositiveMod(AX, Width);
+  if (AY < 0) or (AY >= Height) then AY := PositiveMod(AY, Height);
+  src := Row(AY);
+  repeat
+    n := Width - AX;
+    if n > AWidth then n := AWidth;
+    PremultiplyRow(src + AX, ADest, n, AOpaque);
+    Inc(ADest, n);
+    Dec(AWidth, n);
+    AX := 0;
+  until AWidth = 0;
+end;
+
+procedure TyUnpremultiplyRow(ASrc, ADst: PTyPixel; AWidth: Integer; AOpaque: Boolean);
+  function Straight(AChannel, AAlpha: Integer): Byte; inline;
+  begin
+    if AChannel >= AAlpha then Result := 255
+    else Result := (AChannel * 255 + AAlpha div 2) div AAlpha;
+  end;
+var
+  x, a: Integer;
+  c: TTyPixel;
+begin
+  if AOpaque then
+  begin
+    OpaqueRow(ASrc, ADst, AWidth);
+    Exit;
+  end;
+  for x := 0 to AWidth - 1 do
+  begin
+    c := ASrc[x];
+    a := c.alpha;
+    if a = 0 then c := TyPixelTransparent
+    else if a < 255 then
+    begin
+      c.red := Straight(c.red, a);
+      c.green := Straight(c.green, a);
+      c.blue := Straight(c.blue, a);
+    end;
+    ADst[x] := c;
+  end;
+end;
+
+{ ---------------------------------------------------------------------------------------------- }
 { the canvas register }
 
 constructor TTyBitmapCanvas2D.Create(ABitmap: TTyBitmap);
@@ -582,6 +704,40 @@ var
 begin
   k := CodecIndex(AFormatName);
   if k < 0 then Result := nil else Result := GCodecs[k];
+end;
+
+function HasSignature(AStream: TStream; const ASignature: array of Byte): Boolean;
+var
+  start: Int64;
+  data: array[0..7] of Byte;
+begin
+  start := AStream.Position;
+  try
+    Result := (AStream.Read(data, Length(ASignature)) = Length(ASignature))
+      and CompareMem(@data, @ASignature[0], Length(ASignature));
+  finally
+    AStream.Position := start;
+  end;
+end;
+
+class function TTyPngCodec.FormatName: string;
+begin
+  Result := 'png';
+end;
+
+class function TTyPngCodec.Recognizes(AStream: TStream): Boolean;
+begin
+  Result := HasSignature(AStream, [$89, $50, $4E, $47, $0D, $0A, $1A, $0A]);
+end;
+
+class function TTyJpegCodec.FormatName: string;
+begin
+  Result := 'jpeg';
+end;
+
+class function TTyJpegCodec.Recognizes(AStream: TStream): Boolean;
+begin
+  Result := HasSignature(AStream, [$FF, $D8, $FF]);
 end;
 
 type
@@ -905,13 +1061,6 @@ procedure TTyBitmap.PutImagePart(AX, AY: Integer; ASource: TTyBitmap; const ASou
 var
   w, h, sourcex, sourcey, nx, ny, xb, yb, destx, desty: Integer;
   oldClip, newClip: TRect;
-
-  function PositiveMod(AValue, AModulo: Integer): Integer;
-  begin
-    Result := AValue mod AModulo;
-    if Result < 0 then Inc(Result, AModulo);
-  end;
-
 begin
   if (ASource = nil) or (AOpacity = 0) then Exit;
   w := ASourceRect.Right - ASourceRect.Left;

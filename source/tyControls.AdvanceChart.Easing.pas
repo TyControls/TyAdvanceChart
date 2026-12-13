@@ -117,7 +117,7 @@ procedure TyChartClearEasings;
 
 implementation
 
-uses tyControls.AdvanceChart.Data;
+uses tyControls.AdvanceChart.Data, tyControls.AdvanceChart.Types;
 
 var
   { the constants, from their bits (see the header) }
@@ -148,11 +148,7 @@ end;
 
 procedure UnmaskFP(const AMask: TFPUExceptionMask);
 begin
-  ClearExceptions(False);
-  {$IFDEF CPUX64}
-  { the SSE sticky flags too: ClearExceptions only clears the x87 word here }
-  SetMXCSR(GetMXCSR and not Cardinal($3F));
-  {$ENDIF}
+  TyClearPendingMathExceptions;
   SetExceptionMask(AMask);
 end;
 

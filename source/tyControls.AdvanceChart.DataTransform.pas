@@ -122,7 +122,7 @@ type
     { THE CHART'S Math.random [Batch 134]: the xorshift32 state a transform
       that draws (ecStat's k-means) advances with TyJitterRandom. Never
       nil inside a transform. }
-    Random: PLongWord;
+    Random: PCardinal;
   end;
 
   { One result: a table (a list of arrays or of objects) and, when the
@@ -161,7 +161,7 @@ procedure TyAddTransformResult(var AResults: TTyTransformResultArray;
 function TyApplyDataTransform(ATransform: TJSONData;
   const AUps: TTySourceRefArray; AOwner: TTyList;
   out AResults: TTySourceRefArray; out AError: string;
-  ARandom: PLongWord = nil): Boolean;
+  ARandom: PCardinal = nil): Boolean;
 
 { ---- the value rules (dataValueHelper.ts) ---- }
 
@@ -1240,7 +1240,7 @@ end;
 
 { applySingleDataTransform }
 function ApplySingle(AOpt: TJSONData; const AUps: TTySourceRefArray;
-  AOwner: TTyList; ARandom: PLongWord; out AOut: TTySourceRefArray;
+  AOwner: TTyList; ARandom: PCardinal; out AOut: TTySourceRefArray;
   out AError: string): Boolean;
 var
   func: TTyDataTransformFunc;
@@ -1357,7 +1357,7 @@ end;
 function TyApplyDataTransform(ATransform: TJSONData;
   const AUps: TTySourceRefArray; AOwner: TTyList;
   out AResults: TTySourceRefArray; out AError: string;
-  ARandom: PLongWord): Boolean;
+  ARandom: PCardinal): Boolean;
 var
   steps: array of TJSONData;
   ups, outs: TTySourceRefArray;

@@ -236,7 +236,7 @@ for (const layout of ['none', 'circular']) {
 }
 
 // ---------- the gallery's own force chart, end to end ----------
-const gal = path.join(ROOT, 'examples', 'advchart', 'gallery', 'graph-force.json');
+const gal = path.join(ROOT, 'examples', 'assets', 'gallery', 'graph-force.json');
 if (fs.existsSync(gal)) {
   const opt = JSON.parse(fs.readFileSync(gal, 'utf8'));
   const s = Array.isArray(opt.series) ? opt.series[0] : opt.series;

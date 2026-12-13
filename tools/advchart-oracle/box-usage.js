@@ -37,7 +37,7 @@ Top level: source, version, seed, W, H, measure {firstCode, ratio[] (hex)},
 notes[], cases[], guards[].
 
 A case: id, group ('grid' | 'polar' | 'title' | 'legend' | 'series' |
-'gallery'), note, gallery (a file under examples/advchart/gallery, fed
+'gallery'), note, gallery (a file under examples/assets/gallery, fed
 verbatim; option is then null) or option (as run), fails[] (recipe
 mismatches; must be empty), and:
 
@@ -105,7 +105,7 @@ const echarts = require(DIST);
 const ZRENDER_SRC = process.env.ZRENDER_SRC || 'D:/Projects/zrender/src/core/platform.ts';
 const ROOT = path.resolve(__dirname, '..', '..');
 const OUT = process.env.ORACLE_OUT || path.join(ROOT, 'tests', 'fixtures', 'advchart-box-usage.json');
-const GALLERY = path.join(ROOT, 'examples', 'advchart', 'gallery');
+const GALLERY = path.join(ROOT, 'examples', 'assets', 'gallery');
 const W = 800;
 const H = 600;
 

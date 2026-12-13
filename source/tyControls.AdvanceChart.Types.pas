@@ -14,6 +14,11 @@ interface
 uses SysUtils, Classes, Math;
 
 type
+  {$IFDEF EXTERNALLINKER}
+  { Delphi on macOS exposes the portable mask, without the separate x87
+    and SSE masks of the Windows RTL. }
+  TFPUExceptionMask = TArithmeticExceptionMask;
+  {$ENDIF}
   TTyDoubleArray = array of Double;
   TTyDoubleArrays = array of TTyDoubleArray;
 
@@ -222,7 +227,20 @@ function TyIntToDouble(const AValue: Int64): Double; inline;
 { ATrue when AValue is True, else AFalse: what FPC's BoolToStr with three arguments gives. }
 function TyBoolText(AValue: Boolean; const ATrue, AFalse: string): string; inline;
 
+{ Clear sticky exceptions before restoring the caller's floating point mask. }
+procedure TyClearPendingMathExceptions; inline;
+
 implementation
+
+procedure TyClearPendingMathExceptions;
+begin
+  ClearExceptions(False);
+  {$IF Defined(CPUX64) and not Defined(EXTERNALLINKER)}
+  { On x86-64 FPC clears the x87 flags only. An SSE invalid-operation flag
+    left behind can make the host's next zero divide report the wrong error. }
+  SetMXCSR(GetMXCSR and not Cardinal($3F));
+  {$ENDIF}
+end;
 
 { ==================== TTyNonRefCountedObject ==================== }
 

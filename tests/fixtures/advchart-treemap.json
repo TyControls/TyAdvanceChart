@@ -390025,7 +390025,7 @@
   },
   {
    "id": "G-simple",
-   "note": "examples/advchart/gallery/treemap-simple.json verbatim (animation forced false)",
+   "note": "examples/assets/gallery/treemap-simple.json verbatim (animation forced false)",
    "gallery": "treemap-simple",
    "option": null,
    "animationForced": true,
@@ -432785,7 +432785,7 @@
   {
    "id": "G-disk",
    "batch": "M2",
-   "note": "examples/advchart/gallery/treemap-disk.json verbatim (animation forced false; its title is another component and is left out): levels[2] colorSaturation [0.35, 0.5] and borderColorSaturation 0.6, visibleMin 300, formatter {b}",
+   "note": "examples/assets/gallery/treemap-disk.json verbatim (animation forced false; its title is another component and is left out): levels[2] colorSaturation [0.35, 0.5] and borderColorSaturation 0.6, visibleMin 300, formatter {b}",
    "gallery": "treemap-disk",
    "option": null,
    "animationForced": true,
@@ -554634,7 +554634,7 @@
   {
    "id": "G-show-parent",
    "batch": "M3",
-   "note": "examples/advchart/gallery/treemap-show-parent.json verbatim (animation forced false; title left out): upperLabel height 30 on the series, hidden on levels[0], plus the disk colours",
+   "note": "examples/assets/gallery/treemap-show-parent.json verbatim (animation forced false; title left out): upperLabel height 30 on the series, hidden on levels[0], plus the disk colours",
    "gallery": "treemap-show-parent",
    "option": null,
    "animationForced": true,
@@ -842149,7 +842149,7 @@
   {
    "id": "G-drill-down",
    "batch": "M4",
-   "note": "examples/advchart/gallery/treemap-drill-down.json verbatim (animation forced false; its title -- left: 'leafDepth', which getLayoutRect parses to NaN and treats as 0 -- is another component and is left out): leafDepth 2 (leaf roots with the drill icon, the crumb on the root), visibleMin 300, colorSaturation / borderColorSaturation per level",
+   "note": "examples/assets/gallery/treemap-drill-down.json verbatim (animation forced false; its title -- left: 'leafDepth', which getLayoutRect parses to NaN and treats as 0 -- is another component and is left out): leafDepth 2 (leaf roots with the drill icon, the crumb on the root), visibleMin 300, colorSaturation / borderColorSaturation per level",
    "gallery": "treemap-drill-down",
    "option": null,
    "animationForced": true,
@@ -1005935,7 +1005935,7 @@
   {
    "id": "G-visual",
    "batch": "M5",
-   "note": "examples/advchart/gallery/treemap-visual.json verbatim (animation forced false; title left out): levels[1].color ['#942e38', '#aaa', '#269f3c'] with colorMappingBy 'value' over visualDimension 3, visualMin -100 / visualMax 100 widening every extent; depth-1 nodes have no colour (the root has no list)",
+   "note": "examples/assets/gallery/treemap-visual.json verbatim (animation forced false; title left out): levels[1].color ['#942e38', '#aaa', '#269f3c'] with colorMappingBy 'value' over visualDimension 3, visualMin -100 / visualMax 100 widening every extent; depth-1 nodes have no colour (the root has no list)",
    "gallery": "treemap-visual",
    "option": null,
    "animationForced": true,
@@ -1036419,7 +1036419,7 @@
   {
    "id": "G-obama",
    "batch": "M6",
-   "note": "examples/advchart/gallery/treemap-obama.json verbatim (animation forced false; title and legend left out): three treemap series, the legend in selectedMode 'single' selects '2012Budget' (the first item), so only series 0 draws; its levels[0] colorMappingBy 'id' over the default palette (levels[0].color null is overwritten by setDefault); label.position 'insideTopLeft' with a label.rich, so the RICH layout; the harvested JSON lost the label formatter functions, so the labels are the chain names",
+   "note": "examples/assets/gallery/treemap-obama.json verbatim (animation forced false; title and legend left out): three treemap series, the legend in selectedMode 'single' selects '2012Budget' (the first item), so only series 0 draws; its levels[0] colorMappingBy 'id' over the default palette (levels[0].color null is overwritten by setDefault); label.position 'insideTopLeft' with a label.rich, so the RICH layout; the harvested JSON lost the label formatter functions, so the labels are the chain names",
    "gallery": "treemap-obama",
    "option": null,
    "animationForced": true,

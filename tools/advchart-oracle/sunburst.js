@@ -19,7 +19,7 @@ PathProxy (the sector path commands) and zrender's attached-text rules
 
 Runs the real ECharts 6.1 build (D:/Projects/echarts by default, or
 ECHARTS_DIST) in node's server-side mode (SVG renderer, ssr: true) at 800 x 600
-(every gallery file: examples/advchart/gallery/index.json gives no size) with
+(every gallery file: examples/assets/gallery/index.json gives no size) with
 Math.random replaced by the port's xorshift32 (seed 2463534242, reset before
 each chart) and process.env.TZ = 'UTC' set inside this script before anything
 touches Date (checked: a script that runs under another zone stops). EVERY case
@@ -53,7 +53,7 @@ Top level
   source, W, H, seed, tz ('UTC'), api {...}, notes[], cases[], guards[]
   cases[]  one per chart:
     id, note, gallery (file name or null), option (as fed, animation false
-    included; null for a gallery case: load examples/advchart/gallery/<gallery>
+    included; null for a gallery case: load examples/assets/gallery/<gallery>
     .json, set animation false when animationForced, and feed it VERBATIM
     otherwise), animationForced (bool), productionBuild (always false here),
     devError (null)
@@ -184,7 +184,7 @@ const PROD_PATH = DIST.replace(/echarts(\.min)?\.js$/, 'echarts.min.js');
 const PROD = require(PROD_PATH);
 const ROOT = path.resolve(__dirname, '..', '..');
 const OUT = process.env.ORACLE_OUT || path.join(ROOT, 'tests', 'fixtures', 'advchart-sunburst.json');
-const GALLERY = path.join(ROOT, 'examples', 'advchart', 'gallery');
+const GALLERY = path.join(ROOT, 'examples', 'assets', 'gallery');
 // [R2-J2] the gallery as it was before every function got a name
 const { withoutFunctions } = require('./gallery-functions.js');
 
@@ -1227,7 +1227,7 @@ for (const [name, note] of [
   ['sunburst-label-rotate', 'sunburst-label-rotate.json verbatim: top-level silent, sort null, levels radial / tangential / 0, label colour + text border; no names and the formatter dropped -> no text'],
   ['sunburst-drink', 'sunburst-drink.json verbatim: title component, sort null, levels r0 / r percents, tangential / align right / outside + padding 3; 110 nodes'],
   ['sunburst-visualMap', "sunburst-visualMap.json verbatim: continuous visualMap overwrites every fill (incl. the item 'red'); the sunburstVisual fill recorded in colour.fill"],
-]) CASES.push({ id: 'G-' + name.replace(/^sunburst-/, ''), gallery: name, note: note + ' (examples/advchart/gallery; animation forced false)' });
+]) CASES.push({ id: 'G-' + name.replace(/^sunburst-/, ''), gallery: name, note: note + ' (examples/assets/gallery; animation forced false)' });
 
 // ============================================================================
 // The guards

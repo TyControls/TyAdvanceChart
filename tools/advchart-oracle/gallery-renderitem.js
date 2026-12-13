@@ -3,14 +3,14 @@ Upstream's own answers for round-2 batch R2-J: the gallery examples whose
 custom series draw with a renderItem FUNCTION. The harvest names each one
 (`renderItem: '@<id>'`, a second function '@<id>#2', ...: the
 tools/advchart-gallery/harvest.js namer) and the demo registers a Pascal
-transcription of it under that name (examples/advchart/urenderitems.pas).
+transcription of it under that name (examples/assets/handlers/urenderitems.pas).
 This script says what the transcription must draw.
 
 HOW THE FUNCTIONS ARE GOT. Not copied by hand: harvest.js is required as a
 module and runs each example exactly as the harvest ran it (the same sandbox,
 seeded Math.random, the virtual clock), so the functions are the page's own,
 closing over the page's own data. The option is the gallery file as shipped
-(examples/advchart/gallery/<file>) with every '@name' turned back into the
+(examples/assets/gallery/<file>) with every '@name' turned back into the
 function the namer gave that name -- so the chart here gets what the demo's
 chart gets, the dropped callbacks (label formatters, tooltip positions) as
 absent here as there. Guard: the live option stringified by the namer is the
@@ -21,7 +21,7 @@ ECHARTS_DIST) in node's server-side mode (SVG renderer), chart._ssr = false,
 echarts.env.node off (custom-series.js' recipe), the clock of animation.js
 (the global Date replaced BEFORE the dist loads), Math.random the port's
 xorshift32 for the chart's own draws and zrender's width table measuring
-every string. An SVG map is registered from examples/advchart/maps, parsed
+every string. An SVG map is registered from examples/assets/maps, parsed
 by jsdom's DOMParser (geo-svg.js' recipe). Every chart: 960 x 600, the
 option's root `animation: false` (keyframe animations do not run).
 
@@ -102,8 +102,8 @@ const DIST = process.env.ECHARTS_DIST || 'D:/Projects/echarts/dist/echarts.js';
 const echarts = require(DIST);
 const ZRENDER_SRC = process.env.ZRENDER_SRC || 'D:/Projects/zrender/src/core/platform.ts';
 const ROOT = path.resolve(__dirname, '..', '..');
-const GALLERY = path.join(ROOT, 'examples', 'advchart', 'gallery');
-const MAPS = path.join(ROOT, 'examples', 'advchart', 'maps');
+const GALLERY = path.join(ROOT, 'examples', 'assets', 'gallery');
+const MAPS = path.join(ROOT, 'examples', 'assets', 'maps');
 const OUT = process.env.ORACLE_OUT || path.join(ROOT, 'tests', 'fixtures', 'advchart-gallery-renderitem.json');
 const HARVEST = require(path.join(ROOT, 'tools', 'advchart-gallery', 'harvest.js'));
 HARVEST.setSeeded(true);

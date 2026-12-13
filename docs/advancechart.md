@@ -12,7 +12,7 @@
 
 坐标轴、文字、提示框等的颜色和字体取当前皮肤，换肤时图表跟着变。
 
-`examples/advchart` 载入了 ECharts 官方示例库的 244 个配置，右侧可以直接改配置重画。
+[Lazarus、VCL、FMX 示例](../examples/README.md)共用 ECharts 图库的 273 个条目，可加载其中 270 个配置。编辑 Option 后点击应用即可重画。
 
 ---
 
@@ -405,7 +405,7 @@ TyChartRegisterMap('sicily', ReadFileToString('maps/sicily.svg'));   // SVG 地�
 
 配置用到没注册的地图时，那一块是空的，`Diagnostic` 里会说缺哪张图。
 
-`examples/advchart/maps` 带了示例用的几张地图（美国、瑞士、冰岛和几张 SVG），`maps.json` 写着名字和文件的对应关系，`umaps.pas` 是注册它们的代码。
+`examples/assets/maps` 带了示例用的几张地图（美国、瑞士、冰岛和几张 SVG），`maps.json` 写着名字和文件的对应关系，[umaps.pas](../examples/assets/handlers/umaps.pas) 负责注册。
 
 库和示例都不带画国界的地图（`china`、`world` 等）。需要的话自己准备合适的 GeoJSON 注册进去。示例里把这类文件放进 `maps/`，命名为 `<名字>.json` 或 `<名字>.geo.json`，就会被读到。
 

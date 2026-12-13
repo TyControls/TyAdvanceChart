@@ -60,7 +60,7 @@ type
     Flags: Word;
   end;
   TTyBidiCharInfos = array of TTyBidiCharInfo;
-  TTyCodePoints = array of LongWord;
+  TTyCodePoints = array of Cardinal;
 
   { One part of a laid-out caption: the code points [StartIndex, EndIndex) at one bidi level (odd:
     right to left), its box in the layout before TopLeft is added (BGRA's part rectF), and the
@@ -214,13 +214,13 @@ type
   { Pair of matching brackets }
   TUnicodeBracketInfo = record
     IsBracket: boolean;
-    OpeningBracket,ClosingBracket: LongWord;
+    OpeningBracket,ClosingBracket: Cardinal;
   end;
 
 { ============================================================================================ }
 { generatedunicode.inc 3-641 (GetUnicodeBidiClassEx, GetUnicodeBracketInfo, GetUnicodeJoiningType) }
 
-function GetUnicodeBidiClassEx(u: LongWord): TUnicodeBidiClass;
+function GetUnicodeBidiClassEx(u: Cardinal): TUnicodeBidiClass;
 begin
   case u of
   $00000..$07FFF:
@@ -616,14 +616,14 @@ begin
   end
 end;
 
-function Bracket(AOpening, AClosing: LongWord): TUnicodeBracketInfo;
+function Bracket(AOpening, AClosing: Cardinal): TUnicodeBracketInfo;
 begin
   result.IsBracket := true;
   result.OpeningBracket := AOpening;
   result.ClosingBracket := AClosing;
 end;
 
-function GetUnicodeBracketInfo(u: LongWord): TUnicodeBracketInfo;
+function GetUnicodeBracketInfo(u: Cardinal): TUnicodeBracketInfo;
 begin
   case u of
   $0028, $0029: result := Bracket($0028, $0029);
@@ -695,7 +695,7 @@ begin
   end;
 end;
 
-function GetUnicodeJoiningType(u: LongWord): TUnicodeJoiningType;
+function GetUnicodeJoiningType(u: Cardinal): TUnicodeJoiningType;
 begin
   result := ujtNonJoining;
   if u <= $001BE8 then begin
@@ -859,14 +859,14 @@ end;
 { bgraunicode.pas 213-218, 245-248, 275-353: the bidi class without the two extra classes, CR and LF;
   the flags }
 
-function GetUnicodeBidiClass(u: LongWord): TUnicodeBidiClass;
+function GetUnicodeBidiClass(u: Cardinal): TUnicodeBidiClass;
 begin
   result := GetUnicodeBidiClassEx(u);
   if result = ubcMirroredNeutral then result := ubcOtherNeutrals
   else if result = ubcCombiningLeftToRight then result := ubcLeftToRight;
 end;
 
-function IsUnicodeCrLf(u: LongWord): boolean;
+function IsUnicodeCrLf(u: Cardinal): boolean;
 begin
   result := (u=10) or (u=13);
 end;
@@ -924,7 +924,7 @@ end;
 { ============================================================================================ }
 { bgraunicode.pas 373-1193: AnalyzeBidiUnicode, here on an array of code points }
 
-function AnalyzeBidiUnicode(const u: TTyCodePoints; ALength: integer; baseDirection: LongWord): TUnicodeBidiArray;
+function AnalyzeBidiUnicode(const u: TTyCodePoints; ALength: integer; baseDirection: Cardinal): TUnicodeBidiArray;
 type
   TUnicodeAnalysisElement = record
     bidiClass: TUnicodeBidiClass;
@@ -1375,10 +1375,10 @@ var
   end;
 
   //analyse bidi formatting of an embedding or an override block
-  procedure AnalyzeFormattingBlocks(startIndex, lastIndex: integer; minBidiLevel: byte; formattingCode: LongWord);
+  procedure AnalyzeFormattingBlocks(startIndex, lastIndex: integer; minBidiLevel: byte; formattingCode: Cardinal);
   var curIndex, nextIndex, levelIncrease: integer;
     subFormatBeforeStart, subFormatStart, formatNesting: integer;
-    subFormatCode: LongWord;
+    subFormatCode: Cardinal;
   begin
     case formattingCode of
     UNICODE_LEFT_TO_RIGHT_OVERRIDE,UNICODE_LEFT_TO_RIGHT_EMBEDDING:
@@ -1523,7 +1523,7 @@ var
     TweakWhiteSpaceBefore(prevIndex);
   end;
 
-  function DetermineIsolateDirectionFromFirstStrongClass(startIndex: integer): LongWord;
+  function DetermineIsolateDirectionFromFirstStrongClass(startIndex: integer): Cardinal;
   var
     curIndex: Integer;
   begin
@@ -1576,13 +1576,13 @@ var
   end;
 
   //split isolates in order to format them independently
-  procedure AnalyzeIsolates(startIndex: integer; charCount: integer; isolateDirection: LongWord; minBidiLevel: byte = 0;
+  procedure AnalyzeIsolates(startIndex: integer; charCount: integer; isolateDirection: Cardinal; minBidiLevel: byte = 0;
                             isParagraph: boolean = false);
   var curIndex, endIndex: integer;
     nextIndex: integer;
     subBidiLevel, levelIncrease: byte;
     subIsolateStart: integer;
-    subIsolateDirection: LongWord;
+    subIsolateDirection: Cardinal;
   begin
     if charCount = 0 then exit;
     Assert(startIndex>=0, 'Invalid start index');
@@ -1774,7 +1774,7 @@ function AddOverrideIfNecessary(var s: string; ARightToLeft: boolean): boolean;
 var
   i, n: Integer;
   add, hasStrong, isSpacing: boolean;
-  u, lo: LongWord;
+  u, lo: Cardinal;
   curBidi: TUnicodeBidiClass;
 begin
   if s = '' then exit(false);
@@ -1828,7 +1828,7 @@ end;
 constructor TTyBidiLayout.Create(const AText: string; const AFont: TTyTextFont);
 var
   i, n, len: Integer;
-  c, lo: LongWord;
+  c, lo: Cardinal;
 begin
   inherited Create;
   FText := AText;
@@ -2210,7 +2210,7 @@ var
   d: Double;
   paraBidiLevel: Byte;
   paraRTL: Boolean;
-  u: LongWord;
+  u: Cardinal;
 begin
   n := Length(FCodes);
   FPartCount := 0;

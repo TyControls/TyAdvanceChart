@@ -1,0 +1,52 @@
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <ProjectGuid>{E3D04C3F-8C54-53A2-8AA0-210E58DEC38C}</ProjectGuid>
+    <MainSource>FirstChartVcl.dpr</MainSource>
+    <ProjectVersion>20.3</ProjectVersion>
+    <FrameworkType>VCL</FrameworkType>
+    <Base>True</Base>
+    <Config Condition="'$(Config)'==''">Release</Config>
+    <Platform Condition="'$(Platform)'==''">Win64</Platform>
+    <TargetedPlatforms>3</TargetedPlatforms>
+    <AppType>Application</AppType>
+    <SanitizedProjectName>FirstChartVcl</SanitizedProjectName>
+    <DCC_Namespace>System;Winapi;System.Win;$(DCC_Namespace)</DCC_Namespace>
+    <DCC_CodePage>65001</DCC_CodePage>
+    <DCC_UnitSearchPath>..\..\..\delphi\vcl;..\..\..\delphi\shared;..\..\..\delphi\core-delphi;..\..\..\delphi\core\units;..\..\..\delphi\painter;..\..\..\delphi\chart;..\..\..\delphi\image32;..\..\..\delphi\fcl;..\..\..\source;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
+    <DCC_IncludePath>..\..\..\source;..\..\..\delphi\shared;..\..\..\delphi\core-delphi;$(DCC_IncludePath)</DCC_IncludePath>
+    <DCC_ExeOutput>..\..\..\delphi\lib\examples\$(Platform)\$(Config)</DCC_ExeOutput>
+    <DCC_DcuOutput>$(DCC_ExeOutput)\vcl</DCC_DcuOutput>
+    <Manifest_File>$(BDS)\bin\default_app.manifest</Manifest_File>
+    <AppDPIAwarenessMode>PerMonitorV2</AppDPIAwarenessMode>
+    <AppEnableRuntimeThemes>true</AppEnableRuntimeThemes>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Config)'=='Release'">
+    <DCC_Define>RELEASE;$(DCC_Define)</DCC_Define>
+    <DCC_DebugInformation>0</DCC_DebugInformation>
+    <DCC_LocalDebugSymbols>false</DCC_LocalDebugSymbols>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Config)'=='Debug'">
+    <DCC_Define>DEBUG;$(DCC_Define)</DCC_Define>
+    <DCC_Optimize>false</DCC_Optimize>
+  </PropertyGroup>
+  <ItemGroup>
+    <DelphiCompile Include="$(MainSource)"><MainSource>MainSource</MainSource></DelphiCompile>
+    <DCCReference Include="ChartWindow.pas"><Form>MainWindow</Form><FormType>VCL</FormType></DCCReference>
+    <BuildConfiguration Include="Base"><Key>Base</Key></BuildConfiguration>
+    <BuildConfiguration Include="Release"><Key>Cfg_1</Key><CfgParent>Base</CfgParent></BuildConfiguration>
+    <BuildConfiguration Include="Debug"><Key>Cfg_2</Key><CfgParent>Base</CfgParent></BuildConfiguration>
+  </ItemGroup>
+  <ProjectExtensions>
+    <Borland.Personality>Delphi.Personality.12</Borland.Personality>
+    <Borland.ProjectType>Application</Borland.ProjectType>
+    <BorlandProject>
+      <Delphi.Personality><Source><Source Name="MainSource">FirstChartVcl.dpr</Source></Source></Delphi.Personality>
+      <Platforms>
+        <Platform value="Win32">True</Platform>
+        <Platform value="Win64">True</Platform>
+      </Platforms>
+    </BorlandProject>
+    <ProjectFileVersion>12</ProjectFileVersion>
+  </ProjectExtensions>
+  <Import Project="$(BDS)\Bin\CodeGear.Delphi.Targets" />
+</Project>

@@ -38824,7 +38824,7 @@
   },
   {
    "id": "G-simple",
-   "note": "sunburst-simple.json verbatim: 2 roots, 13 nodes, radius [0, '90%'], label rotate radial (examples/advchart/gallery; animation forced false)",
+   "note": "sunburst-simple.json verbatim: 2 roots, 13 nodes, radius [0, '90%'], label rotate radial (examples/assets/gallery; animation forced false)",
    "gallery": "sunburst-simple",
    "option": null,
    "animationForced": true,
@@ -39680,7 +39680,7 @@
   },
   {
    "id": "G-borderRadius",
-   "note": "sunburst-borderRadius.json verbatim: radius [60, 90%], itemStyle borderRadius 7 borderWidth 2, label show false (examples/advchart/gallery; animation forced false)",
+   "note": "sunburst-borderRadius.json verbatim: radius [60, 90%], itemStyle borderRadius 7 borderWidth 2, label show false (examples/assets/gallery; animation forced false)",
    "gallery": "sunburst-borderRadius",
    "option": null,
    "animationForced": true,
@@ -40567,7 +40567,7 @@
   },
   {
    "id": "G-monochrome",
-   "note": "sunburst-monochrome.json verbatim: sort null, series itemStyle color '#ddd' + node colours, no names (no labels) (examples/advchart/gallery; animation forced false)",
+   "note": "sunburst-monochrome.json verbatim: sort null, series itemStyle color '#ddd' + node colours, no names (no labels) (examples/assets/gallery; animation forced false)",
    "gallery": "sunburst-monochrome",
    "option": null,
    "animationForced": true,
@@ -43503,7 +43503,7 @@
   },
   {
    "id": "G-label-rotate",
-   "note": "sunburst-label-rotate.json verbatim: top-level silent, sort null, levels radial / tangential / 0, label colour + text border; no names and the formatter dropped -> no text (examples/advchart/gallery; animation forced false)",
+   "note": "sunburst-label-rotate.json verbatim: top-level silent, sort null, levels radial / tangential / 0, label colour + text border; no names and the formatter dropped -> no text (examples/assets/gallery; animation forced false)",
    "gallery": "sunburst-label-rotate",
    "option": null,
    "animationForced": true,
@@ -44554,7 +44554,7 @@
   },
   {
    "id": "G-drink",
-   "note": "sunburst-drink.json verbatim: title component, sort null, levels r0 / r percents, tangential / align right / outside + padding 3; 110 nodes (examples/advchart/gallery; animation forced false)",
+   "note": "sunburst-drink.json verbatim: title component, sort null, levels r0 / r percents, tangential / align right / outside + padding 3; 110 nodes (examples/assets/gallery; animation forced false)",
    "gallery": "sunburst-drink",
    "option": null,
    "animationForced": true,
@@ -51508,7 +51508,7 @@
   },
   {
    "id": "G-visualMap",
-   "note": "sunburst-visualMap.json verbatim: continuous visualMap overwrites every fill (incl. the item 'red'); the sunburstVisual fill recorded in colour.fill (examples/advchart/gallery; animation forced false)",
+   "note": "sunburst-visualMap.json verbatim: continuous visualMap overwrites every fill (incl. the item 'red'); the sunburstVisual fill recorded in colour.fill (examples/assets/gallery; animation forced false)",
    "gallery": "sunburst-visualMap",
    "option": null,
    "animationForced": true,

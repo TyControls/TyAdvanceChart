@@ -101,8 +101,8 @@ const DIST = process.env.ECHARTS_DIST || 'D:/Projects/echarts/dist/echarts.js';
 const echarts = require(DIST);
 const ROOT = path.resolve(__dirname, '..', '..');
 const OUT = process.env.ORACLE_OUT || path.join(ROOT, 'tests', 'fixtures', 'advchart-geo-svg.json');
-const MAPS_DIR = path.join(ROOT, 'examples', 'advchart', 'maps');
-const GALLERY = path.join(ROOT, 'examples', 'advchart', 'gallery');
+const MAPS_DIR = path.join(ROOT, 'examples', 'assets', 'maps');
+const GALLERY = path.join(ROOT, 'examples', 'assets', 'gallery');
 // [R7-K] the gallery file without its function names (gallery-functions.js):
 // a '@<id>.<key>' handed to upstream is a string, not the function
 const { withoutFunctions } = require('./gallery-functions.js');
@@ -198,7 +198,7 @@ function innerOf(el) {
 // the SVG maps
 // ============================================================================
 // Hand-written, each exercising a part of parseSVG / GeoSVGResource. The
-// gallery's shipped maps are read from examples/advchart/maps.
+// gallery's shipped maps are read from examples/assets/maps.
 const SV_RICH = `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="300" height="200" viewBox="0 0 600 400" style="fill:#336699;stroke-width:2" fill="#ff00ff">
   <title>ignored</title>
@@ -308,9 +308,9 @@ const SVGS = [
   { name: 'svPct', text: SV_PCT },
   { name: 'svBad', text: '<svg><rect></svg>' },
   { name: 'svNotSvg', text: '<foo/>' },
-  { name: 'Beef_cuts_France', file: 'examples/advchart/maps/Beef_cuts_France.svg' },
-  { name: 'iceland_svg', file: 'examples/advchart/maps/Map_of_Iceland.svg' },
-  { name: 'sicily', file: 'examples/advchart/maps/Sicily_prehellenic_topographic_map.svg' },
+  { name: 'Beef_cuts_France', file: 'examples/assets/maps/Beef_cuts_France.svg' },
+  { name: 'iceland_svg', file: 'examples/assets/maps/Map_of_Iceland.svg' },
+  { name: 'sicily', file: 'examples/assets/maps/Sicily_prehellenic_topographic_map.svg' },
 ];
 function svgText(s) {
   return s.text != null ? s.text : fs.readFileSync(path.join(ROOT, s.file), 'utf8');

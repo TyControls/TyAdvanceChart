@@ -11,7 +11,7 @@
   - 10-24: 1e999 and -1e999 (out of range: FPC reads them as +Inf and -Inf), 1e-999, the smallest
     subnormal, the largest Double, 18 digits, 2^53 + 1, the halfway and the hard cases of rounding.
   - 25-27: TJSONFloatNumber.Create(1/3), Create(NaN), Create(Infinity).
-  - 28-67: 40 number literals of the gallery's option texts (examples/advchart/gallery/*.json in
+  - 28-67: 40 number literals of the gallery's option texts (examples/assets/gallery/*.json in
     file-name order, from each file the first literal with a '.' not taken before).
   - 68-73: more out-of-range literals (1e309, 2e308, 1e400, -1e400, 1.8e308, 1e4000).
   - 74: 123456789012345678901234567890, an integer literal beyond QWord, which is read as a float.

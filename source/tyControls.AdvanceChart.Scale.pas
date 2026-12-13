@@ -1069,10 +1069,7 @@ begin
       else
         ABreaks[i].GapReal := ABreaks[i].GapVal;
   finally
-    ClearExceptions(False);
-    {$IFDEF CPUX64}
-    SetMXCSR(GetMXCSR and not Cardinal($3F));
-    {$ENDIF}
+    TyClearPendingMathExceptions;
     SetExceptionMask(mask);
   end;
 end;
@@ -1450,10 +1447,7 @@ begin
       FTo[2 + i + 1] := ABreaks[i].VMax;
     end;
   finally
-    ClearExceptions(False);
-    {$IFDEF CPUX64}
-    SetMXCSR(GetMXCSR and not Cardinal($3F));
-    {$ENDIF}
+    TyClearPendingMathExceptions;
     SetExceptionMask(mask);
   end;
   { intervalStub's break mapper: the breaks already in its space }
@@ -3258,10 +3252,7 @@ begin
     Result.NiceLo := minNice;
     Result.NiceHi := maxNice;
   finally
-    ClearExceptions(False);
-    {$IFDEF CPUX64}
-    SetMXCSR(GetMXCSR and not Cardinal($3F));
-    {$ENDIF}
+    TyClearPendingMathExceptions;
     SetExceptionMask(mask);
   end;
 end;
@@ -3340,11 +3331,7 @@ begin
   try
     NiceifyJs(ASplitNumber, AUserInterval);
   finally
-    ClearExceptions(False);
-    {$IFDEF CPUX64}
-    { And the SSE flags, which ClearExceptions leaves standing on this CPU. }
-    SetMXCSR(GetMXCSR and not Cardinal($3F));
-    {$ENDIF}
+    TyClearPendingMathExceptions;
     SetExceptionMask(mask);
   end;
 end;
@@ -3605,10 +3592,7 @@ begin
       vHi := r.Hi;
     end;
   finally
-    ClearExceptions(False);
-    {$IFDEF CPUX64}
-    SetMXCSR(GetMXCSR and not Cardinal($3F));
-    {$ENDIF}
+    TyClearPendingMathExceptions;
     SetExceptionMask(mask);
   end;
   SetAligned(r.Lo, r.Hi, r.Interval, r.Precision, r.Seg, r.NiceLo, r.NiceHi);

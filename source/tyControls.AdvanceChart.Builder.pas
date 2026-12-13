@@ -286,7 +286,7 @@ type
     { THE CHART'S Math.random [Batch 132]: the xorshift32 the oracle hands
       upstream, seeded once with TyJitterSeed and never reset -- not by a
       render and not by Clear }
-    function RandomState: PLongWord;
+    function RandomState: PCardinal;
     procedure Clear;
     procedure Forget(const AKey: string);
     { The entry for AKey; nil when there is none and ACreate is False. The
@@ -3524,7 +3524,7 @@ begin
   FItems := nil;
 end;
 
-function TTyAxisMemoryStore.RandomState: PLongWord;
+function TTyAxisMemoryStore.RandomState: PCardinal;
 begin
   if not FRandomSeeded then
   begin

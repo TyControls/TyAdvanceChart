@@ -1712,12 +1712,16 @@ var
   s: Double;
   ppi: Integer;
 begin
-  ppi := Font.PixelsPerInch;
+  ppi := ChartPPI;
   if ppi <= 0 then ppi := 96;
   s := 96 / ppi;
   { getBoundingClientRect: the place on the screen once there is a window,
     else the place in the top-level form }
+  {$IFDEF TY_FMX}
+  o := LocalToScreen(TPointF.Zero).Round;
+  {$ELSE}
   o := ClientOrigin;
+  {$ENDIF}
   Result.Left := o.X * s;
   Result.Top := o.Y * s;
   Result.Width := Width * s;
@@ -1752,7 +1756,7 @@ begin
     end;
   n := Length(charts);
   { `opts.pixelRatio || this.getDevicePixelRatio()` }
-  ppi := Font.PixelsPerInch;
+  ppi := ChartPPI;
   if ppi <= 0 then ppi := 96;
   if o.PixelRatio > 0 then dpr := o.PixelRatio else dpr := ppi / 96;
   SetLength(rects, n);
@@ -1879,7 +1883,7 @@ var
   o: TTyChartExportOpts;
   bmp: TTyBitmap;
   ms: TMemoryStream;
-  raw: RawByteString;
+  {$IFDEF FPC}raw: RawByteString;{$ENDIF}
   wrote: TTyExportImageType;
 begin
   ExportOptsOrRaise(AOptsJson, o);
@@ -1888,11 +1892,15 @@ begin
   ms := TMemoryStream.Create;
   try
     wrote := WriteExport(ms, bmp, o.ImageType);
+    {$IFDEF FPC}
     SetLength(raw, ms.Size);
     if ms.Size > 0 then Move(ms.Memory^, raw[1], ms.Size);
+    Result := TyExportUrlHead(wrote) + EncodeStringBase64(raw);
+    {$ELSE}
+    Result := TyExportUrlHead(wrote) + TNetEncoding.Base64String.EncodeBytesToString(ms.Memory, ms.Size);
+    {$ENDIF}
   finally
     ms.Free;
     bmp.Free;
   end;
-  Result := TyExportUrlHead(wrote) + EncodeStringBase64(raw);
 end;

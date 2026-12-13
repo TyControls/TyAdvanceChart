@@ -20,7 +20,7 @@ text. A projection in an option is written '@name' and this script hands the
 model PROJ[name] (a function); the port registers the same arithmetic by the
 same name.
 
-The maps are made up, or the USA file the demo ships (examples/advchart/maps):
+The maps are made up, or the USA file the demo ships (examples/assets/maps):
 no map of real borders is in this repository, not even as test data. Where a
 case needs what a real map gives -- hundreds of points, rings both ways round,
 holes, a sliver, a multipolygon, a compressed file -- it gets a made-up map
@@ -329,7 +329,7 @@ const TEXT = {
 // ============================================================================
 // [R2-J2] d3-geo 2.0.1's geoAlbersUsa, the gallery's map-usa-projection's
 // (tools/advchart-oracle/node_modules: `npm install` there; D3_GEO overrides);
-// the port's is examples/advchart/ualbersusa.pas
+// the port's is examples/assets/handlers/ualbersusa.pas
 const D3_GEO = process.env.D3_GEO || path.join(__dirname, 'node_modules', 'd3-geo');
 const ALBERS_USA = require(D3_GEO).geoAlbersUsa();
 const PROJ = {

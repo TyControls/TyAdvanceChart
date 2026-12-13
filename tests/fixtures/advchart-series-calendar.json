@@ -5267,7 +5267,7 @@
   },
   {
    "id": "G-calendar-charts",
-   "note": "calendar-charts.json verbatim: graph series 0 on calendar 0 (Feb 2017 vertical: 7 nodes of Feb, 6 links, edgeSymbol arrow), effectScatter 2 on calendar 1 and scatter 3 on calendar 2 (365 rows of 2017 each: only the calendar's own month is drawn, the rest clamped 'before' / 'after'); heatmaps 1 and 4 paint only (examples/advchart/gallery, JS callbacks dropped: fed as is)",
+   "note": "calendar-charts.json verbatim: graph series 0 on calendar 0 (Feb 2017 vertical: 7 nodes of Feb, 6 links, edgeSymbol arrow), effectScatter 2 on calendar 1 and scatter 3 on calendar 2 (365 rows of 2017 each: only the calendar's own month is drawn, the rest clamped 'before' / 'after'); heatmaps 1 and 4 paint only (examples/assets/gallery, JS callbacks dropped: fed as is)",
    "gallery": "calendar-charts",
    "option": null,
    "productionBuild": false,
@@ -10359,7 +10359,7 @@
   },
   {
    "id": "G-calendar-effectscatter",
-   "note": "calendar-effectscatter.json verbatim: dark ground '#404a59', two calendars (2016 H1 / H2), scatter 'Steps' on each (366 rows, the symbolSize callback DROPPED: the default 10), effectScatter 'Top 12' on each (zlevel 1, brushType 'stroke', itemStyle shadowBlur 10) (examples/advchart/gallery, JS callbacks dropped: fed as is)",
+   "note": "calendar-effectscatter.json verbatim: dark ground '#404a59', two calendars (2016 H1 / H2), scatter 'Steps' on each (366 rows, the symbolSize callback DROPPED: the default 10), effectScatter 'Top 12' on each (zlevel 1, brushType 'stroke', itemStyle shadowBlur 10) (examples/assets/gallery, JS callbacks dropped: fed as is)",
    "gallery": "calendar-effectscatter",
    "option": null,
    "productionBuild": false,
@@ -21840,7 +21840,7 @@
   },
   {
    "id": "G-calendar-graph",
-   "note": "calendar-graph.json verbatim: graph series 0 on the vertical Feb-Mar 2017 calendar (cellSize 40, firstDay 1), 7 nodes, symbolSize 15, itemStyle color 'yellow' + shadow, lineStyle '#D10E00'; the heatmap paints only (examples/advchart/gallery, JS callbacks dropped: fed as is)",
+   "note": "calendar-graph.json verbatim: graph series 0 on the vertical Feb-Mar 2017 calendar (cellSize 40, firstDay 1), 7 nodes, symbolSize 15, itemStyle color 'yellow' + shadow, lineStyle '#D10E00'; the heatmap paints only (examples/assets/gallery, JS callbacks dropped: fed as is)",
    "gallery": "calendar-graph",
    "option": null,
    "productionBuild": false,
@@ -22414,7 +22414,7 @@
   },
   {
    "id": "G-calendar-pie",
-   "note": "calendar-pie.json verbatim: vertical Feb 2017 calendar with 80 x 80 cells, the label-only scatter (symbolSize 0, label offset [-30, -30]: the day number callback DROPPED, the default text is the value) and 28 pies, radius 30, labels inside '{c}' (examples/advchart/gallery, JS callbacks dropped: fed as is)",
+   "note": "calendar-pie.json verbatim: vertical Feb 2017 calendar with 80 x 80 cells, the label-only scatter (symbolSize 0, label offset [-30, -30]: the day number callback DROPPED, the default text is the value) and 28 pies, radius 30, labels inside '{c}' (examples/assets/gallery, JS callbacks dropped: fed as is)",
    "gallery": "calendar-pie",
    "option": null,
    "productionBuild": false,
@@ -27705,7 +27705,7 @@
   },
   {
    "id": "G-calendar-lunar",
-   "note": "calendar-lunar.json verbatim: the two label-only scatter series (symbolSize 0, silent, 365 rows [date, 1, lunar name, festival] of 2017 on a March 2017 calendar: all but March clamped; the formatter callbacks DROPPED: the default text is the value 1); the heatmap paints only (examples/advchart/gallery, JS callbacks dropped: fed as is)",
+   "note": "calendar-lunar.json verbatim: the two label-only scatter series (symbolSize 0, silent, 365 rows [date, 1, lunar name, festival] of 2017 on a March 2017 calendar: all but March clamped; the formatter callbacks DROPPED: the default text is the value 1); the heatmap paints only (examples/assets/gallery, JS callbacks dropped: fed as is)",
    "gallery": "calendar-lunar",
    "option": null,
    "productionBuild": false,

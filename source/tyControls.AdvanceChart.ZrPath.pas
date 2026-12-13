@@ -2196,10 +2196,7 @@ end;
 
 procedure TyZrRestoreFpu(const AOld: TFPUExceptionMask);
 begin
-  ClearExceptions(False);
-  {$IFDEF CPUX64}
-  SetMXCSR(GetMXCSR and not Cardinal($3F));
-  {$ENDIF}
+  TyClearPendingMathExceptions;
   SetExceptionMask(AOld);
 end;
 

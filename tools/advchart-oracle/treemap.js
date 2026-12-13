@@ -88,7 +88,7 @@ Per case
   id, batch (ONLY on the M2-M6 cases: 'M2' .. 'M6'; a case without it is M1),
   note, gallery (the gallery file name or null), option (the exact JSON fed,
   animation false included; null for a gallery case: load
-  examples/advchart/gallery/<gallery>.json and set animation false),
+  examples/assets/gallery/<gallery>.json and set animation false),
   animationForced, random (null, or {forest, variant, box}; the M2 / M3 random
   families add family 'M23'),
   palette   ecModel.option.color (the global palette setDefault copies; inject it
@@ -273,7 +273,7 @@ const PROD = require(DIST.replace(/echarts(\.min)?\.js$/, 'echarts.min.js'));
 const ZRENDER_SRC = process.env.ZRENDER_SRC || 'D:/Projects/zrender/src/core/platform.ts';
 const ROOT = path.resolve(__dirname, '..', '..');
 const OUT = process.env.ORACLE_OUT || path.join(ROOT, 'tests', 'fixtures', 'advchart-treemap.json');
-const GALLERY = path.join(ROOT, 'examples', 'advchart', 'gallery');
+const GALLERY = path.join(ROOT, 'examples', 'assets', 'gallery');
 // [R2-J2] the gallery as it was before every function got a name
 const { withoutFunctions } = require('./gallery-functions.js');
 
@@ -2114,19 +2114,19 @@ if (require.main !== module) {
   const defs = CASES.concat(randomCases(NRANDOM));
   const ids = new Set();
   for (const d of defs) { must(!ids.has(d.id), 'duplicate id ' + d.id); ids.add(d.id); }
-  defs.push({ id: 'G-simple', gallery: 'treemap-simple', note: 'examples/advchart/gallery/treemap-simple.json verbatim (animation forced false)' });
+  defs.push({ id: 'G-simple', gallery: 'treemap-simple', note: 'examples/assets/gallery/treemap-simple.json verbatim (animation forced false)' });
   // extra guard cases found by search (see below)
   for (const d of EXTRA()) defs.push(d);
   // ---- M2 / M3 (appended: the M1 cases above keep their ids and content) ----
   for (const d of M23_CASES()) defs.push(d);
-  defs.push({ id: 'G-disk', batch: 'M2', gallery: 'treemap-disk', note: 'examples/advchart/gallery/treemap-disk.json verbatim (animation forced false; its title is another component and is left out): levels[2] colorSaturation [0.35, 0.5] and borderColorSaturation 0.6, visibleMin 300, formatter {b}' });
-  defs.push({ id: 'G-show-parent', batch: 'M3', gallery: 'treemap-show-parent', note: 'examples/advchart/gallery/treemap-show-parent.json verbatim (animation forced false; title left out): upperLabel height 30 on the series, hidden on levels[0], plus the disk colours' });
+  defs.push({ id: 'G-disk', batch: 'M2', gallery: 'treemap-disk', note: 'examples/assets/gallery/treemap-disk.json verbatim (animation forced false; its title is another component and is left out): levels[2] colorSaturation [0.35, 0.5] and borderColorSaturation 0.6, visibleMin 300, formatter {b}' });
+  defs.push({ id: 'G-show-parent', batch: 'M3', gallery: 'treemap-show-parent', note: 'examples/assets/gallery/treemap-show-parent.json verbatim (animation forced false; title left out): upperLabel height 30 on the series, hidden on levels[0], plus the disk colours' });
   for (const d of randomCasesM23(NRANDOM_M23)) defs.push(d);
   // ---- M4 / M5 / M6 (appended: every case above keeps its id and content) ----
   for (const d of M456_CASES()) defs.push(d);
-  defs.push({ id: 'G-drill-down', batch: 'M4', gallery: 'treemap-drill-down', note: "examples/advchart/gallery/treemap-drill-down.json verbatim (animation forced false; its title -- left: 'leafDepth', which getLayoutRect parses to NaN and treats as 0 -- is another component and is left out): leafDepth 2 (leaf roots with the drill icon, the crumb on the root), visibleMin 300, colorSaturation / borderColorSaturation per level" });
-  defs.push({ id: 'G-visual', batch: 'M5', gallery: 'treemap-visual', note: "examples/advchart/gallery/treemap-visual.json verbatim (animation forced false; title left out): levels[1].color ['#942e38', '#aaa', '#269f3c'] with colorMappingBy 'value' over visualDimension 3, visualMin -100 / visualMax 100 widening every extent; depth-1 nodes have no colour (the root has no list)" });
-  defs.push({ id: 'G-obama', batch: 'M6', gallery: 'treemap-obama', note: "examples/advchart/gallery/treemap-obama.json verbatim (animation forced false; title and legend left out): three treemap series, the legend in selectedMode 'single' selects '2012Budget' (the first item), so only series 0 draws; its levels[0] colorMappingBy 'id' over the default palette (levels[0].color null is overwritten by setDefault); label.position 'insideTopLeft' with a label.rich, so the RICH layout; the harvested JSON lost the label formatter functions, so the labels are the chain names" });
+  defs.push({ id: 'G-drill-down', batch: 'M4', gallery: 'treemap-drill-down', note: "examples/assets/gallery/treemap-drill-down.json verbatim (animation forced false; its title -- left: 'leafDepth', which getLayoutRect parses to NaN and treats as 0 -- is another component and is left out): leafDepth 2 (leaf roots with the drill icon, the crumb on the root), visibleMin 300, colorSaturation / borderColorSaturation per level" });
+  defs.push({ id: 'G-visual', batch: 'M5', gallery: 'treemap-visual', note: "examples/assets/gallery/treemap-visual.json verbatim (animation forced false; title left out): levels[1].color ['#942e38', '#aaa', '#269f3c'] with colorMappingBy 'value' over visualDimension 3, visualMin -100 / visualMax 100 widening every extent; depth-1 nodes have no colour (the root has no list)" });
+  defs.push({ id: 'G-obama', batch: 'M6', gallery: 'treemap-obama', note: "examples/assets/gallery/treemap-obama.json verbatim (animation forced false; title and legend left out): three treemap series, the legend in selectedMode 'single' selects '2012Budget' (the first item), so only series 0 draws; its levels[0] colorMappingBy 'id' over the default palette (levels[0].color null is overwritten by setDefault); label.position 'insideTopLeft' with a label.rich, so the RICH layout; the harvested JSON lost the label formatter functions, so the labels are the chain names" });
   for (const d of randomCasesM456(NRANDOM_M456)) defs.push(d);
   // ---- gaps found by the Pascal mutation run (M2 / M3, appended) ----
   for (const d of GAP_CASES()) defs.push(d);

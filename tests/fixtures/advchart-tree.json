@@ -42569,7 +42569,7 @@
   },
   {
    "id": "G-tree-basic",
-   "note": "tree-basic.json verbatim: flare (252 nodes), LR, box 7% / 1% / 20% / 1%, label left / right idiom with fontSize 9, 5 root children collapsed: true, initialTreeDepth 2 default (examples/advchart/gallery; animation forced false)",
+   "note": "tree-basic.json verbatim: flare (252 nodes), LR, box 7% / 1% / 20% / 1%, label left / right idiom with fontSize 9, 5 root children collapsed: true, initialTreeDepth 2 default (examples/assets/gallery; animation forced false)",
    "gallery": "tree-basic",
    "option": null,
    "animationForced": true,
@@ -50155,7 +50155,7 @@
   },
   {
    "id": "G-tree-orient-right-left",
-   "note": "tree-orient-right-left.json verbatim: flare RL, label right / leaves left (examples/advchart/gallery; animation forced false)",
+   "note": "tree-orient-right-left.json verbatim: flare RL, label right / leaves left (examples/assets/gallery; animation forced false)",
    "gallery": "tree-orient-right-left",
    "option": null,
    "animationForced": true,
@@ -57741,7 +57741,7 @@
   },
   {
    "id": "G-tree-legend",
-   "note": "tree-legend.json verbatim: two tree series (tree1, tree2) in their own boxes + a legend (component elements in the paint order) (examples/advchart/gallery; animation forced false)",
+   "note": "tree-legend.json verbatim: two tree series (tree1, tree2) in their own boxes + a legend (component elements in the paint order) (examples/assets/gallery; animation forced false)",
    "gallery": "tree-legend",
    "option": null,
    "animationForced": true,
@@ -63295,7 +63295,7 @@
   },
   {
    "id": "G-tree-vertical",
-   "note": "tree-vertical.json verbatim: flare orient 'vertical' (= TB), labels top / bottom with rotate -90 (examples/advchart/gallery; animation forced false)",
+   "note": "tree-vertical.json verbatim: flare orient 'vertical' (= TB), labels top / bottom with rotate -90 (examples/assets/gallery; animation forced false)",
    "gallery": "tree-vertical",
    "option": null,
    "animationForced": true,
@@ -74067,7 +74067,7 @@
   },
   {
    "id": "G-tree-orient-bottom-top",
-   "note": "tree-orient-bottom-top.json verbatim: flare BT, labels bottom / top with rotate 90 (examples/advchart/gallery; animation forced false)",
+   "note": "tree-orient-bottom-top.json verbatim: flare BT, labels bottom / top with rotate 90 (examples/assets/gallery; animation forced false)",
    "gallery": "tree-orient-bottom-top",
    "option": null,
    "animationForced": true,
@@ -84839,7 +84839,7 @@
   },
   {
    "id": "G-tree-polyline",
-   "note": "tree-polyline.json verbatim: polyline, edgeForkPosition '63%', initialTreeDepth 3, lineStyle width 2, label backgroundColor '#fff' (examples/advchart/gallery; animation forced false)",
+   "note": "tree-polyline.json verbatim: polyline, edgeForkPosition '63%', initialTreeDepth 3, lineStyle width 2, label backgroundColor '#fff' (examples/assets/gallery; animation forced false)",
    "gallery": "tree-polyline",
    "option": null,
    "animationForced": true,
@@ -89932,7 +89932,7 @@
   },
   {
    "id": "G-tree-radial",
-   "note": "tree-radial.json verbatim: flare radial, initialTreeDepth 3, box top 18% / bottom 14%, automatic label sides and rotation (examples/advchart/gallery; animation forced false)",
+   "note": "tree-radial.json verbatim: flare radial, initialTreeDepth 3, box top 18% / bottom 14%, automatic label sides and rotation (examples/assets/gallery; animation forced false)",
    "gallery": "tree-radial",
    "option": null,
    "animationForced": true,

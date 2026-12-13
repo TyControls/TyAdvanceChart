@@ -84,7 +84,7 @@ function TyHeatClampByte(AValue: Double): Byte;
 
 implementation
 
-uses tyControls.AdvanceChart.Scale;
+uses tyControls.AdvanceChart.Scale, tyControls.AdvanceChart.Types;
 
 const
   cHeatPi: Double = 3.141592653589793;

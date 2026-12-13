@@ -1012,7 +1012,7 @@ type
     Vals: TDoubleRows;
     Spans: TTyDoubleArray;
     DimCount: Integer;
-    Random: PLongWord;
+    Random: PCardinal;
     function Dist(const APoint, ACentre: TTyDoubleArray): Double;
     function Mean(const AMembers: TTyIntegerArray): TTyDoubleArray;
     procedure Run(const AMembers: TTyIntegerArray; out ACentres: TDoubleRows;

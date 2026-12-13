@@ -52,7 +52,7 @@ Top level
   source, W, H, seed, tz ('UTC'), api {...}, notes[], cases[], guards[]
   cases[]  one per chart:
     id, note, gallery (file name or null), option (as fed; null for a gallery
-    case: load examples/advchart/gallery/<gallery>.json and feed it VERBATIM,
+    case: load examples/assets/gallery/<gallery>.json and feed it VERBATIM,
     series and all), productionBuild (bool), devError (the development build's
     message, or null)
     ground     {background: zr.getBackgroundColor(), isDark: zr.isDarkMode()}
@@ -240,7 +240,7 @@ const PROD_PATH = DIST.replace(/echarts(\.min)?\.js$/, 'echarts.min.js');
 const PROD = require(PROD_PATH);
 const ROOT = path.resolve(__dirname, '..', '..');
 const OUT = process.env.ORACLE_OUT || path.join(ROOT, 'tests', 'fixtures', 'advchart-heatmap-calendar.json');
-const GALLERY = path.join(ROOT, 'examples', 'advchart', 'gallery');
+const GALLERY = path.join(ROOT, 'examples', 'assets', 'gallery');
 // [R7-K] the gallery file without its function names (gallery-functions.js):
 // a '@<id>.<key>' handed to upstream is a string, not the function
 const { withoutFunctions } = require('./gallery-functions.js');
@@ -1510,7 +1510,7 @@ for (const [name, note] of [
   ['calendar-lunar', "calendar-lunar.json verbatim: its heatmap (series 2, 365 rows of 2017 on a March 2017 calendar: all but March skipped 'before' / 'after') coloured by a visualMap with inRange opacity 0.3; the two scatter series (label-only lunar dates) are NOT recorded (recorded false) but paint in paintRuns"],
   ['calendar-charts', "calendar-charts.json verbatim: heatmap series 1 (2017 rows on calendar 0 = Feb 2017: the rest skipped; the visualMap with opacity [0, 0.3]) and series 4 (on calendar 3); the graph / effectScatter / scatter series are NOT recorded but paint in paintRuns"],
   ['calendar-graph', "calendar-graph.json verbatim: heatmap series 1 (2017 rows on the Feb-Mar 2017 vertical calendar, piecewise visualMap); the graph series is NOT recorded but paints in paintRuns"],
-]) CASES.push({ id: 'G-' + name, gallery: name, note: note + ' (examples/advchart/gallery, harvested with real dates at acf43175)' });
+]) CASES.push({ id: 'G-' + name, gallery: name, note: note + ' (examples/assets/gallery, harvested with real dates at acf43175)' });
 
 // ============================================================================
 // The guards

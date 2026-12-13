@@ -2,10 +2,10 @@
   Rebuild docs/gallery/advchart: screenshots of the AdvChart example, in English, light and
   dark, one per page of its page control -- and docs/images/advchart.png, the README's picture.
 
-  Neither the example nor the packages are touched. The example is copied to
-  .gallery-build/advchart/ (git-ignored, at the same depth as examples/advchart/ so its
-  relative paths still resolve), its program gets one more unit -- tyGalleryCapture.pas, which
-  takes the pictures and closes the program -- and the copy is built and run.
+  The build copies examples/lazarus/ to .gallery-build/advchart/ and places the shared
+  examples/assets/ alongside it, so the compiler and the running example find the same
+  handlers and data as the original project. The copy includes tyGalleryCapture.pas,
+  which takes the pictures and closes the program.
 
   The capture unit is TyControls' tools/gallery/tyGalleryCapture.pas. It is taken from the
   TyControls checkout named by -TyControls, else by TY_CORE_DIR (the checkout the tests read
@@ -36,7 +36,8 @@ param(
 $ErrorActionPreference = 'Stop'
 $root    = Split-Path $PSScriptRoot -Parent
 $name    = 'advchart'
-$example = Join-Path $root "examples\$name"
+$example = Join-Path $root 'examples\lazarus'
+$assets  = Join-Path $root 'examples\assets'
 $stage   = Join-Path $root '.gallery-build'
 $out     = Join-Path $root "docs\gallery\$name"
 $utf8    = New-Object System.Text.UTF8Encoding($false)
@@ -71,6 +72,9 @@ function Build-Copy($lb, $capture) {
   $dst = Join-Path $stage $name
   robocopy $example $dst /MIR /XD lib backup /NFL /NDL /NJH /NJS /NP | Out-Null
   if ($LASTEXITCODE -ge 8) { Write-Warning "${name}: copy failed"; return $null }
+  $assetCopy = Join-Path $stage 'assets'
+  robocopy $assets $assetCopy /MIR /XD lib backup /NFL /NDL /NJH /NJS /NP | Out-Null
+  if ($LASTEXITCODE -ge 8) { Write-Warning "${name}: asset copy failed"; return $null }
   Copy-Item $capture $dst -Force
   $lpi = Get-ChildItem $dst -Filter *.lpi | Select-Object -First 1
   $lpr = Join-Path $dst ($lpi.BaseName + '.lpr')

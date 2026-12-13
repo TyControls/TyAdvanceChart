@@ -63,7 +63,7 @@ are plain JSON.
 Top level: source, version, seed, W, H, measure {firstCode, ratio[] (hex)},
 maps[] {name, text (the GeoJSON registered)}, notes[], cases[], guards[].
 
-A case: id, group, note, gallery (a file under examples/advchart/gallery,
+A case: id, group, note, gallery (a file under examples/assets/gallery,
 fed verbatim; option is then null) or option (as run), fails[] (recipe
 mismatches; must be empty), steps[] (interaction: {action: payload} or
 {wheel: [x, y, delta]} -- delta the LCL WheelDelta, zrender's wheelDelta is
@@ -128,7 +128,7 @@ const echarts = require(DIST);
 const ZRENDER_SRC = process.env.ZRENDER_SRC || 'D:/Projects/zrender/src/core/platform.ts';
 const ROOT = path.resolve(__dirname, '..', '..');
 const OUT = process.env.ORACLE_OUT || path.join(ROOT, 'tests', 'fixtures', 'advchart-box-usage2.json');
-const GALLERY = path.join(ROOT, 'examples', 'advchart', 'gallery');
+const GALLERY = path.join(ROOT, 'examples', 'assets', 'gallery');
 const W = 800;
 const H = 600;
 

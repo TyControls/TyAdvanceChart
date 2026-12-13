@@ -13,7 +13,7 @@
     </CompilerOptions>
     <Description Value="TTyAdvanceChart, a port of Apache ECharts 6.1 to TyControls: the same option JSON drives the series, components and interactions, drawn with BGRABitmap and styled by the TyControls themes. Requires the TyControls Run-Time Package.
 
-Homepage: https://github.com/ACTom/TyAdvanceChart"/>
+Homepage: https://github.com/TyControls/TyAdvanceChart"/>
     <License Value="Modified LGPL (see COPYING.modifiedLGPL.txt) — same as the Lazarus LCL"/>
     <Version Major="3" Minor="99"/>
     <Files>

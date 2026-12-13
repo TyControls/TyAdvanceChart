@@ -255,6 +255,10 @@ begin
   if Result then Exit;
   if csDesigning in ComponentState then Exit;
   try
+    {$IFDEF TY_VCL}
+    { VCL delivers screen coordinates to OnMouseWheel and DoMouseWheel. }
+    MousePos := ScreenToClient(MousePos);
+    {$ENDIF}
     Result := WheelRoam(Shift, WheelDelta, MousePos);
   finally
     { the pointer's global listener hears the wheel too, after the roams
@@ -1795,7 +1799,7 @@ procedure TTyCustomAdvanceChart.EmitChartEvent(const AType: string;
   const ATarget: TTyChartEventTarget; AX, AY: Integer; AHasOffset: Boolean);
 var
   ev: TTyChartEvent;
-  regs: array of TTyChartEventReg;
+  regs: TTyEventRegs;
   model: TTyEventModel;
   i: Integer;
 begin

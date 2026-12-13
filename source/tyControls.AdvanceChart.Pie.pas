@@ -704,10 +704,7 @@ begin
   try
     Result := SeatsJs(AValues, APrecision);
   finally
-    ClearExceptions(False);
-    {$IFDEF CPUX64}
-    SetMXCSR(GetMXCSR and not Cardinal($3F));
-    {$ENDIF}
+    TyClearPendingMathExceptions;
     SetExceptionMask(mask);
   end;
 end;
@@ -776,10 +773,7 @@ begin
     vr := TySolveBox(ASpec.Box, TyFixedContainer(AViewport));
     Result := PieLayoutOfImpl(ASpec, vr, TyXYWHOfRect(vr), AStore, ADim);
   finally
-    ClearExceptions(False);
-    {$IFDEF CPUX64}
-    SetMXCSR(GetMXCSR and not Cardinal($3F));
-    {$ENDIF}
+    TyClearPendingMathExceptions;
     SetExceptionMask(mask);
   end;
 end;
@@ -793,10 +787,7 @@ begin
   try
     Result := PieLayoutOfImpl(ASpec, TyRectOfXYWH(AView), AView, AStore, ADim);
   finally
-    ClearExceptions(False);
-    {$IFDEF CPUX64}
-    SetMXCSR(GetMXCSR and not Cardinal($3F));
-    {$ENDIF}
+    TyClearPendingMathExceptions;
     SetExceptionMask(mask);
   end;
 end;

@@ -3,7 +3,7 @@ Upstream's own answers for round-2 batch R2-J2: d3-geo's geoAlbersUsa, the
 projection the gallery's map-usa-projection hands ECharts
 (`projection: {project: p => projection(p), unproject: p =>
 projection.invert(p)}` over `d3.geoAlbersUsa()`), which the demo transcribes
-in examples/advchart/ualbersusa.pas.
+in examples/assets/handlers/ualbersusa.pas.
 
 Runs d3-geo 2.0.1 -- the version the page loads from its CDN -- from
 tools/advchart-oracle/node_modules (`npm install` in that folder; D3_GEO

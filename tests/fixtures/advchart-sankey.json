@@ -56532,7 +56532,7 @@
   },
   {
    "id": "G-energy",
-   "note": "examples/advchart/gallery/sankey-energy.json verbatim (animation forced false where the file lacks it; a title is another component and is left out) at 800 x 600",
+   "note": "examples/assets/gallery/sankey-energy.json verbatim (animation forced false where the file lacks it; a title is another component and is left out) at 800 x 600",
    "gallery": "sankey-energy",
    "option": null,
    "animationForced": true,
@@ -63627,7 +63627,7 @@
   },
   {
    "id": "G-energy@700",
-   "note": "examples/advchart/gallery/sankey-energy.json verbatim (animation forced false where the file lacks it; a title is another component and is left out) at 700 x 420",
+   "note": "examples/assets/gallery/sankey-energy.json verbatim (animation forced false where the file lacks it; a title is another component and is left out) at 700 x 420",
    "gallery": "sankey-energy",
    "option": null,
    "animationForced": true,
@@ -70722,7 +70722,7 @@
   },
   {
    "id": "G-itemstyle",
-   "note": "examples/advchart/gallery/sankey-itemstyle.json verbatim (animation forced false where the file lacks it; a title is another component and is left out) at 800 x 600",
+   "note": "examples/assets/gallery/sankey-itemstyle.json verbatim (animation forced false where the file lacks it; a title is another component and is left out) at 800 x 600",
    "gallery": "sankey-itemstyle",
    "option": null,
    "animationForced": true,
@@ -82531,7 +82531,7 @@
   },
   {
    "id": "G-itemstyle@700",
-   "note": "examples/advchart/gallery/sankey-itemstyle.json verbatim (animation forced false where the file lacks it; a title is another component and is left out) at 700 x 420",
+   "note": "examples/assets/gallery/sankey-itemstyle.json verbatim (animation forced false where the file lacks it; a title is another component and is left out) at 700 x 420",
    "gallery": "sankey-itemstyle",
    "option": null,
    "animationForced": true,
@@ -94340,7 +94340,7 @@
   },
   {
    "id": "G-levels",
-   "note": "examples/advchart/gallery/sankey-levels.json verbatim (animation forced false where the file lacks it; a title is another component and is left out) at 800 x 600",
+   "note": "examples/assets/gallery/sankey-levels.json verbatim (animation forced false where the file lacks it; a title is another component and is left out) at 800 x 600",
    "gallery": "sankey-levels",
    "option": null,
    "animationForced": true,
@@ -100315,7 +100315,7 @@
   },
   {
    "id": "G-levels@700",
-   "note": "examples/advchart/gallery/sankey-levels.json verbatim (animation forced false where the file lacks it; a title is another component and is left out) at 700 x 420",
+   "note": "examples/assets/gallery/sankey-levels.json verbatim (animation forced false where the file lacks it; a title is another component and is left out) at 700 x 420",
    "gallery": "sankey-levels",
    "option": null,
    "animationForced": true,
@@ -106290,7 +106290,7 @@
   },
   {
    "id": "G-nodeAlign-left",
-   "note": "examples/advchart/gallery/sankey-nodeAlign-left.json verbatim (animation forced false where the file lacks it; a title is another component and is left out) at 800 x 600",
+   "note": "examples/assets/gallery/sankey-nodeAlign-left.json verbatim (animation forced false where the file lacks it; a title is another component and is left out) at 800 x 600",
    "gallery": "sankey-nodeAlign-left",
    "option": null,
    "animationForced": true,
@@ -112569,7 +112569,7 @@
   },
   {
    "id": "G-nodeAlign-left@700",
-   "note": "examples/advchart/gallery/sankey-nodeAlign-left.json verbatim (animation forced false where the file lacks it; a title is another component and is left out) at 700 x 420",
+   "note": "examples/assets/gallery/sankey-nodeAlign-left.json verbatim (animation forced false where the file lacks it; a title is another component and is left out) at 700 x 420",
    "gallery": "sankey-nodeAlign-left",
    "option": null,
    "animationForced": true,
@@ -118848,7 +118848,7 @@
   },
   {
    "id": "G-nodeAlign-right",
-   "note": "examples/advchart/gallery/sankey-nodeAlign-right.json verbatim (animation forced false where the file lacks it; a title is another component and is left out) at 800 x 600",
+   "note": "examples/assets/gallery/sankey-nodeAlign-right.json verbatim (animation forced false where the file lacks it; a title is another component and is left out) at 800 x 600",
    "gallery": "sankey-nodeAlign-right",
    "option": null,
    "animationForced": false,
@@ -125127,7 +125127,7 @@
   },
   {
    "id": "G-nodeAlign-right@700",
-   "note": "examples/advchart/gallery/sankey-nodeAlign-right.json verbatim (animation forced false where the file lacks it; a title is another component and is left out) at 700 x 420",
+   "note": "examples/assets/gallery/sankey-nodeAlign-right.json verbatim (animation forced false where the file lacks it; a title is another component and is left out) at 700 x 420",
    "gallery": "sankey-nodeAlign-right",
    "option": null,
    "animationForced": false,
@@ -131406,7 +131406,7 @@
   },
   {
    "id": "G-simple",
-   "note": "examples/advchart/gallery/sankey-simple.json verbatim (animation forced false where the file lacks it; a title is another component and is left out) at 800 x 600",
+   "note": "examples/assets/gallery/sankey-simple.json verbatim (animation forced false where the file lacks it; a title is another component and is left out) at 800 x 600",
    "gallery": "sankey-simple",
    "option": null,
    "animationForced": true,
@@ -132137,7 +132137,7 @@
   },
   {
    "id": "G-simple@700",
-   "note": "examples/advchart/gallery/sankey-simple.json verbatim (animation forced false where the file lacks it; a title is another component and is left out) at 700 x 420",
+   "note": "examples/assets/gallery/sankey-simple.json verbatim (animation forced false where the file lacks it; a title is another component and is left out) at 700 x 420",
    "gallery": "sankey-simple",
    "option": null,
    "animationForced": true,
@@ -132868,7 +132868,7 @@
   },
   {
    "id": "G-vertical",
-   "note": "examples/advchart/gallery/sankey-vertical.json verbatim (animation forced false where the file lacks it; a title is another component and is left out) at 800 x 600",
+   "note": "examples/assets/gallery/sankey-vertical.json verbatim (animation forced false where the file lacks it; a title is another component and is left out) at 800 x 600",
    "gallery": "sankey-vertical",
    "option": null,
    "animationForced": false,
@@ -133599,7 +133599,7 @@
   },
   {
    "id": "G-vertical@700",
-   "note": "examples/advchart/gallery/sankey-vertical.json verbatim (animation forced false where the file lacks it; a title is another component and is left out) at 700 x 420",
+   "note": "examples/assets/gallery/sankey-vertical.json verbatim (animation forced false where the file lacks it; a title is another component and is left out) at 700 x 420",
    "gallery": "sankey-vertical",
    "option": null,
    "animationForced": false,

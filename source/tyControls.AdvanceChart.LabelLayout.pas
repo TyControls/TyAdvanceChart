@@ -429,11 +429,7 @@ end;
 
 procedure UnmaskJs(AMask: TFPUExceptionMask);
 begin
-  ClearExceptions(False);
-  {$IFDEF CPUX64}
-  { and the SSE flags ClearExceptions leaves on this CPU }
-  SetMXCSR(GetMXCSR and not Cardinal($3F));
-  {$ENDIF}
+  TyClearPendingMathExceptions;
   SetExceptionMask(AMask);
 end;
 

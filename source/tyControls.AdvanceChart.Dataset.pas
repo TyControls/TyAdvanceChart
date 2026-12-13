@@ -245,8 +245,8 @@ type
     { THE Math.random the transforms draw from [Batch 134]: FRandom when
       nobody lent one, reseeded with TyJitterSeed on every reset }
     FRandom: Cardinal;
-    FRandomPtr: PLongWord;
-    function GetRandomState: PLongWord;
+    FRandomPtr: PCardinal;
+    function GetRandomState: PCardinal;
     procedure Reset(AOption: TTyChartOption);
     procedure Resolve(AIndex: Integer);
     function UpstreamsOf(ANode: TJSONObject): TTyIntegerArray;
@@ -276,7 +276,7 @@ type
       clustering draws where upstream's setOption would); nil, the default,
       is the cache's own, seeded with TyJitterSeed whenever the cache starts
       afresh. Clear leaves a lent state lent. }
-    property RandomState: PLongWord read GetRandomState write FRandomPtr;
+    property RandomState: PCardinal read GetRandomState write FRandomPtr;
   end;
 
   { ONE NAMED DIMENSION as createSource leaves it (normalizeDimensionsOption):
@@ -965,7 +965,7 @@ begin
   Result := Length(FResults);
 end;
 
-function TTyDatasetCache.GetRandomState: PLongWord;
+function TTyDatasetCache.GetRandomState: PCardinal;
 begin
   if FRandomPtr <> nil then Result := FRandomPtr else Result := @FRandom;
 end;

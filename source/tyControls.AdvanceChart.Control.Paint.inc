@@ -5104,7 +5104,7 @@ begin
     change. }
   if csDesigning in ComponentState then
   begin
-    RenderTo(Canvas, ClientRect, Font.PixelsPerInch);
+    RenderTo(Canvas, ClientRect, ChartPPI);
     Exit;
   end;
   { A WINDOW'S PAINT: the one render camAuto animates [Batch 89] }
@@ -5112,7 +5112,7 @@ begin
   try
     { the dirty-rect window: the clip composited [Batch 142] }
     if FUseDirtyRect then DrPaintWindow
-    else RenderCached(Canvas, ClientRect, Font.PixelsPerInch);
+    else RenderCached(Canvas, ClientRect, ChartPPI);
   finally
     FAnimWindow := False;
   end;
@@ -5511,7 +5511,11 @@ begin
   for i := 0 to n - 1 do
   begin
     rp := DrRaster(px[i]);
+    {$IFDEF FPC}
     FDrWork.DrawPart(rp, FStatic.Canvas, rp.Left, rp.Top, False);
+    {$ELSE}
+    FStatic.Bitmap.PutImagePart(rp.Left, rp.Top, FDrWork, rp, tydmSet);
+    {$ENDIF}
   end;
 end;
 
@@ -5527,18 +5531,23 @@ procedure TTyCustomAdvanceChart.DrCopyStatic(ACanvas: TCanvas; const APx: TRect)
 begin
   { the static layer at the canvas origin, as Blit puts it: its pixels from
     the cache, into the canvas's own units }
+  {$IFDEF FPC}
   ACanvas.CopyRect(TyCanvasRect(ACanvas, APx), FStatic.Canvas, DrRaster(APx));
+  {$ELSE}
+  TyDrawBitmapPart(FStatic.Bitmap, DrRaster(APx), ACanvas, APx);
+  {$ENDIF}
 end;
 
 procedure TTyCustomAdvanceChart.DrDrawDynamic(ACanvas: TCanvas; const APx: TRect;
   ADstX, ADstY: Integer);
 var
   src, dst: TRect;
-  piece: TBGRACustomBitmap;
+  {$IFDEF FPC}piece: TBGRACustomBitmap;{$ENDIF}
 begin
   src := DrRaster(APx);
-  dst := TyCanvasRect(ACanvas, Rect(ADstX, ADstY, ADstX + APx.Right - APx.Left,
-    ADstY + APx.Bottom - APx.Top));
+  dst := Rect(ADstX, ADstY, ADstX + APx.Right - APx.Left, ADstY + APx.Bottom - APx.Top);
+  {$IFDEF FPC}
+  dst := TyCanvasRect(ACanvas, dst);
   if (dst.Right - dst.Left = src.Right - src.Left) and (dst.Bottom - dst.Top = src.Bottom - src.Top) then
     FDrDyn.DrawPart(src, ACanvas, dst.Left, dst.Top, False)
   else
@@ -5552,6 +5561,9 @@ begin
       piece.Free;
     end;
   end;
+  {$ELSE}
+  TyDrawBitmapPart(FDrDyn, src, ACanvas, dst);
+  {$ENDIF}
 end;
 
 const
@@ -5829,7 +5841,9 @@ var
   ink: Boolean;
 begin
   if (FStatic = nil) or (ACanvas = nil) then Exit;
-  if FDrLastFull then
+  { FMX paints into a fresh scene under its own clip. The cache preserves
+    the untouched pixels, but the scene has no previous frame to keep. }
+  if FDrLastFull {$IFDEF TY_FMX}or FAnimWindow{$ENDIF} then
   begin
     FStatic.Blit(ACanvas);
     if (FDrDyn <> nil) and (Length(FDrDynTiles) > 0) then
@@ -5857,6 +5871,14 @@ begin
 end;
 
 procedure TTyCustomAdvanceChart.DrPaintWindow;
+{$IFDEF TY_FMX}
+begin
+  { The scene owns invalidation. The chart still updates only dirty tiles
+    in its own bitmap and composites the result into the current scene. }
+  TbFrame;
+  RenderCached(Canvas, ClientRect, ChartPPI);
+end;
+{$ELSE}
 var
   clip, px, client, ink: TRect;
   i: Integer;
@@ -5877,7 +5899,7 @@ begin
   if prepared then
   begin
     TbFrame;
-    DrPrepare(client, Font.PixelsPerInch, sc);
+    DrPrepare(client, ChartPPI, sc);
   end;
   FDrFlushed := False;
   FDrPending := False;
@@ -5908,7 +5930,7 @@ begin
         or (clip.Bottom < client.Bottom) then
       begin
         FDrFlushed := True;
-        LCLIntf.InvalidateRect(Handle, nil, False);
+        {$IFDEF FPC}LCLIntf.InvalidateRect{$ELSE}TyInvalidateRect{$ENDIF}(Handle, nil, False);
       end;
     end
     else
@@ -5918,12 +5940,16 @@ begin
             and (px.Right <= clip.Right) and (px.Bottom <= clip.Bottom)) then
         begin
           FDrFlushed := True;
-          LCLIntf.InvalidateRect(Handle, @px, False);
+          {$IFDEF FPC}LCLIntf.InvalidateRect{$ELSE}TyInvalidateRect{$ENDIF}(Handle, @px, False);
         end;
   end;
 end;
 
+{$IFDEF FPC}
 procedure TTyCustomAdvanceChart.DrFlushAsync(AData: IntPtr);
+{$ELSE}
+procedure TTyCustomAdvanceChart.DrFlushAsync;
+{$ENDIF}
 var
   i: Integer;
   px: TRect;
@@ -5936,16 +5962,17 @@ begin
   try
     TbFrame;
     { no canvas to hand over: the window's own says its device scale }
-    DrPrepare(ClientRect, Font.PixelsPerInch, TyCanvasDeviceScale(Canvas));
+    DrPrepare(ClientRect, ChartPPI, TyCanvasDeviceScale(Canvas));
   finally
     FAnimWindow := False;
   end;
   FDrPending := False;
   FDrFlushed := True;
   if FDrLastFull then
-    LCLIntf.InvalidateRect(Handle, nil, False)
+    {$IFDEF FPC}LCLIntf.InvalidateRect{$ELSE}TyInvalidateRect{$ENDIF}(Handle, nil, False)
   else
     for i := 0 to High(FDrLastRects) do
       if TyZrRectToPixels(FDrLastRects[i], ClientWidth, ClientHeight, px) then
-        LCLIntf.InvalidateRect(Handle, @px, False);
+        {$IFDEF FPC}LCLIntf.InvalidateRect{$ELSE}TyInvalidateRect{$ENDIF}(Handle, @px, False);
 end;
+{$ENDIF}

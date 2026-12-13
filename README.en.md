@@ -4,6 +4,8 @@
 
 It is an add-on package for [TyControls](https://github.com/ACTom/TyControls): it is drawn with BGRABitmap, and its axes, text and tooltips follow the TyControls theme.
 
+**Delphi 13 preview** supports VCL and FMX on Windows. Build the [VCL example](examples/delphi/vcl/FirstChartVcl.dproj) or [FMX example](examples/delphi/fmx/FirstChartFMX.dproj) directly. See the [Delphi guide](delphi/README.md) for installation, the gallery, themes and differences from Lazarus.
+
 > **中文:** [README.md](README.md) · **Changelog:** [CHANGELOG.en.md](CHANGELOG.en.md)
 
 ![An ECharts-style chart](docs/images/advchart.png)
@@ -84,16 +86,20 @@ end;
 
 ## Example
 
-[examples/advchart](examples/advchart/) loads the 244 configurations of the official Apache ECharts example gallery as they are, one page per category.
+All three frameworks share [one gallery index](examples/assets/gallery/index.json) with 273 entries in 25 categories.
+The browsers load 270 options and explain the other three entries. Browse by category, edit the option,
+inspect diagnostics, play sequences, change themes and export PNG files.
 
-- Edit the configuration on the right and the chart redraws.
-- What it cannot draw is listed, with the reason.
-- It can save a PNG.
-- The UI is in Chinese or English, following the system language; the title bar switches themes and light/dark.
+| Framework | Full gallery | First chart |
+|---|---|---|
+| Lazarus | [advchart_example.lpi](examples/lazarus/advchart_example.lpi) | [Code sample](#installation) |
+| Delphi VCL | [GalleryVcl.dproj](examples/delphi/vcl/GalleryVcl.dproj) | [FirstChartVcl.dproj](examples/delphi/vcl/FirstChartVcl.dproj) |
+| Delphi FMX | [GalleryFMX.dproj](examples/delphi/fmx/GalleryFMX.dproj) | [FirstChartFMX.dproj](examples/delphi/fmx/FirstChartFMX.dproj) |
 
-Build: with the two packages installed, `lazbuild examples/advchart/advchart_example.lpi`.
+With the Lazarus packages installed, run `lazbuild examples/lazarus/advchart_example.lpi`.
+Delphi projects include their source search paths. See [Delphi build instructions](delphi/README.md).
 
-The example ships only maps without national borders: the USA, Switzerland, Iceland and three SVG maps. The few examples that ask for the `china`, `world` or `HK` map say the map is missing; save a file under that name in `examples/advchart/maps/` and the example uses it.
+The example ships only maps without national borders: the USA, Switzerland, Iceland and three SVG maps. The few examples that ask for the `china`, `world` or `HK` map say the map is missing; save a file under that name in `examples/assets/maps/` and the example uses it.
 
 ---
 
@@ -142,13 +148,13 @@ To deploy:
 - The third argument must be `'tycontrols_advancechart'`, with no dot: LCL strips everything after a dot as an extension.
 - The fourth argument is the real unit name, `tyControls.AdvanceChart.StrConsts`.
 
-Full example: [examples/advchart/advchart_example.lpr](examples/advchart/advchart_example.lpr).
+Full example: [examples/lazarus/advchart_example.lpr](examples/lazarus/advchart_example.lpr).
 
 ---
 
 ## Contributing
 
-Report problems and ideas on [GitHub](https://github.com/ACTom/TyAdvanceChart/issues); see [CONTRIBUTING.en.md](CONTRIBUTING.en.md).
+Report problems and ideas on [GitHub](https://github.com/TyControls/TyAdvanceChart/issues); see [CONTRIBUTING.en.md](CONTRIBUTING.en.md).
 
 ---
 

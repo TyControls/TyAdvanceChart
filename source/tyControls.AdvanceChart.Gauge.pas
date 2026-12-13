@@ -586,12 +586,7 @@ end;
 
 procedure UnmaskTraps(const AMask: TFPUExceptionMask);
 begin
-  ClearExceptions(False);
-  {$IFDEF CPUX64}
-  { and the SSE flags, which ClearExceptions leaves on this CPU (Graph.pas
-    UnmaskFP) }
-  SetMXCSR(GetMXCSR and not Cardinal($3F));
-  {$ENDIF}
+  TyClearPendingMathExceptions;
   SetExceptionMask(AMask);
 end;
 

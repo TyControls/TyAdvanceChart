@@ -1,11 +1,133 @@
-# delphi/
+# TTyAdvanceChart for Delphi
 
-Work in progress: what a Delphi build of `TTyAdvanceChart` needs besides `source/`, and the programs that
-check it. The chart cannot be used from Delphi yet: the control unit and two others (ToolboxDlg, KeyNav)
-need the LCL, and the VCL and FMX controls are phase 3's (see the last section). Every other unit of
-`source/` compiles with dcc32 and dcc64, against the Delphi painter of `painter/` where it draws. Lazarus
-never sees this folder: it is on none of the packages' or projects' search paths, and a Lazarus build uses
-FPC's own units, TyControls and BGRABitmap.
+[中文安装与使用](README.zh-CN.md)
+
+The Delphi 13 preview targets VCL and FMX on Win32 and Win64. The FMX units also compile for Intel
+and Apple Silicon macOS. Linking and running on a Mac, older Delphi versions and C++Builder remain
+unverified. Lazarus continues to build against TyControls and BGRABitmap, with no Delphi directories
+on its search path.
+
+## Try a chart
+
+| Framework | Form with a chart | Gallery with a theme switch |
+| --- | --- | --- |
+| VCL | [FirstChartVcl](../examples/delphi/vcl/FirstChartVcl.dproj) | [GalleryVcl](../examples/delphi/vcl/GalleryVcl.dproj) |
+| FMX | [FirstChartFMX](../examples/delphi/fmx/FirstChartFMX.dproj) | [GalleryFMX](../examples/delphi/fmx/GalleryFMX.dproj) |
+
+The projects include the source paths. Run these commands from the repository root in a RAD Studio
+command prompt to try them without installing packages. Change Win64 to Win32 for a 32-bit target.
+
+```bat
+msbuild examples\delphi\vcl\FirstChartVcl.dproj /t:Build /p:Platform=Win64 /p:Config=Release
+msbuild examples\delphi\fmx\GalleryFMX.dproj /t:Build /p:Platform=Win64 /p:Config=Release
+```
+
+Find the programs under `delphi\lib\examples\Win64\Release`. They link the chart statically and need
+only Windows system libraries. The galleries create their controls at runtime and share the
+[gallery index](../examples/assets/gallery/index.json) with Lazarus. Select a category, edit or format
+the option, apply it and inspect the notes. Use **Next** to advance a sequence, and **Save PNG** to
+export the chart. You can change the title language, theme and light/dark mode. If moving a program,
+put [assets](../examples/assets) beside it or pass that directory as its first argument.
+
+FirstChart stores the component and its `Option` in a DFM or FMX file. Install the design package before
+using the form designer. If the IDE reports an unknown class, cancel opening the form to preserve it.
+
+## Install the packages
+
+1. Open [TyAdvanceChart.groupproj](packages/TyAdvanceChart.groupproj) and build all eight packages in
+   Release mode for each required platform. The command-line equivalent is
+   ```bat
+   msbuild delphi\packages\TyAdvanceChart.groupproj /t:Build /p:Platform=Win32 /p:Config=Release
+   msbuild delphi\packages\TyAdvanceChart.groupproj /t:Build /p:Platform=Win64 /p:Config=Release
+   ```
+2. Each directory, `delphi\lib\Win32\Release` or `delphi\lib\Win64\Release`, contains six runtime and
+   two design BPLs, DCPs and DCUs. Put the absolute directory matching the **IDE process** on its
+   `PATH` before starting the IDE. Keep the other architecture out of that process's search path.
+3. Under Component → Install Packages → Add, select `dclTyAdvanceChartVcl.bpl`,
+   `dclTyAdvanceChartFMX.bpl` or both. For each **application target**, add the corresponding Release
+   directory to its Delphi compiler search path or platform library path.
+4. Drop `TTyAdvanceChart` from **TyControls Shapes & Charts** on a VCL or FMX form. Open the ellipsis
+   on `Option` or choose **Edit chart Option...** on the component. Format or validate the multiline
+   text and double-click a diagnostic to select the offending option.
+
+Use `Vcl.tyControls.AdvanceChart` for VCL and `FMX.tyControls.AdvanceChart` for FMX. To compile from
+source, follow the search and include paths in the example for your framework. Keep `source/lazarus`
+off the Delphi search path.
+
+## Options, themes and images
+
+Assign a Delphi string to the chart on the form. Check `Chart.OptionError` for parse errors.
+
+```pascal
+Chart.Option := '{"xAxis":{"type":"category","data":["A","B","C"]},'
+  + '"yAxis":{},"series":[{"type":"bar","data":[2,8,5]}]}';
+Chart.SaveToFile('chart.png');
+```
+
+The chart uses TyControls themes. An application switching VCL Styles or an FMX StyleBook can switch
+the chart at the same time. Add `tyControls.BuiltinThemes` and `Vcl.tyControls.Controller` or
+`FMX.tyControls.Controller` to the uses clause.
+
+```pascal
+TyRegisterBuiltinThemes;
+TyDefaultController.ThemeName := 'default';
+TyDefaultController.Mode := 'dark';  // 'light' switches back
+```
+
+The caller owns the `tyControls.Bitmap.TTyBitmap` returned by `RenderToBitmap` or
+`RenderConnectedToBitmap`. Use `TyToBitmap(Source, Dest)` and `TyFromBitmap(Source, Dest)` from
+`Vcl.tyControls.Canvas` or `FMX.tyControls.Canvas` with an existing destination object. A round trip
+through a premultiplied native bitmap can round RGB channels at low alpha.
+
+Use `fpjson.TJSONData` or `fpjson.TJSONArray` in code calling `OptionComponent`, `CustomVisualMetaJson`,
+`ConvertToPixelData`, `ConvertFromPixelData`, `ConvertToLayoutData` or `ContainPixelData`. If a unit
+also uses `System.JSON`, an unqualified array declaration can cause
+`E2010 Incompatible types: 'System.JSON.TJSONArray' and 'fpjson.TJSONArray'`.
+
+| Feature | Delphi preview |
+| --- | --- |
+| Save as image | `OnToolboxSaveAsImage` gets the first chance. Otherwise the framework opens a save dialog. |
+| Data view | A single multiline page uses the title, buttons and read-only setting from the option. Supplied tables appear as read-only tab-separated text. Applications can also provide a control. |
+| WebP | Falls back to PNG and reports the actual type and MIME. |
+| `image://list/index` | Follows the unresolved-image path. `TyChartRegisterImageList` is unavailable. |
+| Accessibility | Keyboard navigation works. Screen readers cannot yet read the chart contents. |
+| UI language | Built-in strings are English. The Lazarus Chinese translation is not loaded. |
+| Design editor | Multiline editing, formatting and diagnostics. Completion, the option tree and series dialogs are pending. |
+
+See the [third-party notices](../THIRD-PARTY-NOTICES.md) for the code included in a Delphi build.
+
+## Checking the controls
+
+From the root in PowerShell, set `$bin` to your Delphi bin directory. The checked-in framework units
+and package files let users build without Python. The scripts verify or regenerate those files and
+exercise the components without changing the IDE configuration.
+
+```powershell
+$bin = "$env:BDS\bin"
+python -B scripts/delphi-frameworks.py --check
+python -B scripts/delphi-packages.py --build --bin "$bin"
+python -B scripts/delphi-controls.py --bin "$bin" --mac --pcp "C:\path\to\lazarus-profile"
+```
+
+- `delphi-frameworks.py` generates the prefixed controller units from the pinned copy and the two
+  base and chart entry points from shared includes. `delphi-packages.py` generates the project group
+  and its packages. Run either without switches to regenerate. The package build uses a clean temporary
+  copy, loads both runtime sets in one process, reads both class groups and checks design resources.
+- `delphi-controls.py` runs the native canvas, codec, dialog, editor, control, streaming and example
+  tests on both Windows targets. Offscreen redraws cover 96, 144 and 192 PPI with and without dirty
+  rectangles. It checks the catalogue, generated datasets, maps, projections and compressed files.
+  Pass `--all-examples` to render all converted entries in each Windows gallery.
+  The pixel comparison covers ten complete gallery charts in light and dark modes.
+  Add `--pcp` to compare them and all chart theme tokens against a fresh Lazarus run on the same desktop.
+  The profile must already have TyControls and BGRABitmap built. Use `--lazbuild` to override
+  `C:\lazarus\lazbuild.exe`. Comparisons reuse the painter thresholds below. The timings cover three
+  warm renders per light scene and are diagnostic only.
+- `--mac` adds a clean FMX unit compile with both macOS compilers. Omit it if they are unavailable.
+- Before release, install both design packages together in each IDE architecture, edit a multiline
+  Unicode option and reopen the saved form. Move the running forms between displays at 100%, 150% and
+  200% scale. Inspect text, hit testing, wheel zoom and tooltips. These manual checks remain open.
+
+## Implementation notes
 
 ## core/ and core-delphi/
 
@@ -114,7 +236,7 @@ keeps its name (decided 2026-12-08).
 
 ## Registering what a program brings
 
-The painter has three registers, which a program or a framework package (phase 3) fills, and a fourth a
+The painter has three registers, which a program or a framework package fills, and a fourth a
 program may meet:
 
 - Canvases, in `tyControls.Painter`: `TTyCanvasTarget`, whose class methods are `Accepts(ACanvas:
@@ -125,7 +247,7 @@ program may meet:
   registered first, whether one accepts it (`BeginPaint`, `BeginPaintScaled`, `BeginPaintOn`,
   `BeginPaintOnScaled`, `TyCanvasDeviceScale`, `TyCanvasRect`, `TyDrawRasterBitmap`); that one gives the
   canvas' device scale and lays the painter's bitmap on it, as `TBGRABitmap.Draw` does on an LCL canvas.
-  The VCL and FMX packages are to register theirs (phase 3); until then a canvas that no target accepts
+  The VCL and FMX canvas units register their targets. A canvas that no target accepts
   raises `EInvalidOperation`. `nil` works as on Lazarus, and the chart passes `nil` wherever it paints on
   its own bitmaps.
 - Codecs, in `tyControls.Bitmap`: `TTyBitmapCodec`, whose class methods are `FormatName` (lower case:
@@ -135,14 +257,14 @@ program may meet:
   `TyBitmapCodecFor(AFormatName)`. The unit registers BMP itself (read by Image32, written as 32-bit
   BI_RGB, so that alpha comes back). `TTyBitmap.Create` from a stream or a file, `LoadFromStream` and
   `LoadFromFile` ask each codec whether it recognises the data, `SaveToStreamAsPng` the codec named `png`;
-  with none they raise `ETyBitmapCodec`. PNG and JPEG are to come with the framework packages (phase 3).
+  with none they raise `ETyBitmapCodec`. The VCL and FMX canvas units register PNG and JPEG codecs.
 - Text, in `tyControls.TextSource`: `TyRegisterTextSource(ASource: TTyTextSource)` makes ASource the
   source every text routine asks (one at a time; the caller keeps owning it),
   `TyUnregisterTextSource(ASource)` empties the register if ASource is in it, and `TyTextSource` answers
   what is there. `tyControls.TextSource.Gdi` makes its source and registers it in its initialization (and
   unregisters and frees it in its finalization), so a program on Windows links it once, `uses
   tyControls.TextSource.Gdi` in the program or in a package. The painter does not: without a source, text
-  measures 0 and nothing is drawn. The test runner and the paint program here link it.
+  measures 0 and nothing is drawn. Both controls link GDI on Windows. Elsewhere FMX uses its TTextLayout source.
 - `TyRegisterBitmapCanvas2D(AClass: TTyBitmapCanvas2DClass)`, in `tyControls.Bitmap`: the class a
   bitmap makes its `Canvas2D` from. `tyControls.Raster.Image32` registers its raster, and
   `tyControls.Painter` links that unit; a program that uses `tyControls.Bitmap` without the painter and
@@ -489,10 +611,8 @@ no tolerance; no scene is pinned. Each item says what differs, why, what a user 
   it is BGRABitmap's arithmetic to the byte. Why: the scenes pass without porting the rest. A user may see
   a tooltip's shadow or round corner differ slightly: the tooltip scenes have the largest numbers above
   (`g_tooltip_plain`: mad 0.335, 0.035 % isolated, a largest d of 160). Pinned: the paint scenes.
-- Codecs: only BMP until phase 3 (Registering, above). A PNG or JPEG picture -- a `data:` URL in an
-  option, a file an image fill names (`tfkImage`, `tfkNineSlice`) -- does not decode: the chart draws
-  without it, as it does with a picture that fails to parse, and `TTyBitmap.SaveToStreamAsPng` raises
-  `ETyBitmapCodec`. Nothing pins it.
+- The standalone painter has a BMP codec. Link the framework canvas unit to read and write PNG and
+  JPEG. The native canvas tests exercise both codecs and conversion to and from native bitmaps.
 - The large-batch fast path draws some shapes as approximations. A large batch of flat colours (an
   element of a series in large mode, `cskLarge`) that has no shadow, no blend mode and no transform is
   drawn row by row, every row opaque, on a layer laid on the bitmap once with the element's alpha
@@ -818,41 +938,10 @@ until every `TODO` is replaced by a reason. `--tests` runs each suite in a proce
 default 8) and counts a suite that runs longer than `--suite-timeout` seconds (default 300) as hung;
 the runner programs are copied into `tests/` while they run, as the tests find their files from there.
 
-## Still missing
+## Coverage of the neutral probe
 
-Phase 1, the language layer, and phase 2, the painter, are done.
-`python -B scripts/delphi-probe.py --all` compiles 151 units with each compiler: every unit under
-`source/` but the control unit, ToolboxDlg and KeyNav (114), every unit of the core copy but
-`tyControls.Controller` (20), and the units of `image32/` (6), `painter/` (8) and `chart/` (3). The
-neutral test set runs under both (The tests, above), and the painter draws the paint scenes and answers
-the text transcript as TyControls' painter does (tests/, above). What a Delphi build of the chart still
-lacks is phase 3's, the frameworks, VCL and FMX together:
-
-- The controls: the base classes, the chart control itself (`tyControls.AdvanceChart.pas` and its
-  include files), ToolboxDlg and KeyNav, which need the LCL; the "save as image" and data view dialogs,
-  the examples, the design-time packages, and the high-DPI checks (phase 0 left the real high-DPI screen
-  unverified).
-- The canvas targets: a `TTyCanvasTarget` for VCL's and for FMX's `TCanvas`, each registered by its
-  framework package (Registering, above), and with them what TyControls' painter does only on a real
-  canvas (reading the ground under text, `PrepareTextGround`), and helpers that turn a `TTyBitmap` into
-  the framework's own bitmap and back.
-- PNG and JPEG codecs (`TyRegisterBitmapCodec`), from the framework packages.
-- What the control does with BGRABitmap or the LCL that the neutral names do not cover: the export's JPEG
-  writer (FPImage's `TFPWriterJPEG`) and WebP writer (`TBGRAWriterWebP`), in
-  `tyControls.AdvanceChart.Control.Export.inc` and the control unit's uses clause, and the drawing of a
-  bitmap onto the LCL's canvas in `tyControls.AdvanceChart.Control.Paint.inc` (`DrawPart`, `GetPart`,
-  `Draw`, and a `TBGRACustomBitmap` local).
-- Text away from Windows: `tyControls.TextSource.Gdi` is the only text source, and it is Windows only;
-  FMX on other systems needs one of its own (on FMX's `TTextLayout`).
-- `tyControls.Controller` of the core copy, which needs the painter and the control classes.
-- The rest of the Delphi acceptance: whole charts compared with Lazarus (the gallery, the theme tokens),
-  a performance comparison with Lazarus on the same charts, a check
-  that a Delphi build needs no DLL, FMX built with `dccosx64` and `dccosxarm64`, and the installation and
-  usage documentation.
-- The other 253 units of `tests/` and `tests/support/` (250 test units, 3 support units): they need the
-  LCL, BGRABitmap or the control (and `test.danglingrefs` is written for FPC's memory manager), are
-  `{$mode objfpc}` and run under Lazarus only. A unit joins the neutral set when what blocks it exists
-  under Delphi, converted as the section tests/ says.
-
-Later, when TyControls itself gains Delphi support, the units of `painter/` move there, as the core units
-are maintained there, and the routines that exist twice (Known differences, The painter) become one.
+`python -B scripts/delphi-probe.py --all` compiles 151 units under each Windows compiler. It covers
+114 units under `source/`, 20 core units and the units of `image32/` (6), `painter/` (8) and `chart/` (3).
+The package and control tests above cover the framework entry points, the generated controllers,
+KeyNav and the toolbox dialogs. The Lazarus suite still includes LCL and BGRABitmap tests that run
+only under FPC.

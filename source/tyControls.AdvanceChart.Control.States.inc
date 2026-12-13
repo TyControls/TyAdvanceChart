@@ -6435,7 +6435,7 @@ procedure TTyCustomAdvanceChart.EmitPayloadEvent(const AType, APayloadJson: stri
   AObj: TJSONObject);
 var
   ev: TTyChartEvent;
-  regs: array of TTyChartEventReg;
+  regs: TTyEventRegs;
   i, saved: Integer;
 begin
   { a silent dispatch publishes nothing -- and so sends nothing to its

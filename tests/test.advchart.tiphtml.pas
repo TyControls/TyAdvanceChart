@@ -906,11 +906,11 @@ begin
   dir := '';
   for i := 0 to 5 do
   begin
-    if DirectoryExists(ExtractFilePath(ParamStr(0)) + dir + 'examples' + PathDelim + 'advchart') then
+    if DirectoryExists(ExtractFilePath(ParamStr(0)) + dir + 'examples' + PathDelim + 'assets') then
       Break;
     dir := dir + '..' + PathDelim;
   end;
-  dir := ExtractFilePath(ParamStr(0)) + dir + 'examples' + PathDelim + 'advchart' + PathDelim;
+  dir := ExtractFilePath(ParamStr(0)) + dir + 'examples' + PathDelim + 'assets' + PathDelim;
   RegisterGalleryCallbacks;
   GalleryDataDir := dir + 'data' + PathDelim;
   text := ReadText(dir + 'gallery' + PathDelim + 'scatter-nutrients-matrix.json');

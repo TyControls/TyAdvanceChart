@@ -34,7 +34,7 @@ end;
   legend, the dataZoom and the hit test answer from it. }
 function TTyCustomAdvanceChart.RenderExport(const AOpts: TTyChartExportOpts): TTyBitmap;
 var
-  w, h, ppi, ppi0: Integer;
+  w, h, ppi, ppi0, viewW, viewH: Integer;
   bg: TTyExportBg;
   chosen, owned: TJSONData;
   P: TTyPainter;
@@ -45,10 +45,12 @@ var
   scratch: TTyBitmap;
 begin
   Result := nil;
-  if (Width <= 0) or (Height <= 0) then Exit;
-  ppi0 := Font.PixelsPerInch;
+  viewW := Round(Width);
+  viewH := Round(Height);
+  if (viewW <= 0) or (viewH <= 0) then Exit;
+  ppi0 := ChartPPI;
   if ppi0 <= 0 then ppi0 := 96;
-  TyExportImageSize(Width, Height, ppi0, AOpts.PixelRatio, w, h, ppi);
+  TyExportImageSize(viewW, viewH, ppi0, AOpts.PixelRatio, w, h, ppi);
   if (w <= 0) or (h <= 0) then Exit;
   { `opts.backgroundColor || model.get('backgroundColor')`, and then the
     painter's own: the skin's }
@@ -76,7 +78,7 @@ begin
   FExporting := True;
   FExportBare := bg.Kind <> ebkTheme;
   FExportExclude := AOpts.Exclude;
-  FExportSameView := (w = Width) and (h = Height) and (ppi = ppi0);
+  FExportSameView := (w = viewW) and (h = viewH) and (ppi = ppi0);
   try
     StApplyChanged;
     P.BeginPaintOn(nil, R, ppi, Result);
@@ -111,16 +113,16 @@ begin
       so that render arms, binds and steps nothing either }
     drawn := FViewsDrawn;
     try
-      if (w <> Width) or (h <> Height) or (ppi <> ppi0) then
+      if (w <> viewW) or (h <> viewH) or (ppi <> ppi0) then
       begin
         FExportBare := True;
-        scratch := TTyBitmap.Create(Width, Height);
+        scratch := TTyBitmap.Create(viewW, viewH);
         P := NewPainter;
         try
           measurer := NewTextMeasurer(ppi0);
-          P.BeginPaintOn(nil, Rect(0, 0, Width, Height), ppi0, scratch);
+          P.BeginPaintOn(nil, Rect(0, 0, viewW, viewH), ppi0, scratch);
           TyCanvasBlend(P);
-          PaintStatic(P, Rect(0, 0, Width, Height), ppi0, measurer);
+          PaintStatic(P, Rect(0, 0, viewW, viewH), ppi0, measurer);
           P.EndPaint;
         finally
           P.Free;
@@ -146,11 +148,14 @@ function TTyCustomAdvanceChart.WriteExport(AStream: TStream; ABmp: TTyBitmap;
   AType: TTyExportImageType): TTyExportImageType;
 var
   jpg: TTyBitmap;
+  {$IFDEF FPC}
   writer: TFPWriterJPEG;
   webp: TBGRAWriterWebP;
   ms: TMemoryStream;
+  {$ENDIF}
 begin
   Result := AType;
+  {$IFDEF FPC}
   if AType = eitWebp then
   begin
     { toDataURL('image/webp'): a lossy WebP at the canvas' default quality,
@@ -175,6 +180,7 @@ begin
       ms.Free;
     end;
   end;
+  {$ENDIF}
   if Result <> eitJpeg then
   begin
     Result := eitPng;
@@ -184,13 +190,17 @@ begin
   { A CANVAS MAKES A JPEG OF ITS PIXELS OVER OPAQUE BLACK -- the format has
     no alpha -- at its default quality, 0.92 }
   jpg := TTyBitmap.Create(ABmp.Width, ABmp.Height, TyPixelBlack);
-  writer := TFPWriterJPEG.Create;
+  {$IFDEF FPC}writer := TFPWriterJPEG.Create;{$ENDIF}
   try
     jpg.PutImage(0, 0, ABmp, tydmLinearBlend);
+    {$IFDEF FPC}
     writer.CompressionQuality := 92;
     TFPCustomImage(jpg).SaveToStream(AStream, writer);
+    {$ELSE}
+    TySaveJpeg(jpg, AStream, 92);
+    {$ENDIF}
   finally
-    writer.Free;
+    {$IFDEF FPC}writer.Free;{$ENDIF}
     jpg.Free;
   end;
 end;
@@ -238,7 +248,7 @@ begin
   try
     SaveToStream(ms, AOptsJson);
     SetLength(Result, ms.Size);
-    if ms.Size > 0 then Move(ms.Memory^, Result[0], ms.Size);
+    if ms.Size > 0 then System.Move(ms.Memory^, Result[0], ms.Size);
   finally
     ms.Free;
   end;
@@ -277,7 +287,7 @@ var
   o: TTyChartExportOpts;
   bmp: TTyBitmap;
   ms: TMemoryStream;
-  raw: RawByteString;
+  {$IFDEF FPC}raw: RawByteString;{$ENDIF}
   wrote: TTyExportImageType;
 begin
   ExportOptsOrRaise(AOptsJson, o);
@@ -286,13 +296,17 @@ begin
   ms := TMemoryStream.Create;
   try
     wrote := WriteExport(ms, bmp, o.ImageType);
+    {$IFDEF FPC}
     SetLength(raw, ms.Size);
     if ms.Size > 0 then Move(ms.Memory^, raw[1], ms.Size);
+    Result := TyExportUrlHead(wrote) + EncodeStringBase64(raw);
+    {$ELSE}
+    Result := TyExportUrlHead(wrote) + TNetEncoding.Base64String.EncodeBytesToString(ms.Memory, ms.Size);
+    {$ENDIF}
   finally
     ms.Free;
     bmp.Free;
   end;
-  Result := TyExportUrlHead(wrote) + EncodeStringBase64(raw);
 end;
 
 procedure TTyCustomAdvanceChart.SaveToPng(const AFileName: string);

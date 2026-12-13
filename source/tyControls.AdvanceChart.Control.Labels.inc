@@ -1663,8 +1663,8 @@ begin
   end;
   FLbDrifts[n].DX := FLbDrifts[n].DX + dx;
   FLbDrifts[n].DY := FLbDrifts[n].DY + dy;
-  FLbDriftW := Width;
-  FLbDriftH := Height;
+  FLbDriftW := Round(Width);
+  FLbDriftH := Round(Height);
   DropStatic;
   InvalidateFrame;
 end;
@@ -1677,7 +1677,7 @@ begin
   ADY := 0;
   Result := False;
   { another size lays every label out again (resize's update) }
-  if (Length(FLbDrifts) > 0) and ((FLbDriftW <> Width) or (FLbDriftH <> Height)) then
+  if (Length(FLbDrifts) > 0) and ((FLbDriftW <> Round(Width)) or (FLbDriftH <> Round(Height))) then
     FLbDrifts := nil;
   for k := 0 to High(FLbDrifts) do
     if (FLbDrifts[k].S = ASeries) and (FLbDrifts[k].D = AData) then

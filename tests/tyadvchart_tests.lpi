@@ -57,7 +57,7 @@
     </Target>
     <SearchPaths>
       <IncludeFiles Value="../source"/>
-      <OtherUnitFiles Value=".;support;../examples/advchart"/>
+      <OtherUnitFiles Value=".;support;../examples/assets/handlers"/>
       <UnitOutputDirectory Value="lib/$(TargetCPU)-$(TargetOS)"/>
     </SearchPaths>
   </CompilerOptions>

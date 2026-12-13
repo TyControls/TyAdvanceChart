@@ -4,7 +4,7 @@ than renderItem -- label and axis label formatters, symbolSize, itemStyle.color,
 labelLayout, a transform's itemNameFormatter. The harvest names each one
 ('<id>.<key>', '<id>.<key>#2', ...: the tools/advchart-gallery/harvest.js
 namer) and the demo registers a Pascal transcription under that name
-(examples/advchart/ucallbacks.pas). This script says, for every function the
+(examples/assets/handlers/ucallbacks.pas). This script says, for every function the
 chart CALLS while it draws (no pointer, no animation), what it answered.
 
 HOW THE FUNCTIONS ARE GOT: as gallery-renderitem.js gets them -- harvest.js
@@ -60,7 +60,7 @@ case's calls; the port must not call it either.
 Runs the real ECharts 6.1 build (ECHARTS_DIST) in node's server-side mode
 (SVG renderer), chart._ssr = false, env.node off, the clock of animation.js,
 Math.random the port's xorshift32, zrender's width table measuring every
-string; the maps of examples/advchart/maps (GeoJSON with its special areas;
+string; the maps of examples/assets/maps (GeoJSON with its special areas;
 SVG through jsdom's DOMParser). Every chart 960 x 600, the root's
 `animation: false`. Examples skipped: those whose map the demo does not ship
 (china, world, HK, the unlicensed SVGs), Baidu maps, and map-usa-projection
@@ -120,8 +120,8 @@ global.DOMParser = new JSDOM('').window.DOMParser;
 const DIST = process.env.ECHARTS_DIST || 'D:/Projects/echarts/dist/echarts.js';
 const echarts = require(DIST);
 const ROOT = path.resolve(__dirname, '..', '..');
-const GALLERY = path.join(ROOT, 'examples', 'advchart', 'gallery');
-const MAPS = path.join(ROOT, 'examples', 'advchart', 'maps');
+const GALLERY = path.join(ROOT, 'examples', 'assets', 'gallery');
+const MAPS = path.join(ROOT, 'examples', 'assets', 'maps');
 const OUT = process.env.ORACLE_OUT || path.join(ROOT, 'tests', 'fixtures', 'advchart-gallery-callbacks.json');
 const HARVEST = require(path.join(ROOT, 'tools', 'advchart-gallery', 'harvest.js'));
 HARVEST.setSeeded(true);

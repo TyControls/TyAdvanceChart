@@ -20341,7 +20341,7 @@
   },
   {
    "id": "G-calendar-charts",
-   "note": "examples/advchart/gallery/calendar-charts.json verbatim with `series` removed",
+   "note": "examples/assets/gallery/calendar-charts.json verbatim with `series` removed",
    "gallery": "calendar-charts",
    "theme": null,
    "option": {
@@ -21137,7 +21137,7 @@
   },
   {
    "id": "G-calendar-effectscatter",
-   "note": "examples/advchart/gallery/calendar-effectscatter.json verbatim with `series` removed",
+   "note": "examples/assets/gallery/calendar-effectscatter.json verbatim with `series` removed",
    "gallery": "calendar-effectscatter",
    "theme": null,
    "option": {
@@ -21746,7 +21746,7 @@
   },
   {
    "id": "G-calendar-graph",
-   "note": "examples/advchart/gallery/calendar-graph.json verbatim with `series` removed",
+   "note": "examples/assets/gallery/calendar-graph.json verbatim with `series` removed",
    "gallery": "calendar-graph",
    "theme": null,
    "option": {
@@ -21990,7 +21990,7 @@
   },
   {
    "id": "G-calendar-heatmap",
-   "note": "examples/advchart/gallery/calendar-heatmap.json verbatim with `series` removed",
+   "note": "examples/assets/gallery/calendar-heatmap.json verbatim with `series` removed",
    "gallery": "calendar-heatmap",
    "theme": null,
    "option": {
@@ -22435,7 +22435,7 @@
   },
   {
    "id": "G-calendar-horizontal",
-   "note": "examples/advchart/gallery/calendar-horizontal.json verbatim with `series` removed",
+   "note": "examples/assets/gallery/calendar-horizontal.json verbatim with `series` removed",
    "gallery": "calendar-horizontal",
    "theme": null,
    "option": {
@@ -23791,7 +23791,7 @@
   },
   {
    "id": "G-calendar-lunar",
-   "note": "examples/advchart/gallery/calendar-lunar.json verbatim with `series` removed",
+   "note": "examples/assets/gallery/calendar-lunar.json verbatim with `series` removed",
    "gallery": "calendar-lunar",
    "theme": null,
    "option": {
@@ -23974,7 +23974,7 @@
   },
   {
    "id": "G-calendar-pie",
-   "note": "examples/advchart/gallery/calendar-pie.json verbatim with `series` removed",
+   "note": "examples/assets/gallery/calendar-pie.json verbatim with `series` removed",
    "gallery": "calendar-pie",
    "theme": null,
    "option": {
@@ -24172,7 +24172,7 @@
   },
   {
    "id": "G-calendar-simple",
-   "note": "examples/advchart/gallery/calendar-simple.json verbatim with `series` removed",
+   "note": "examples/assets/gallery/calendar-simple.json verbatim with `series` removed",
    "gallery": "calendar-simple",
    "theme": null,
    "option": {"visualMap":{"show":false,"min":0,"max":10000},"calendar":{"range":"2017"}},
@@ -24554,7 +24554,7 @@
   },
   {
    "id": "G-calendar-vertical",
-   "note": "examples/advchart/gallery/calendar-vertical.json verbatim with `series` removed",
+   "note": "examples/assets/gallery/calendar-vertical.json verbatim with `series` removed",
    "gallery": "calendar-vertical",
    "theme": null,
    "option": {
@@ -25685,7 +25685,7 @@
   },
   {
    "id": "G-custom-calendar-icon",
-   "note": "examples/advchart/gallery/custom-calendar-icon.json verbatim with `series` removed",
+   "note": "examples/assets/gallery/custom-calendar-icon.json verbatim with `series` removed",
    "gallery": "custom-calendar-icon",
    "theme": null,
    "option": {"tooltip":{},"calendar":[{"left":"center","top":"middle","cellSize":[70,70],"yearLabel":{"show":false},"orient":"vertical","dayLabel":{"firstDay":1,"nameMap":"cn"},"monthLabel":{"show":false},"range":"2017-03"}]},

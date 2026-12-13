@@ -4,6 +4,8 @@ Lazarus 图表控件 `TTyAdvanceChart`，照 Apache ECharts 6.1 画图。配置�
 
 它是 [TyControls](https://github.com/ACTom/TyControls) 的附加包：用 BGRABitmap 自绘，坐标轴、文字、提示框跟着 TyControls 的主题换肤。
 
+**Delphi 13 预览版**支持 Windows 上的 VCL 和 FMX。可以直接编译 [VCL 示例](examples/delphi/vcl/FirstChartVcl.dproj) 或 [FMX 示例](examples/delphi/fmx/FirstChartFMX.dproj)。[安装与使用](delphi/README.zh-CN.md)介绍了设计期包、图库、主题和与 Lazarus 的差别。
+
 > **English:** [README.en.md](README.en.md) · **更新日志:** [CHANGELOG.md](CHANGELOG.md)
 
 ![ECharts 式图表](docs/images/advchart.png)
@@ -84,16 +86,17 @@ end;
 
 ## 示例
 
-[examples/advchart](examples/advchart/)：Apache ECharts 官方示例库的 244 个配置原样载入，按类别分页。
+三个框架共用[同一份图库](examples/assets/gallery/index.json)，共 25 类、273 个条目。270 个配置可以加载，另外 3 个条目会说明未收录的原因。可按分类浏览、编辑 Option、检查诊断、播放多步示例、切换主题和导出 PNG。
 
-- 右侧的配置可以直接改，改完重画。
-- 画不了的部分照实列出原因。
-- 可以存 PNG。
-- 界面跟随系统语言显示中文或英文，标题栏上能换主题、切亮暗。
+| 框架 | 完整图库 | 入门示例 |
+|---|---|---|
+| Lazarus | [advchart_example.lpi](examples/lazarus/advchart_example.lpi) | [用代码建图](#安装) |
+| Delphi VCL | [GalleryVcl.dproj](examples/delphi/vcl/GalleryVcl.dproj) | [FirstChartVcl.dproj](examples/delphi/vcl/FirstChartVcl.dproj) |
+| Delphi FMX | [GalleryFMX.dproj](examples/delphi/fmx/GalleryFMX.dproj) | [FirstChartFMX.dproj](examples/delphi/fmx/FirstChartFMX.dproj) |
 
-构建：装好两个包后，`lazbuild examples/advchart/advchart_example.lpi`。
+安装 Lazarus 的两个包后运行 `lazbuild examples/lazarus/advchart_example.lpi`。Delphi 工程自带源码搜索路径。详见[示例构建和运行说明](examples/README.md)。
 
-示例只带不含国界的地图：美国、瑞士、冰岛，和三张 SVG。要用 `china`、`world`、`HK` 地图的几个示例会说明缺了地图；把同名文件放进 `examples/advchart/maps/`，示例就会用它。
+示例只带不含国界的地图：美国、瑞士、冰岛，和三张 SVG。要用 `china`、`world`、`HK` 地图的几个示例会说明缺了地图；把同名文件放进 `examples/assets/maps/`，示例就会用它。
 
 ---
 
@@ -142,13 +145,13 @@ TranslateUnitResourceStringsEx('', LangDir, 'tycontrols_advancechart',
 - 第三个参数必须是 `'tycontrols_advancechart'`，不能带点：LCL 会把点号后面当扩展名剥掉。
 - 第四个参数是真实单元名 `tyControls.AdvanceChart.StrConsts`。
 
-完整示例见 [examples/advchart/advchart_example.lpr](examples/advchart/advchart_example.lpr)。
+完整示例见 [examples/lazarus/advchart_example.lpr](examples/lazarus/advchart_example.lpr)。
 
 ---
 
 ## 参与
 
-问题和建议提在 [GitHub](https://github.com/ACTom/TyAdvanceChart/issues)，做法见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+问题和建议提在 [GitHub](https://github.com/TyControls/TyAdvanceChart/issues)，做法见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 ---
 

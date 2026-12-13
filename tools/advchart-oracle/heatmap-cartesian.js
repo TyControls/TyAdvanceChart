@@ -62,7 +62,7 @@ Top level
   source, W, H, seed, api, notes[], cases[], guards[]
   cases[]  one per chart:
     id, note, width, height, gallery (file name or null), option (as fed;
-    null for a gallery case: load examples/advchart/gallery/<gallery>.json and
+    null for a gallery case: load examples/assets/gallery/<gallery>.json and
     feed it verbatim), nan (true: a drawn cell of this case has NaN geometry --
     only on a non-category axis, documented in the note), productionBuild
     (bool), devError (the development build's message, or null)
@@ -246,7 +246,7 @@ const PROD_PATH = DIST.replace(/echarts(\.min)?\.js$/, 'echarts.min.js');
 const PROD = require(PROD_PATH);
 const ROOT = path.resolve(__dirname, '..', '..');
 const OUT = process.env.ORACLE_OUT || path.join(ROOT, 'tests', 'fixtures', 'advchart-heatmap-cartesian.json');
-const GALLERY = path.join(ROOT, 'examples', 'advchart', 'gallery');
+const GALLERY = path.join(ROOT, 'examples', 'assets', 'gallery');
 
 const W = 800;
 const H = 600;

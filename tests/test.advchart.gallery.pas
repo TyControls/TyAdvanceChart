@@ -97,8 +97,8 @@ begin
   d := ExtractFilePath(ParamStr(0));
   for i := 0 to 5 do
   begin
-    if DirectoryExists(d + 'examples' + PathDelim + 'advchart' + PathDelim + 'gallery') then
-      Exit(d + 'examples' + PathDelim + 'advchart' + PathDelim + 'gallery' + PathDelim);
+    if DirectoryExists(d + 'examples' + PathDelim + 'assets' + PathDelim + 'gallery') then
+      Exit(d + 'examples' + PathDelim + 'assets' + PathDelim + 'gallery' + PathDelim);
     d := d + '..' + PathDelim;
   end;
 end;

@@ -99,7 +99,7 @@ type
   { What a band is painted with. The colours arrive per RAW row because a
     funnel colours by datum, exactly as a pie does. }
   TTyFunnelVisual = record
-    Fills: array of TTyChartColor;
+    Fills: TTyChartColorArray;
     { per RAW row: the fill as an object, or nothing [Batch 105] }
     Objs: TTyChartObjFillArray;
     { per RAW row: the decal, or none [Batch 131] }
@@ -479,10 +479,7 @@ begin
     end;
     Result := FunnelLayoutOfImpl(ASpec, AViewport, AStore, ADim, False, Default(TTyXYWH));
   finally
-    ClearExceptions(False);
-    {$IFDEF CPUX64}
-    SetMXCSR(GetMXCSR and not Cardinal($3F));
-    {$ENDIF}
+    TyClearPendingMathExceptions;
     SetExceptionMask(mask);
   end;
 end;
@@ -497,10 +494,7 @@ begin
     Result := FunnelLayoutOfImpl(ASpec, TyRectF(AView.X, AView.Y, AView.X + AView.W,
       AView.Y + AView.H), AStore, ADim, True, AView);
   finally
-    ClearExceptions(False);
-    {$IFDEF CPUX64}
-    SetMXCSR(GetMXCSR and not Cardinal($3F));
-    {$ENDIF}
+    TyClearPendingMathExceptions;
     SetExceptionMask(mask);
   end;
 end;
@@ -912,10 +906,7 @@ begin
   try
     Result := FunnelPercentsImpl(ALayout);
   finally
-    ClearExceptions(False);
-    {$IFDEF CPUX64}
-    SetMXCSR(GetMXCSR and not Cardinal($3F));
-    {$ENDIF}
+    TyClearPendingMathExceptions;
     SetExceptionMask(mask);
   end;
 end;

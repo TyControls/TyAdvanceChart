@@ -8,11 +8,11 @@
 # regenerates these files, so a CRLF conversion on checkout would make every one of them
 # differ from what a re-run produces -- and there is 9.8 MB of them, so the conversion is
 # not free either.
-examples/advchart/gallery/*.json text eol=lf
+examples/assets/gallery/*.json text eol=lf
 
 # Map data the AdvChart demo registers (GeoJSON from Apache ECharts and its examples):
 # byte for byte, as upstream ships them.
-examples/advchart/maps/** -text
+examples/assets/maps/** -text
 
 # tyControls.NumberText's text corpus (scripts/numtext-corpus.py writes it): LF, never converted, so a re-run
 # of the script gives the same bytes as the checkout.

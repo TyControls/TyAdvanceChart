@@ -84,7 +84,7 @@ function TyCeil64(const AValue: Double): Int64; inline;
 
 implementation
 
-uses Math;
+uses Math, tyControls.AdvanceChart.Types;
 
 var
   invpio2, pio2_1, pio2_1t, pio2_2, pio2_2t, pio2_3, pio2_3t: Double;
@@ -738,10 +738,7 @@ begin
   try
     if ADivide then Result := A / B else Result := A * B;
   finally
-    ClearExceptions(False);
-    {$IFDEF CPUX64}
-    SetMXCSR(GetMXCSR and not Cardinal($3F));
-    {$ENDIF}
+    TyClearPendingMathExceptions;
     SetExceptionMask(mask);
   end;
 end;

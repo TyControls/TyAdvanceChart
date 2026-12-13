@@ -924,7 +924,7 @@ begin
     ECharts knows -- 2,332 rows shown and some 22,000 more cut off -- and 13
     had a value "not one of" a list the runtime does not hold it to. Nearly
     all of it was the validator, not the option. }
-  dir := RepoRoot + 'examples' + PathDelim + 'advchart' + PathDelim + 'gallery'
+  dir := RepoRoot + 'examples' + PathDelim + 'assets' + PathDelim + 'gallery'
     + PathDelim;
   AssertTrue('the gallery is there', FileExists(dir + 'index.json'));
   known := TStringList.Create;

@@ -65,7 +65,7 @@ Top level
     sweep, 0, clockwise 1)
   cases[]  one per chart:
     id, note, gallery (file name or null), option (as fed; null for a gallery
-    case: load examples/advchart/gallery/<gallery>.json and feed it VERBATIM),
+    case: load examples/assets/gallery/<gallery>.json and feed it VERBATIM),
     productionBuild (bool), devError (null)
     ground     {background, isDark}
     textStyle  ecModel.option.textStyle (the global text style)
@@ -219,7 +219,7 @@ const PROD_PATH = DIST.replace(/echarts(\.min)?\.js$/, 'echarts.min.js');
 const PROD = require(PROD_PATH);
 const ROOT = path.resolve(__dirname, '..', '..');
 const OUT = process.env.ORACLE_OUT || path.join(ROOT, 'tests', 'fixtures', 'advchart-series-calendar.json');
-const GALLERY = path.join(ROOT, 'examples', 'advchart', 'gallery');
+const GALLERY = path.join(ROOT, 'examples', 'assets', 'gallery');
 // [R2-J2] the gallery as it was before every function got a name
 const { withoutFunctions } = require('./gallery-functions.js');
 
@@ -1254,7 +1254,7 @@ for (const [name, note] of [
   ['calendar-graph', "calendar-graph.json verbatim: graph series 0 on the vertical Feb-Mar 2017 calendar (cellSize 40, firstDay 1), 7 nodes, symbolSize 15, itemStyle color 'yellow' + shadow, lineStyle '#D10E00'; the heatmap paints only"],
   ['calendar-pie', "calendar-pie.json verbatim: vertical Feb 2017 calendar with 80 x 80 cells, the label-only scatter (symbolSize 0, label offset [-30, -30]: the day number callback DROPPED, the default text is the value) and 28 pies, radius 30, labels inside '{c}'"],
   ['calendar-lunar', "calendar-lunar.json verbatim: the two label-only scatter series (symbolSize 0, silent, 365 rows [date, 1, lunar name, festival] of 2017 on a March 2017 calendar: all but March clamped; the formatter callbacks DROPPED: the default text is the value 1); the heatmap paints only"],
-]) CASES.push({ id: 'G-' + name, gallery: name, note: note + ' (examples/advchart/gallery, JS callbacks dropped: fed as is)' });
+]) CASES.push({ id: 'G-' + name, gallery: name, note: note + ' (examples/assets/gallery, JS callbacks dropped: fed as is)' });
 
 // ============================================================================
 // The guards

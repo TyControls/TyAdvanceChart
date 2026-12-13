@@ -34,7 +34,7 @@ unit tyControls.AdvanceChart.Jitter;
 
   PURE: SysUtils and Math. }
 interface
-uses SysUtils, Math;
+uses SysUtils, Math, tyControls.AdvanceChart.Types;
 
 const
   { TyGraphForceSeed(0): the oracle's seed }
@@ -106,12 +106,7 @@ end;
 
 procedure UnmaskFP(const AMask: TFPUExceptionMask);
 begin
-  ClearExceptions(False);
-  {$IFDEF CPUX64}
-  { the SSE flags too: ClearExceptions clears the x87 status word only, and
-    a sticky invalid-operation flag would be reported by the next trap }
-  SetMXCSR(GetMXCSR and not Cardinal($3F));
-  {$ENDIF}
+  TyClearPendingMathExceptions;
   SetExceptionMask(AMask);
 end;
 

@@ -3,7 +3,7 @@ unit test.advchart.formfiles;
 
 { A form file saved before phase 1 of the Delphi port still loads.
 
-  The repository's one form file is the example's, examples/advchart/umain.lfm, and building
+  The Lazarus example's form file is examples/lazarus/umain.lfm. Building
   the example does not parse it. Here it is read the way the LCL reads a form: the text turned
   into the binary form, then a TReader reads it into a form made with CreateNew. Every class the
   file names must be found among the classes below, and every property it sets must exist on
@@ -57,7 +57,7 @@ const
 
 function ExampleFormFile: string;
 begin
-  Result := ExtractFilePath(ParamStr(0)) + '..' + PathDelim + 'examples' + PathDelim + 'advchart'
+  Result := ExtractFilePath(ParamStr(0)) + '..' + PathDelim + 'examples' + PathDelim + 'lazarus'
     + PathDelim + 'umain.lfm';
 end;
 

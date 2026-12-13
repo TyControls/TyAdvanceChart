@@ -920,7 +920,7 @@ function TTyCustomAdvanceChart.ProgFastPaint(const R: TRect; APPI: Integer;
   const AScale: TTyCanvasScale): Boolean;
 var
   w, h, x, y, i, idx, s, k, q, j, first: Integer;
-  pa, pb: PLongWord;
+  pa, pb: PCardinal;
   box, clip: TRect;
   nb: TTyBitmap;
   P: TTyPainter;
@@ -979,8 +979,8 @@ begin
     if not FProgLayers[k].Drawn then Continue;
     for y := 0 to FProgLayerH - 1 do
     begin
-      pa := PLongWord(FProgLayers[k].Bmp.ScanLine[y]);
-      pb := PLongWord(FProgLayers[k].Seen.ScanLine[y]);
+      pa := PCardinal(FProgLayers[k].Bmp.ScanLine[y]);
+      pb := PCardinal(FProgLayers[k].Seen.ScanLine[y]);
       for x := 0 to FProgLayerW - 1 do
       begin
         if pa^ <> pb^ then
@@ -1362,7 +1362,7 @@ end;
 procedure TTyCustomAdvanceChart.EmitPlain(const AType: string);
 var
   ev: TTyChartEvent;
-  regs: array of TTyChartEventReg;
+  regs: TTyEventRegs;
   i, saved: Integer;
 begin
   if not HasChartHandler(AType) then Exit;
@@ -1403,7 +1403,7 @@ end;
 procedure TTyCustomAdvanceChart.EmitRendered(AElapsed: Double);
 var
   ev: TTyChartEvent;
-  regs: array of TTyChartEventReg;
+  regs: TTyEventRegs;
   i, saved: Integer;
 begin
   if not HasChartHandler('rendered') then Exit;

@@ -777,12 +777,7 @@ begin
       Result.BoxH := 0;
     end;
   finally
-    ClearExceptions(False);
-    {$IFDEF CPUX64}
-    { and the SSE flags ClearExceptions leaves on this CPU (Graph.pas
-      UnmaskFP) }
-    SetMXCSR(GetMXCSR and not Cardinal($3F));
-    {$ENDIF}
+    TyClearPendingMathExceptions;
     SetExceptionMask(mask);
   end;
 end;
@@ -1013,10 +1008,7 @@ begin
       Union(bx, by, bw, bh);
     end;
   finally
-    ClearExceptions(False);
-    {$IFDEF CPUX64}
-    SetMXCSR(GetMXCSR and not Cardinal($3F));
-    {$ENDIF}
+    TyClearPendingMathExceptions;
     SetExceptionMask(mask);
   end;
 end;
@@ -1059,10 +1051,7 @@ begin
         Inc(n);
       end;
   finally
-    ClearExceptions(False);
-    {$IFDEF CPUX64}
-    SetMXCSR(GetMXCSR and not Cardinal($3F));
-    {$ENDIF}
+    TyClearPendingMathExceptions;
     SetExceptionMask(mask);
   end;
 end;

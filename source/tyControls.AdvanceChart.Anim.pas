@@ -633,10 +633,7 @@ begin
   if GBusy = 0 then FlushGrave;
   if GBusy = 0 then
   begin
-    ClearExceptions(False);
-    {$IFDEF CPUX64}
-    SetMXCSR(GetMXCSR and not Cardinal($3F));
-    {$ENDIF}
+    TyClearPendingMathExceptions;
   end;
   SetExceptionMask(AGuard.Mask);
 end;

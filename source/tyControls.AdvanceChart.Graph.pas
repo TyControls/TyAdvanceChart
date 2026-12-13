@@ -3758,15 +3758,7 @@ end;
 
 procedure UnmaskFP(const AMask: TFPUExceptionMask);
 begin
-  ClearExceptions(False);
-  {$IFDEF CPUX64}
-  { AND THE SSE FLAGS, which ClearExceptions does not touch on this CPU -- it
-    clears the x87 status word and nothing else, and a Double here is SSE. Left
-    standing, the invalid-operation flag the masked arithmetic raised stays
-    sticky, and the NEXT trap anywhere in the host -- a plain division by zero
-    -- is reported as an invalid operation instead. }
-  SetMXCSR(GetMXCSR and not Cardinal($3F));
-  {$ENDIF}
+  TyClearPendingMathExceptions;
   SetExceptionMask(AMask);
 end;
 
