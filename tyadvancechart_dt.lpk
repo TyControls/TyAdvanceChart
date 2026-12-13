@@ -11,10 +11,10 @@
         <UnitOutputDirectory Value="lib/$(TargetCPU)-$(TargetOS)/designtime"/>
       </SearchPaths>
     </CompilerOptions>
-    <Description Value="TyAdvanceChart Design-Time Support Package: the palette entry, the chart&apos;s component editor and its Option property editor. Requires the TyAdvanceChart Run-Time Package and the TyControls Design-Time Support Package.
+    <Description Value="TyAdvanceChart 4.0-alpha1 — TyAdvanceChart Design-Time Support Package: the palette entry, the chart&apos;s component editor and its Option property editor. Requires the TyAdvanceChart Run-Time Package and the TyControls Design-Time Support Package.
 "/>
     <License Value="Modified LGPL (see COPYING.modifiedLGPL.txt) — same as the Lazarus LCL"/>
-    <Version Major="3" Minor="99"/>
+    <Version Major="4" Minor="0"/>
     <Files>
       <Item>
         <Filename Value="designtime/tyControls.Design.AdvanceChart.Register.pas"/>

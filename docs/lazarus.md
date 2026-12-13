@@ -53,4 +53,4 @@ LCL 会把最后一个点号后面的部分视为扩展名，因此第三个参�
 
 ## 与 TyControls 的版本关系
 
-TyControls 4.0 发布前，Lazarus 用户请使用 TyControls 的 `main` 分支。这一阶段 TyAdvanceChart 的版本号保持为 3.99.0。首个正式版计划与 TyControls 4.0 同时发布，之后独立安排次版本，并保持与 TyControls 最新稳定版兼容。可用平台与窗口组件集见 [TyControls 支持平台](https://github.com/TyControls/TyControls#支持平台)。
+TyControls 4.0 发布前，Lazarus 用户请使用 TyControls 的 `main` 分支。TyAdvanceChart 从 `4.0-alpha1` 起提供预发布版。首个正式版计划与 TyControls 4.0 同时发布，之后独立安排次版本，并保持与 TyControls 最新稳定版兼容。可用平台与窗口组件集见 [TyControls 支持平台](https://github.com/TyControls/TyControls#支持平台)。

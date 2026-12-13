@@ -53,4 +53,4 @@ LCL treats text after the last dot as a file extension. Use `tycontrols_advancec
 
 ## TyControls versions
 
-Until TyControls 4.0 ships, use its `main` branch. TyAdvanceChart stays at 3.99.0 during this period. The first stable release is planned alongside TyControls 4.0. Subsequent minor releases will follow their own schedule and target the latest stable TyControls. See [supported platforms and widgetsets](https://github.com/TyControls/TyControls/blob/main/README.en.md#supported-platforms).
+Until TyControls 4.0 ships, use its `main` branch. TyAdvanceChart pre-releases start with `4.0-alpha1`. The first stable release is planned alongside TyControls 4.0. Subsequent minor releases will follow their own schedule and target the latest stable TyControls. See [supported platforms and widgetsets](https://github.com/TyControls/TyControls/blob/main/README.en.md#supported-platforms).

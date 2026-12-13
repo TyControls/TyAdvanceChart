@@ -1,6 +1,6 @@
 # TyAdvanceChart
 
-[中文](README.md) · [Quick start](#installation) · [Example gallery](#example-gallery) · [API reference](docs/advancechart.md)
+[中文](README.md) · [Download 4.0-alpha1](https://github.com/TyControls/TyAdvanceChart/releases/tag/4.0-alpha1) · [Quick start](#installation) · [Example gallery](#example-gallery) · [API reference](docs/advancechart.md)
 
 [![Lazarus 3.0+](docs/badges/lazarus.svg)](docs/lazarus.en.md) [![Delphi 10.4, 11, 12 and 13](docs/badges/delphi.svg)](delphi/README.md) [![Modified LGPL](docs/badges/license.svg)](COPYING.modifiedLGPL.txt)
 

@@ -32,7 +32,7 @@ Versions are ordered, not dated. A finished Milestone doesn't mean an immediate 
 
 This project follows TyControls' versions:
 
-- Until TyControls releases 4.0, this project depends on TyControls' `main` branch, makes no formal release, and its version stays 3.99.0.
+- Until TyControls releases 4.0, Lazarus builds depend on its `main` branch. TyAdvanceChart pre-releases start with `4.0-alpha1`.
 - Until then there is no long-term support line and no maintenance branch.
 - When TyControls 4.0 is out, this project depends on TyControls 4.0 and releases its own 4.0, its first formal release.
 - After that, this project's minor versions are its own, but it stays compatible with the latest stable TyControls.

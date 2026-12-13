@@ -32,7 +32,7 @@
 
 本项目跟着 TyControls 的版本走：
 
-- TyControls 发布 4.0 之前，本项目依赖 TyControls 的 `main` 分支，不发正式版，版本号一直是 3.99.0。
+- TyControls 发布 4.0 之前，Lazarus 版依赖 TyControls 的 `main` 分支。本项目从 `4.0-alpha1` 起提供预发布版。
 - 这段时间没有长期支持线，也没有维护分支。
 - TyControls 发布 4.0 后，本项目改为依赖 TyControls 4.0，同时发布自己的 4.0，这是第一个正式版。
 - 从那以后，本项目的次版本自己安排，但一直兼容 TyControls 最新的稳定版。
