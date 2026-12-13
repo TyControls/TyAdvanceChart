@@ -3,7 +3,8 @@
 [中文安装与使用](README.zh-CN.md)
 
 The Windows VCL and FMX projects target Delphi 10.4 through 13. All four groups build Win32 and Win64
-runtime packages from the same chart sources. The table tracks actual compiler checks.
+runtime packages from the same chart sources. The table tracks what the scripts under
+[Checking the controls](#checking-the-controls) build and run from the command line.
 
 | Project group | Tested release | Design packages | Windows verification |
 | --- | --- | --- | --- |
@@ -11,6 +12,15 @@ runtime packages from the same chart sources. The table tracks actual compiler c
 | [11 Alexandria](packages/11/TyAdvanceChart.groupproj) | 11.3 | Win32 | Package, control and example tests passed |
 | [12 Athens](packages/12/TyAdvanceChart.groupproj) | 12.3 | Win32, optional Win64 | Package, control and example tests passed |
 | [13 Florence](packages/13/TyAdvanceChart.groupproj) | 13.2 | Win32, optional Win64 | Package, control and example tests passed |
+
+Two limits of that table:
+
+- **Installing in the IDE has been walked through by hand only in the 32-bit IDE of Delphi 13.** The
+  10.4, 11 and 12 groups, and the 64-bit IDE of 12 and 13, are built and loaded by the scripts and
+  have not been opened in their IDEs. Please report what you find there.
+- **Win64 is the target held to the Lazarus results.** Win32 builds, runs the same examples and is
+  what a 32-bit IDE loads, and 32 of the shared tests differ on it
+  ([floating point on the x87](#checking-the-controls)).
 
 Install design packages matching the **IDE process**. For a Win64 application in a 32-bit IDE,
 use Win32 design packages and Win64 runtime packages. The 12 and 13 groups build Win64 design
@@ -57,6 +67,12 @@ before using the form designer. If the IDE reports an unknown class, cancel open
 4. Open the matching FirstChart form or drop `TTyAdvanceChart` from **TyControls Shapes & Charts**
    onto a new form. Click the ellipsis on `Option` or choose **Edit chart Option...** to edit and
    validate JSON.
+5. **Before compiling a project of your own, tell the compiler where the units are.** Installing the
+   design package does not do it, and a new project otherwise stops at
+   `F2613 Unit 'Vcl.tyControls.AdvanceChart' not found`. Add the DCU directory of the table below
+   (for example `<repository>\delphi\lib\13\Win32\Release`) to **Tools → Options → Language → Delphi →
+   Library → Library path** for each platform you build, or to the project's own search path. See
+   **Compile your application** below.
 
 **Package locations**
 
@@ -104,9 +120,9 @@ Chart.Option := '{"xAxis":{"type":"category","data":["A","B","C"]},'
 Chart.SaveToFile('chart.png');
 ```
 
-The chart uses TyControls themes. An application switching VCL Styles or an FMX StyleBook can switch
-the chart at the same time. Add `tyControls.BuiltinThemes` and `Vcl.tyControls.Controller` or
-`FMX.tyControls.Controller` to the uses clause.
+The chart uses TyControls themes. It does not follow VCL Styles or an FMX StyleBook by itself: an
+application that switches those runs the code below at the same time. Add `tyControls.BuiltinThemes`
+and `Vcl.tyControls.Controller` or `FMX.tyControls.Controller` to the uses clause.
 
 ```pascal
 TyRegisterBuiltinThemes;
@@ -130,7 +146,10 @@ also uses `System.JSON`, an unqualified array declaration can cause
 | Data view | A single multiline page uses the title, buttons and read-only setting from the option. Supplied tables appear as read-only tab-separated text. Applications can also provide a control. |
 | WebP | Falls back to PNG and reports the actual type and MIME. |
 | `image://list/index` | Follows the unresolved-image path. `TyChartRegisterImageList` is unavailable. |
+| Keyboard focus | As under Lazarus, the chart takes no focus until the host sets `TabStop := True`. A left click or Tab then focuses it and the arrow keys walk the data. On FMX `TabStop` is that switch too: `CanFocus` alone does not make the chart focusable. |
 | Accessibility | Keyboard navigation works. Screen readers cannot yet read the chart contents. |
+| Display scale on FMX | The chart draws at whole scales. At 125%, 175%, 225% or 250% it draws at the next whole scale and FMX scales the picture down, so text is a little softer than at 100% or 200%, and than VCL at the same setting. |
+| Right click on FMX | With a `PopupMenu`, the chart's `contextmenu` event comes before the menu opens. Under Delphi 12 and 13 on Windows the chart hears the button's release first. Where FMX opens the menu at the press (Windows under Delphi 10.4 and 11, macOS) the chart hears neither that press nor its release, and a chart with `TabStop` set takes focus on the right button too. The tests replay both orders; nothing has been run on a Mac. |
 | UI language | Built-in strings are English. The Lazarus Chinese translation is not loaded. |
 | Design editor | Multiline editing, formatting and diagnostics. Completion, the option tree and series dialogs are pending. |
 
@@ -155,7 +174,7 @@ include the selected installation’s `lib\Win32\release` or `lib\Win64\release`
 path, so a custom installation needs no global `dcc*.cfg` edits.
 
 The separate `--tests` check compares the [shared test results](tests/expected/) with the recorded
-baseline. All four versions give the same results across 924 tests. Fourteen cover only FPC and
+baseline. All four versions give the same results across 925 tests. Fourteen cover only FPC and
 are skipped. The rest pass on Win64. Win32 has 32 known x87 floating-point differences, which
 can affect decisions such as showing a label near a threshold.
 
@@ -180,6 +199,11 @@ python -B scripts/delphi-controls.py --bin "$bin" --mac --pcp "C:\path\to\lazaru
   tests on both Windows targets. Offscreen redraws cover 96, 144 and 192 PPI with and without dirty
   rectangles. The VCL hover test sends mouse moves to an inactive offscreen window and checks
   that the chart presents its background and tooltip together in both redraw modes.
+  The input tests ([VCL](tests/framework/tyadvchart_input_vcl.dpr), [FMX](tests/framework/tyadvchart_input_fmx.dpr))
+  press the buttons on the same kind of window, VCL by real button messages and FMX through the
+  form: who takes focus on a press, that an ordinary release is a click and a mouse taken away
+  mid-press is none, and on FMX the right button over a popup menu in both orders FMX asks for it,
+  a repaint asked for inside a paint, `Opacity`, and the cache's scale from 100% to 250%.
   The suite also checks the catalogue, generated datasets, maps, projections and compressed files.
   Pass `--all-examples` to render all converted entries in each Windows gallery.
   The pixel comparison covers ten complete gallery charts in light and dark modes.
@@ -188,9 +212,10 @@ python -B scripts/delphi-controls.py --bin "$bin" --mac --pcp "C:\path\to\lazaru
   `C:\lazarus\lazbuild.exe`. Comparisons reuse the painter thresholds below. The timings cover three
   warm renders per light scene and are diagnostic only.
 - `--mac` adds a clean FMX unit compile with both macOS compilers. Omit it if they are unavailable.
-- Before release, install both design packages together in each IDE architecture, edit a multiline
-  Unicode option and reopen the saved form. Move the running forms between displays at 100%, 150% and
-  200% scale. Inspect text, hit testing, wheel zoom and tooltips. These manual checks remain open.
+- Before release, install both design packages together in each IDE architecture of each version, edit
+  a multiline Unicode option and reopen the saved form. Move the running forms between displays at
+  100%, 125%, 150% and 200% scale. Inspect text, hit testing, wheel zoom and tooltips. These manual
+  checks remain open; so far only the install in Delphi 13's 32-bit IDE has been done by hand.
 
 ## Implementation notes
 
@@ -442,7 +467,8 @@ what it affects and what pins it.
   `TAdvChartDelphiSyntaxTest` refuses a direct call), and JsMath gives FPC's bits under dcc64. Pinned:
   the `single` and `jsmath` sections of the number transcript (compared lines under dcc64), the census
   and the syntax test.
-- dcc32 (Win32) is not a target. The x87 keeps intermediate results in 80 bits: six of the fourteen
+- dcc32 (Win32) is built, shipped as packages and examples and needed by a 32-bit IDE, and it is not
+  held to FPC's numbers. The x87 keeps intermediate results in 80 bits: six of the fourteen
   classes of Single expressions in the number transcript differ from FPC, and so do all ten JsMath
   functions (`TyJs*`) in their digests of 120,000 inputs each (one of the 30 sampled results shows it).
   Its `Extended` is the 80-bit type, so NumberText's ffGeneral precision clamp is 17 there, as FPC's
@@ -635,13 +661,13 @@ and what its runs give.
 - Fourteen tests are about FPC's own run-time library and ignore themselves under Delphi, saying why:
   NumberText's 13 comparisons with FPC's conversions, and JsMath's `TestTheRunTimeLibraryIsNot`.
   Pinned: their `ignored` lines in `expected/tests.dcc64.txt` and `tests.dcc32.txt`.
-- dcc64, as Delphi starts a program and with `TY_FP_MASK_FPC=1` alike: 924 tests run, 14 ignored, none
+- dcc64, as Delphi starts a program and with `TY_FP_MASK_FPC=1` alike: 925 tests run, 14 ignored, none
   fails. (Three failed while the chart's untyped float constants were not yet written `Double(...)`:
   `TAdvChartBarLayoutTest.TestTheDerivedBandHandlesTheDegenerateCases` and two of
   `TAdvChartStyleTest`'s; the item on untyped float constants under Numbers.) Pinned:
   `expected/tests.dcc64.txt`, which lists the 14 and nothing else; `--tests` requires both runs to give
   it.
-- dcc32: 924 tests run, 14 ignored, 32 fail on the x87, whose 80-bit intermediate results miss the
+- dcc32: 925 tests run, 14 ignored, 32 fail on the x87, whose 80-bit intermediate results miss the
   Win64 oracles: AnimEngine 5, AxisNames 4, BoxMerge 1, GridBounds 3, IntervalScale 1, JsMath 8,
   LabelThinning 3, Morph 5, Pie 1 and Stack 1. They are pinned as a class, not analysed line by line:
   where a test counts the cases or items that differ, a flipped comparison (a label shown or hidden,
@@ -891,7 +917,7 @@ here.
   requires the same output, and writes `expected/core.txt`), dcc32 and dcc64 build it with `--core`, and
   the lines they print differently are pinned in `expected/core.dcc32.txt` and `core.dcc64.txt`.
 - The neutral test set: the units of `tests/` and `tests/support/` that include
-  `tests/tyadvchart.tests.inc` (54: 53 units of tests and `test.support.rtl`; 924 tests in 53 suites).
+  `tests/tyadvchart.tests.inc` (54: 53 units of tests and `test.support.rtl`; 925 tests in 53 suites).
   They keep `source/`'s syntax (`CONTRIBUTING.md`), run under Lazarus as before and under Delphi here.
   To add a unit to the set, write it in that syntax and start it with `{$I tyadvchart.tests.inc}`
   (`{$I ../tyadvchart.tests.inc}` under `tests/support/`), add it to `tests/tyadvchart_tests.lpr` and to

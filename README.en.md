@@ -33,7 +33,7 @@ Click a screenshot to see it at full size. The LCL gallery switches the theme of
 | Delphi VCL | Delphi 10.4, 11, 12 and 13 | Windows 32-bit and 64-bit |
 | Delphi FMX | Delphi 10.4, 11, 12 and 13 | Windows 32-bit and 64-bit |
 
-**Delphi support is in preview.** We tested Win32 and Win64 with Delphi 10.4.2, 11.3, 12.3 and 13.2. See the [project groups by version](delphi/README.md) and [differences from Lazarus](delphi/README.md#options-themes-and-images).
+**Delphi support is in preview.** Scripts build and test Win32 and Win64 with Delphi 10.4.2, 11.3, 12.3 and 13.2; installing in the IDE has been tried by hand in Delphi 13 only, and Win32 has known floating-point differences from Win64. See the [project groups by version](delphi/README.md) and [differences from Lazarus](delphi/README.md#options-themes-and-images).
 
 ## Installation
 
@@ -52,7 +52,7 @@ To try the control, open and run [GalleryVcl](examples/delphi/vcl/GalleryVcl.dpr
 2. Select **Release** and the **IDE architecture**. Right-click the group and select **Build All Projects**. A 32-bit IDE needs Win32 design packages even if your application targets Win64.
 3. Right-click `dclTyAdvanceChartVcl` or `dclTyAdvanceChartFMX` and choose **Install**. Install both if you use both frameworks. The six runtime packages only need to be built.
 
-Packages go to the standard RAD Studio BPL directories. See the [Delphi installation guide](delphi/README.md#install-the-packages) for unit search paths in new projects.
+Packages go to the standard RAD Studio BPL directories. A project of your own also needs the built units on its search path, which installing does not set: see the [Delphi installation guide](delphi/README.md#install-the-packages).
 
 ## Your first chart
 

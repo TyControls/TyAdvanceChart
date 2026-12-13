@@ -33,7 +33,7 @@
 | Delphi VCL | Delphi 10.4、11、12、13 | Windows 32 位和 64 位 |
 | Delphi FMX | Delphi 10.4、11、12、13 | Windows 32 位和 64 位 |
 
-**Delphi 版目前为预览版。** 已使用 10.4.2、11.3、12.3 和 13.2 在 Win32 和 Win64 下测试。详见[各版本工程组](delphi/README.zh-CN.md)及[与 Lazarus 的功能差异](delphi/README.zh-CN.md#与-lazarus-的差别)。
+**Delphi 版目前为预览版。** 脚本已用 10.4.2、11.3、12.3 和 13.2 在 Win32 和 Win64 下构建并测试；在 IDE 里安装目前只在 Delphi 13 上手动试过，Win32 与 Win64 之间有已知的浮点差异。详见[各版本工程组](delphi/README.zh-CN.md)及[与 Lazarus 的功能差异](delphi/README.zh-CN.md#与-lazarus-的差别)。
 
 ## 安装
 
@@ -52,7 +52,7 @@
 2. 选择 **Release**，平台按 **IDE 的位数** 选择。右键工程组执行 **Build All Projects**。使用 32 位 IDE 时，即使应用面向 Win64，也要安装 Win32 设计期包。
 3. 右键 `dclTyAdvanceChartVcl` 或 `dclTyAdvanceChartFMX`，选择 **Install**。两种框架都用就分别安装。其余六个运行期包只需编译。
 
-工程使用 RAD Studio 的标准 BPL 目录。新建应用时如何设置单元搜索路径，见 [Delphi 安装指南](delphi/README.zh-CN.md#安装到-ide)。
+工程使用 RAD Studio 的标准 BPL 目录。自己的工程还需要把编译好的单元目录加进搜索路径，安装不会自动设置，做法见 [Delphi 安装指南](delphi/README.zh-CN.md#安装到-ide)。
 
 ## 第一张图
 

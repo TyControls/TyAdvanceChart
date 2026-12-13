@@ -1,6 +1,6 @@
 # 在 Delphi 里使用 TTyAdvanceChart
 
-VCL 和 FMX 以 Delphi 10.4 为最低目标，四代工程都提供 Win32 和 Win64 运行期包，共用同一套控件源码和示例。点击版本号打开工程组。
+VCL 和 FMX 以 Delphi 10.4 为最低目标，四代工程都提供 Win32 和 Win64 运行期包，共用同一套控件源码和示例。点击版本号打开工程组。下表记录的是[验证脚本](#验证本机已安装的版本)在命令行下构建并运行的结果。
 
 | Delphi | 实测版本 | 设计期包 | Windows 自动测试 |
 |---|---|---|---|
@@ -8,6 +8,11 @@ VCL 和 FMX 以 Delphi 10.4 为最低目标，四代工程都提供 Win32 和 Wi
 | [11 Alexandria](packages/11/TyAdvanceChart.groupproj) | 11.3 | Win32 | 包、控件和示例通过 |
 | [12 Athens](packages/12/TyAdvanceChart.groupproj) | 12.3 | Win32、可选 Win64 | 包、控件和示例通过 |
 | [13 Florence](packages/13/TyAdvanceChart.groupproj) | 13.2 | Win32、可选 Win64 | 包、控件和示例通过 |
+
+这张表有两点没有覆盖：
+
+- **在 IDE 里安装，目前只在 Delphi 13 的 32 位 IDE 里手动走过一遍。** 10.4、11、12 的工程组，以及 12、13 的 64 位 IDE，只由脚本构建和加载过，还没有在各自的 IDE 里打开。在这些环境里遇到问题请反馈。
+- **与 Lazarus 结果逐项对齐的是 Win64。** Win32 能构建、能运行同样的示例，32 位 IDE 加载的也是它，但共享测试里有 32 项在 Win32 上结果不同（[x87 浮点差异](#验证本机已安装的版本)）。
 
 设计期包的位数跟随 **IDE 进程**。用 32 位 IDE 开发 64 位应用时，安装 Win32 设计期包，应用链接 Win64 运行期包。12 和 13 在已安装 Win64 `designide.dcp` 时额外构建 Win64 设计期包。
 
@@ -39,6 +44,7 @@ msbuild examples\delphi\fmx\GalleryFMX.dproj /t:Build /p:Platform=Win64 /p:Confi
 2. 在工程管理器中右键工程组，选择 **Build All Projects**。支持设计器的平台会生成 6 个运行期包和 2 个设计期包。
 3. 右键 `dclTyAdvanceChartVcl` 或 `dclTyAdvanceChartFMX`，选择 **Install**。两种框架都用就分别安装。其余 6 个包只需编译。
 4. 打开对应的 FirstChart 窗体，或从 **TyControls Shapes & Charts** 拖一个 `TTyAdvanceChart` 到新窗体。点 `Option` 旁的省略号或右键选 **Edit chart Option...** 即可编辑和检查 JSON。
+5. **编译自己的工程前，还要告诉编译器单元在哪。** 安装设计期包不会自动完成这一步，新工程否则会停在 `F2613 Unit 'Vcl.tyControls.AdvanceChart' not found`。把下表右栏的 DCU 目录（例如 `<仓库>\delphi\lib\13\Win32\Release`）加到 **Tools → Options → Language → Delphi → Library → Library path**，每个要编译的平台各加一次；也可以只加到工程自己的搜索路径。详见下面的「编译自己的应用」。
 
 **包文件的位置**
 
@@ -94,7 +100,10 @@ TyDefaultController.Mode := 'dark';  // 'light' 切回亮色
 | 工具箱「数据视图」 | 单页多行文本框，标题、刷新、关闭和只读设置来自 `Option`。应用提供的表格显示为只读、以制表符分隔的文本，也可传入自定义控件。 |
 | 导出 WebP | 实际输出 PNG，返回对应的类型和 MIME。 |
 | `image://列表/序号` | 暂不支持图像列表，走图片解析失败的处理流程。没有 `TyChartRegisterImageList`。 |
+| 键盘焦点 | 和 Lazarus 一样，宿主把 `TabStop` 设为 `True` 之前图表不拿焦点。设了之后，左键点击或 Tab 让它获得焦点，方向键在数据项之间移动。FMX 上的开关同样是 `TabStop`，只设 `CanFocus` 不会让图表拿到焦点。 |
 | 无障碍 | 保留键盘导航，屏幕阅读器暂时无法读取图表内容。 |
+| FMX 的屏幕缩放 | 图表只按整数倍绘制。在 125%、175%、225%、250% 下，它按上一级整数倍绘制，再由 FMX 缩小显示，文字比 100% 或 200% 时略软，也比同样设置下的 VCL 略软。 |
+| FMX 的右键 | 设了 `PopupMenu` 时，图表的 `contextmenu` 事件先于菜单弹出。Delphi 12、13 在 Windows 上，图表还会先收到这次松开。FMX 在按下时就弹菜单的环境（Delphi 10.4、11 的 Windows，以及 macOS）里，图表收不到这次按下和松开，而且设了 `TabStop` 的图表右键也会拿到焦点。测试把两种次序都重放了一遍；没有在 Mac 上运行过。 |
 | 界面语言 | 内置界面为英文，不加载 Lazarus 的中文翻译文件。 |
 | 设计期 | 支持多行编辑、格式化和检查，暂不提供自动补全、选项树和系列对话框。 |
 
@@ -111,7 +120,7 @@ python -B scripts\delphi-matrix.py --all-examples --jobs 4
 
 同一个示例工程的 `.res` 等临时文件由 MSBuild 写入工程目录。多版本验证请在一次脚本调用中完成，避免用多个进程同时构建同一示例。编译器装在自定义目录时，脚本会将该版本、该平台的 `lib\Win32\release` 或 `lib\Win64\release` 加入命令行单元搜索路径，无需改动全局 `dcc*.cfg`。
 
-另可用下面的命令对比共享测试的[预期结果](tests/expected/)。四个版本的结果一致。每轮 924 项中有 14 项仅适用于 FPC，Win64 其余项目全部通过，Win32 有 32 项已记录的 x87 浮点差异。部分差异可能影响临界值附近的标签显示。
+另可用下面的命令对比共享测试的[预期结果](tests/expected/)。四个版本的结果一致。每轮 925 项中有 14 项仅适用于 FPC，Win64 其余项目全部通过，Win32 有 32 项已记录的 x87 浮点差异。部分差异可能影响临界值附近的标签显示。
 
 ```bat
 python -B scripts\delphi-probe.py --bin "%BDS%\bin" --tests
@@ -121,6 +130,8 @@ python -B scripts\delphi-probe.py --bin "%BDS%\bin" --tests
 
 VCL 图表默认在控件内启用双缓冲，整帧画好后再显示，窗体无需额外设置。[悬停测试](tests/framework/tyadvchart_vcl_hover.dpr) 在屏幕外发送鼠标移动消息，检查普通重绘和局部重绘时的提示框与背景是否一起显示。
 
-在各版本实际提供的 IDE 位数下检查两个设计期包共存、拖放、中文多行 `Option` 保存重开和编译运行。在 100%、150%、200% 缩放的实际屏幕上跨屏拖动窗体，核对文字清晰度、鼠标命中、滚轮缩放及提示框位置。自动测试覆盖了窗体流、输入事件和三种缩放下的离屏重绘。实机跨屏和设计器检查仍待完成。
+[输入测试](tests/framework/tyadvchart_input_vcl.dpr)（[FMX 版](tests/framework/tyadvchart_input_fmx.dpr)）在同样的屏幕外窗口上按鼠标键，VCL 发真实的按键消息，FMX 经窗体送入。检查：点击时谁拿焦点；正常松开算一次点击，按住时鼠标被别的窗口拿走则不算；FMX 上还检查带弹出菜单的右键（FMX 弹菜单的两种次序都测）、绘制过程中要求的重绘、`Opacity`，以及 100% 到 250% 各级缩放下缓存的倍数。
+
+在各版本实际提供的 IDE 位数下检查两个设计期包共存、拖放、中文多行 `Option` 保存重开和编译运行。在 100%、125%、150%、200% 缩放的实际屏幕上跨屏拖动窗体，核对文字清晰度、鼠标命中、滚轮缩放及提示框位置。自动测试覆盖了窗体流、输入事件和各级缩放下的离屏重绘。实机跨屏和设计器检查仍待完成，目前手动做过的只有 Delphi 13 的 32 位 IDE 安装。
 
 [构建和测试命令](README.md#checking-the-controls) · [第三方声明](../THIRD-PARTY-NOTICES.md)
