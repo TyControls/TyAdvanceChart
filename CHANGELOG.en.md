@@ -12,6 +12,8 @@ Notable changes to **TyAdvanceChart** are recorded in this file. Stable versions
 - FMX: at 125%, 225% and 250% display scale the chart is no longer drawn below the screen's resolution and stretched. It draws at the next whole scale and FMX scales it down. Drawing at the exact fractional scale is not done.
 - An axis declared with `data: []` and a `min` above its `max` is turned round again, as before 4.0-alpha1.
 - The Delphi guide says what was tried by hand and what only by script, how to put the units on a new project's search path, and that the chart does not follow VCL Styles or an FMX StyleBook by itself.
+- Lazarus example gallery: when the category tabs do not fit, the strip has an arrow at each end and a button at its right end that lists every category, and the mouse wheel scrolls it. Before, the tabs that did not fit folded onto a second row, which the strip's height cut off, so they could not be clicked.
+- Lazarus example gallery: the example list, the option editor and the notes under the chart have splitters between them and can be dragged to size. When the window changes size, these panes keep their share of it; before, only the chart followed. The window is at least 760×480.
 
 ## [4.0-alpha1](https://github.com/TyControls/TyAdvanceChart/releases/tag/4.0-alpha1) · 2026-12-13
 

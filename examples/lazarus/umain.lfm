@@ -6,6 +6,8 @@ object MainForm: TMainForm
   Caption = 'TyControls — advchart (TTyAdvanceChart)'
   ClientHeight = 720
   ClientWidth = 1180
+  Constraints.MinHeight = 480
+  Constraints.MinWidth = 760
   Font.Height = -12
   Position = poScreenCenter
   LCLVersion = '4.4.0.0'
@@ -48,75 +50,134 @@ object MainForm: TMainForm
       Height = 32
       Top = 34
       Width = 1180
-      Anchors = [akTop, akLeft, akRight]
-      MultiLine = True
+      Align = alTop
+      ShowTabsMenuButton = True
       OnChange = CatTabsChange
     end
-    object ExampleList: TTyListBox
+    object Body: TTyPanel
       Left = 12
-      Height = 590
+      Height = 630
       Top = 78
-      Width = 250
-      Anchors = [akTop, akLeft, akBottom]
-      OnChange = ExampleListChange
-    end
-    object OptionEdit: TSynEdit
-      Left = 272
-      Height = 460
-      Top = 78
-      Width = 330
-      Anchors = [akTop, akLeft, akBottom]
-      ScrollBars = ssAutoBoth
-      Highlighter = JsonHighlighter
-      TabWidth = 2
+      Width = 1156
+      Align = alClient
+      BorderSpacing.Around = 12
+      StyleOverride = 'background: alpha(#FFFFFF, 0); border-width: 0; border-radius: 0; padding: 0;'
+      OnResize = BodyResize
+      object ExampleList: TTyListBox
+        Left = 0
+        Height = 630
+        Top = 0
+        Width = 250
+        Align = alLeft
+        OnChange = ExampleListChange
+      end
+      object SplitList: TTySplitter
+        Left = 250
+        Height = 630
+        Top = 0
+        Width = 10
+        MinSize = 120
+        AutoSnap = False
+        OnMoved = SplitterMoved
+      end
+      object EditPane: TTyPanel
+        Left = 260
+        Height = 630
+        Top = 0
+        Width = 330
+        Align = alLeft
+        StyleOverride = 'background: alpha(#FFFFFF, 0); border-width: 0; border-radius: 0; padding: 0;'
+        object OptionEdit: TSynEdit
+          Left = 0
+          Height = 590
+          Top = 0
+          Width = 330
+          Align = alClient
+          ScrollBars = ssAutoBoth
+          Highlighter = JsonHighlighter
+          TabWidth = 2
+        end
+        object BtnBar: TTyPanel
+          Left = 0
+          Height = 40
+          Top = 590
+          Width = 330
+          Align = alBottom
+          StyleOverride = 'background: alpha(#FFFFFF, 0); border-width: 0; border-radius: 0; padding: 0;'
+          object BtnApply: TTyButton
+            Left = 0
+            Height = 30
+            Top = 10
+            Width = 100
+            Caption = 'Apply'
+            OnClick = BtnApplyClick
+          end
+          object BtnShot: TTyButton
+            Left = 108
+            Height = 30
+            Top = 10
+            Width = 120
+            Caption = 'Save PNG'
+            OnClick = BtnShotClick
+          end
+          object BtnNext: TTyButton
+            Left = 236
+            Height = 30
+            Top = 10
+            Width = 94
+            Caption = 'Next step'
+            Visible = False
+            OnClick = BtnNextClick
+          end
+        end
+      end
+      object SplitEdit: TTySplitter
+        Left = 590
+        Height = 630
+        Top = 0
+        Width = 10
+        MinSize = 120
+        AutoSnap = False
+        OnMoved = SplitterMoved
+      end
+      object ChartPane: TTyPanel
+        Left = 600
+        Height = 630
+        Top = 0
+        Width = 556
+        Align = alClient
+        StyleOverride = 'background: alpha(#FFFFFF, 0); border-width: 0; border-radius: 0; padding: 0;'
+        object Chart: TTyAdvanceChart
+          Left = 0
+          Height = 460
+          Top = 0
+          Width = 556
+          Align = alClient
+          OnResolveImage = ChartResolveImage
+        end
+        object SplitNotes: TTySplitter
+          Left = 0
+          Height = 10
+          Top = 460
+          Width = 556
+          MinSize = 40
+          AutoSnap = False
+          OnMoved = SplitterMoved
+          Align = alBottom
+        end
+        object LblStatus: TTyLabel
+          Left = 0
+          Height = 160
+          Top = 470
+          Width = 556
+          Align = alBottom
+          AutoSize = False
+          Caption = ''
+          WordWrap = True
+        end
+      end
     end
     object JsonHighlighter: TSynJScriptSyn
-    end
-    object BtnApply: TTyButton
-      Left = 272
-      Height = 30
-      Top = 548
-      Width = 100
-      Anchors = [akLeft, akBottom]
-      Caption = 'Apply'
-      OnClick = BtnApplyClick
-    end
-    object BtnShot: TTyButton
-      Left = 380
-      Height = 30
-      Top = 548
-      Width = 120
-      Anchors = [akLeft, akBottom]
-      Caption = 'Save PNG'
-      OnClick = BtnShotClick
-    end
-    object BtnNext: TTyButton
-      Left = 508
-      Height = 30
-      Top = 548
-      Width = 94
-      Anchors = [akLeft, akBottom]
-      Caption = 'Next step'
-      Visible = False
-      OnClick = BtnNextClick
-    end
-    object Chart: TTyAdvanceChart
-      Left = 612
-      Height = 460
-      Top = 78
-      Width = 556
-      Anchors = [akTop, akLeft, akRight, akBottom]
-      OnResolveImage = ChartResolveImage
-    end
-    object LblStatus: TTyLabel
-      Left = 612
-      Height = 120
-      Top = 548
-      Width = 556
-      Anchors = [akLeft, akRight, akBottom]
-      AutoSize = False
-      Caption = ''
-      WordWrap = True
     end
   end
   object SeqTimer: TTimer

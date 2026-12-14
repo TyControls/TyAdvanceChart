@@ -3,8 +3,12 @@ unit umain;
 { TTyAdvanceChart demo -- the Apache ECharts example gallery, unmodified.
 
   The Lazarus and Delphi demos share the index and handlers in examples/assets/.
-  Each tab shows one category from the gallery. Select an example to draw its
-  ECharts option tree and inspect or edit the option text on the right.
+  Each tab shows one category from the gallery; the tabs that do not fit are
+  reached with the arrows at the ends of the strip, the mouse wheel over it, or
+  the button at its end that lists them all. Select an example to draw its
+  ECharts option tree and inspect or edit the option text beside it. The list,
+  the editor and the notes under the chart are resized by the splitters between
+  them, and keep their share of the window when it changes size.
 
   IT IS ALSO A SCOREBOARD, and deliberately an honest one. Whatever the chart
   has to say about an option -- a key it does not know, a value outside its
@@ -66,7 +70,8 @@ uses
   tyControls.Controller, tyControls.Form, tyControls.BuiltinThemes,
   tyControls.Button, tyControls.ComboBox, tyControls.ToggleSwitch,
   tyControls.TyLabel, tyControls.ListBox, SynEdit, SynHighlighterJScript,
-  tyControls.TabSet, tyControls.AdvanceChart, tyControls.AdvanceChart.Diagnose,
+  tyControls.TabSet, tyControls.Panel, tyControls.Splitter,
+  tyControls.AdvanceChart, tyControls.AdvanceChart.Diagnose,
   BGRABitmap, BGRABitmapTypes,
   ugalleryindex, umaps, urenderitems, ugenerated, ucallbacks, ualbersusa, ujsonedit;
 
@@ -77,13 +82,22 @@ type
     DarkSwitch: TTyToggleSwitch;
     ThemeCombo: TTyComboBox;
     CatTabs: TTyTabSet;
+    { the three panes side by side -- the list, the editor with its buttons, the chart with the
+      notes under it -- and the splitters between them }
+    Body: TTyPanel;
     ExampleList: TTyListBox;
+    SplitList: TTySplitter;
+    EditPane: TTyPanel;
     OptionEdit: TSynEdit;
     JsonHighlighter: TSynJScriptSyn;
-    Chart: TTyAdvanceChart;
+    BtnBar: TTyPanel;
     BtnApply: TTyButton;
     BtnShot: TTyButton;
     BtnNext: TTyButton;
+    SplitEdit: TTySplitter;
+    ChartPane: TTyPanel;
+    Chart: TTyAdvanceChart;
+    SplitNotes: TTySplitter;
     LblStatus: TTyLabel;
     SeqTimer: TTimer;
 
@@ -98,6 +112,8 @@ type
     procedure SeqTimerTimer(Sender: TObject);
     procedure ChartResolveImage(Sender: TObject; const AUrl: string;
       var AImage: TBGRABitmap);
+    procedure BodyResize(Sender: TObject);
+    procedure SplitterMoved(Sender: TObject);
   private
     FEntries: TGalleryEntries;
     FCategories: TStringList;
@@ -117,6 +133,13 @@ type
       memo shows its start and this holds the whole, which Apply sets while
       the memo still shows what it was given }
     FFullText, FShownText: string;
+    { THE PANES KEEP THEIR SHARE OF THE WINDOW. The list's and the editor's width as a part of
+      the body's, the notes' height as a part of its height: noted when the form is made and
+      whenever a splitter is let go (RememberShares), and given back when the window changes
+      size (BodyResize). Left to the alignment alone, only the chart would take up a change. }
+    FListShare, FEditShare, FNotesShare: Double;
+    FSharesKnown: Boolean;
+    procedure RememberShares;
     procedure SetMemoOption(const AText: string);
     { the chrome and the option editor after a theme or light/dark change:
       SynEdit is not a Ty control, so its colours are pushed in (ujsonedit) }
@@ -303,6 +326,28 @@ destructor TMainForm.Destroy;
 begin
   FCategories.Free;
   inherited Destroy;
+end;
+
+procedure TMainForm.RememberShares;
+begin
+  if (Body.ClientWidth <= 0) or (Body.ClientHeight <= 0) then Exit;
+  FListShare := ExampleList.Width / Body.ClientWidth;
+  FEditShare := EditPane.Width / Body.ClientWidth;
+  FNotesShare := LblStatus.Height / Body.ClientHeight;
+  FSharesKnown := True;
+end;
+
+procedure TMainForm.BodyResize(Sender: TObject);
+begin
+  if not FSharesKnown or (Body.ClientWidth <= 0) or (Body.ClientHeight <= 0) then Exit;
+  ExampleList.Width := Round(FListShare * Body.ClientWidth);
+  EditPane.Width := Round(FEditShare * Body.ClientWidth);
+  LblStatus.Height := Round(FNotesShare * Body.ClientHeight);
+end;
+
+procedure TMainForm.SplitterMoved(Sender: TObject);
+begin
+  RememberShares;
 end;
 
 procedure TMainForm.FillCategories;
@@ -733,6 +778,7 @@ begin
   ThemeCombo.ItemIndex := ThemeCombo.Items.IndexOf('default');
   TyDefaultController.ThemeName := 'default';
   ApplyTheme;
+  RememberShares;
 
   FGalleryDir := FindGalleryDir;
   if FGalleryDir = '' then

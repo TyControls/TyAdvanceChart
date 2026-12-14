@@ -19,10 +19,11 @@ unit test.advchart.formfiles;
 interface
 
 uses
-  Classes, SysUtils, fpcunit, testregistry, LResources, Controls, Forms, ExtCtrls,
+  Classes, SysUtils, Types, fpcunit, testregistry, LResources, Controls, Forms, ExtCtrls,
   SynEdit, SynHighlighterJScript,
   tyControls.Form, tyControls.FormSurface, tyControls.Button, tyControls.ComboBox,
   tyControls.ToggleSwitch, tyControls.TyLabel, tyControls.ListBox, tyControls.TabSet,
+  tyControls.TabStrip, tyControls.Panel, tyControls.Splitter,
   tyControls.AdvanceChart,
   test.support.rtl;
 
@@ -41,19 +42,25 @@ type
   published
     procedure TestTheExampleFormLoads;
     procedure TestAnUnknownPropertyFails;
+    procedure TestCategoryTabsThatDoNotFitCanBeReached;
+    procedure TestASplitterBesideEachPaneResizesIt;
   end;
 
 implementation
 
+type
+  { a splitter's mouse handlers are protected }
+  TSplitterAccess = class(TTySplitter);
+
 const
   { the classes umain.lfm names, but its own form's: TyControls', the chart's, the LCL's and SynEdit's }
-  CFormClasses: array[0..11] of TComponentClass = (
+  CFormClasses: array[0..13] of TComponentClass = (
     { the example's form still uses TTyFormSurface, which TyControls has deprecated }
     {$PUSH}{$WARN 5066 OFF}
     TTyFormSurface,
     {$POP}
     TTyTitleBar, TTyToggleSwitch, TTyComboBox, TTyTabSet, TTyListBox, TSynEdit, TSynJScriptSyn,
-    TTyButton, TTyAdvanceChart, TTyLabel, TTimer);
+    TTyButton, TTyAdvanceChart, TTyLabel, TTimer, TTyPanel, TTySplitter);
 
 function ExampleFormFile: string;
 begin
@@ -146,8 +153,10 @@ begin
     AssertEquals('every object in the file is made, owned by the form',
       CountLinesStarting(text, 'object ') - 1, form.ComponentCount);
     AssertTrue('the chart is a TTyAdvanceChart', form.FindComponent('Chart') is TTyAdvanceChart);
-    AssertTrue('the chart sits on the surface',
-      TControl(form.FindComponent('Chart')).Parent = form.FindComponent('Surface'));
+    AssertTrue('the chart sits in its pane',
+      TControl(form.FindComponent('Chart')).Parent = form.FindComponent('ChartPane'));
+    AssertTrue('and the panes'' host on the surface',
+      TControl(form.FindComponent('Body')).Parent = form.FindComponent('Surface'));
     AssertEquals('a property of a control two levels down', 'Dark',
       TTyToggleSwitch(form.FindComponent('DarkSwitch')).Caption);
     AssertTrue('the form''s TitleBar reference is resolved',
@@ -163,8 +172,8 @@ end;
 
 procedure TAdvChartFormFileTest.TestAnUnknownPropertyFails;
 const
-  CProperty = 'MultiLine = True';
-  CRenamed = 'MultiLines = True';
+  CProperty = 'ShowTabsMenuButton = True';
+  CRenamed = 'ShowTabsMenuButtons = True';
 var
   text, msg: string;
   form: TTyForm;
@@ -186,7 +195,76 @@ begin
     form.Free;
   end;
   AssertTrue('a property TTyTabSet does not have fails the read', msg <> '');
-  AssertTrue('the failure names the property: ' + msg, Pos('MultiLines', msg) > 0);
+  AssertTrue('the failure names the property: ' + msg, Pos('ShowTabsMenuButtons', msg) > 0);
+end;
+
+{ The gallery has more categories than the strip is wide (25 of them, at the form's 1180 px).
+  The strip is one row high, so tabs folded onto a second row were cut off, and a folding strip
+  has no arrows. }
+procedure TAdvChartFormFileTest.TestCategoryTabsThatDoNotFitCanBeReached;
+var
+  form: TTyForm;
+  tabs: TTyTabSet;
+  i, last: Integer;
+  r: TRect;
+begin
+  form := TTyForm.CreateNew(nil);
+  try
+    ReadForm(TyTestReadText(ExampleFormFile), form);
+    tabs := form.FindComponent('CatTabs') as TTyTabSet;
+    for i := 1 to 40 do
+      tabs.Tabs.Add('category ' + IntToStr(i));
+    last := tabs.Tabs.Count - 1;
+    AssertFalse('an arrow leads to the tabs past the end of the strip',
+      IsRectEmpty(tabs.TyTabScrollRightRect));
+    AssertFalse('a button lists every tab', IsRectEmpty(tabs.TabButtonRect(tbkMenu)));
+    AssertEquals('and its menu has an item for each', tabs.Tabs.Count, tabs.TabsMenu.Items.Count);
+    tabs.TabIndex := last;
+    r := tabs.TabRect(last);
+    AssertFalse('the last tab, once it is the current one, has a place', IsRectEmpty(r));
+    AssertTrue(Format('and that place is inside the strip: %d,%d-%d,%d in %dx%d',
+      [r.Left, r.Top, r.Right, r.Bottom, tabs.Width, tabs.Height]),
+      (r.Left >= 0) and (r.Top >= 0) and (r.Right <= tabs.Width) and (r.Bottom <= tabs.Height));
+  finally
+    form.Free;
+  end;
+end;
+
+{ The list, the option editor and the notes each have a splitter on the side they share with
+  the next pane. A drag is driven through the splitter's own mouse handlers. }
+procedure TAdvChartFormFileTest.TestASplitterBesideEachPaneResizesIt;
+var
+  form: TTyForm;
+
+  procedure Drag(const ASplitter, APane: string; ADx, ADy, AGrowth: Integer);
+  var
+    splitter: TSplitterAccess;
+    pane: TControl;
+    before, after: Integer;
+  begin
+    AssertTrue(ASplitter + ' is a splitter', form.FindComponent(ASplitter) is TTySplitter);
+    splitter := TSplitterAccess(form.FindComponent(ASplitter));
+    AssertTrue(APane + ' is a control', form.FindComponent(APane) is TControl);
+    pane := TControl(form.FindComponent(APane));
+    if ADx <> 0 then before := pane.Width else before := pane.Height;
+    splitter.MouseDown(mbLeft, [ssLeft], 2, 2);
+    splitter.MouseMove([ssLeft], 2 + ADx, 2 + ADy);
+    splitter.MouseUp(mbLeft, [], 2 + ADx, 2 + ADy);
+    if ADx <> 0 then after := pane.Width else after := pane.Height;
+    AssertEquals('dragging ' + ASplitter + ' resizes ' + APane, before + AGrowth, after);
+  end;
+
+begin
+  form := TTyForm.CreateNew(nil);
+  try
+    ReadForm(TyTestReadText(ExampleFormFile), form);
+    Drag('SplitList', 'ExampleList', 40, 0, 40);
+    Drag('SplitEdit', 'EditPane', -30, 0, -30);
+    { the notes are under the chart: dragging their splitter up makes them taller }
+    Drag('SplitNotes', 'LblStatus', 0, -25, 25);
+  finally
+    form.Free;
+  end;
 end;
 
 initialization
