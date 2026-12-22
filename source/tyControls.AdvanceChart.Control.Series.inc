@@ -2298,6 +2298,7 @@ var
   prm: TTyChartCallbackParams;
   eff: TTyLinesEffect;
   sizes, syms: TJSONData;
+  vis: TTyVisualRow;
 
   { [R7-R] an effect key as the model gets it: the row's, else the
     series' -- a null written on the row falls through to the series' }
@@ -2343,6 +2344,20 @@ begin
     Result.Stroke := c;
     Result.StrokeGrad := Default(TTyChartGradient);
   end;
+  { A visualMap's (the encoding, 4000): over the series' and the callback's, under the row's own
+    lineStyle (4500). A value it maps to no colour leaves the line without a stroke. The large
+    path never comes here, and the encoding skips it upstream too. }
+  vis := Default(TTyVisualRow);
+  if (ASlot <= High(FVisualRows)) and (ASlot <= High(FStores)) and (FStores[ASlot] <> nil) then
+  begin
+    e := FStores[ASlot].GetRawIndex(ARow);
+    if (e >= 0) and (e <= High(FVisualRows[ASlot])) then vis := FVisualRows[ASlot][e];
+  end;
+  if vis.ColorSet then
+  begin
+    Result.Stroke := TyVisualToChart(vis.Color);
+    Result.StrokeGrad := Default(TTyChartGradient);
+  end;
   { [spec 242] colorBy other than 'series': the row's palette colour
     (dataColorPaletteTask; SolveDatumPalette asked it only for the rows
     whose colour is the palette's) }
@@ -2373,6 +2388,11 @@ begin
   if d = nil then Result.Width := 1 else Result.Width := TyLinesJsNum(d);
   d := TyLinesFind(raw, vNode, ['lineStyle', 'opacity']);
   if d = nil then Result.Opacity := 0.5 else Result.Opacity := TyLinesJsNum(d);
+  { a visualMap's opacity, in the same place: under the row's own }
+  if vis.OpacitySet and (TyLinesItemFind(raw, ['lineStyle', 'opacity']) = nil) then
+    Result.Opacity := vis.Opacity;
+  { zrender's globalAlpha is 1 for one that is not a number }
+  if IsNan(Result.Opacity) then Result.Opacity := 1;
   LnDashOf(TyLinesFind(raw, vNode, ['lineStyle', 'type']), dash, expl);
   Result.Dash := TyDashPattern(dash, expl, Result.Width);
   { [R2-I5] a word, measured again against the width a frame draws }
@@ -2563,6 +2583,7 @@ begin
   end;
   d := TyLinesFind(raw, ANode, ['effect', 'opacity']);
   if d = nil then Result.EffOpacity := 1 else Result.EffOpacity := TyLinesJsNum(d);
+  if IsNan(Result.EffOpacity) then Result.EffOpacity := 1;
   { [R7-R] THE REST OF effect.getItemStyle(['color']): each key the row's,
     else the series' (a null falls through, the model's get) }
   d := EffKey('borderColor');
@@ -2784,6 +2805,7 @@ begin
       end;
       d := LnNode(node, ['lineStyle', 'opacity']);
       if d = nil then sol.LargeOpacity := 0.5 else sol.LargeOpacity := TyLinesJsNum(d);
+      if IsNan(sol.LargeOpacity) then sol.LargeOpacity := 1;
       LnDashOf(LnNode(node, ['lineStyle', 'type']), dash, expl);
       sol.LargeDash := TyDashPattern(dash, expl, sol.LargeWidth);
       FLines[i] := sol;

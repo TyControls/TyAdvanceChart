@@ -73,6 +73,7 @@ end;
 var
   d: TJSONData;
   lnRaws: TTyLinesRawArray;
+  it: TJSONData;
   i, j, k, ds, cur: Integer;
   dims: TTySeriesDimArray;
   st: TTyDataStore;
@@ -170,6 +171,10 @@ begin
         begin
           st.AppendRow([lnRaws[k].Value]);
           if lnRaws[k].HasName then st.SetName(k, lnRaws[k].Name);
+          { `visualMap: false` opts the row out of every visualMap }
+          it := TyLinesItemFind(lnRaws[k], ['visualMap']);
+          if (it <> nil) and (it.JSONType = jtBoolean) and not it.AsBoolean then
+            st.SetOverride(k, TyOverrideKey('visualMap'), TyDataBool(False));
         end;
       end;
       Continue;

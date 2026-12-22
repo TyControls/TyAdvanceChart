@@ -994,6 +994,11 @@ begin
       Exit(FParSolved[slot].Rows[ADatum.DataIndex].Stroke);
     Exit(TTyChartColor(SeriesColor(ADatum.SeriesIndex)));
   end;
+  { AND SO IS A LINES ROW'S: the visualMap's, or its own lineStyle's }
+  if (FBindings[slot].SeriesType = TyLinesSeriesTypeName)
+    and (slot <= High(FLines)) and FLines[slot].Valid and not FLines[slot].IsLarge
+    and (ADatum.DataIndex >= 0) and (ADatum.DataIndex <= High(FLines[slot].Inks)) then
+    Exit(FLines[slot].Inks[ADatum.DataIndex].Stroke);
   { A GRAPH LINK'S COLOUR IS ITS STROKE, found by its own row. }
   if ADatum.IsEdge then
   begin

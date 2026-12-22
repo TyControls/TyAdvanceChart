@@ -14,6 +14,8 @@
 - Delphi 说明里写清了哪些是手动试过的、哪些只由脚本验证，新工程怎样把单元目录加进搜索路径，以及图表不会自动跟随 VCL Styles 或 FMX StyleBook。
 - Lazarus 示例图库：分类标签排不下时，标签条两端有箭头，最右边有列出全部分类的下拉按钮，鼠标滚轮也能滚动。此前排不下的标签折到第二行，被标签条的高度裁掉，点不到。
 - Lazarus 示例图库：示例列表、Option 编辑器和图表下方的说明之间加了分隔条，可以拖动调整大小；窗口缩放时，这几块按各自所占的比例一起变化，此前只有图表跟着变。窗口最小为 760×480。
+- `lines` 系列按 visualMap 着色：颜色、透明度等通道都生效，数据项自己的 `lineStyle` 优先，`visualMap: false` 的项不参与；特效符号、两端符号和提示框的标记跟着线的颜色走。此前每条线都是系列的颜色。`large` 模式和 ECharts 一样不受影响。
+- `lines` 系列的 `lineStyle.opacity` 写成不是数字的值时，图表不再抛出浮点异常，按 1 画。
 
 ## [4.0-alpha1](https://github.com/TyControls/TyAdvanceChart/releases/tag/4.0-alpha1) · 2026-12-13
 

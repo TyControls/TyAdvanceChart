@@ -28,7 +28,7 @@ interface
 uses Classes, SysUtils, Math, fpcunit, testregistry, fpjson, jsonparser,
      Controls, Graphics, Forms, BGRABitmap, BGRABitmapTypes,
      tyControls.Controller,
-     tyControls.AdvanceChart.Types, tyControls.AdvanceChart.Paint,
+     tyControls.AdvanceChart.Types, tyControls.AdvanceChart.Color, tyControls.AdvanceChart.Paint,
      tyControls.AdvanceChart.Shape, tyControls.AdvanceChart.Large,
      tyControls.AdvanceChart.States, tyControls.AdvanceChart.Events,
      tyControls.AdvanceChart.Symbol, tyControls.AdvanceChart.Data,
@@ -49,6 +49,7 @@ type
     function List: TTyPaintList;
     function Frame: TTyPaintList;
     function ContentOf(const ADatum: TTyChartDatumRef): TTyTooltipBlock;
+    function MarkerColour(ARow: Integer): TTyChartColor;
     procedure OnEv(Sender: TObject; const AEvent: TTyChartEvent);
   end;
 
@@ -109,6 +110,8 @@ type
     procedure Show(const AOption: string; AMode: TTyChartAnimationMode);
     procedure RenderNow;
     function CountRole(ARole: TTyChartAnimRole): Integer;
+    procedure VisualCase(const AName, ASeries, AVisualMap: string;
+      const AStroke: array of string; const AOpacity: array of Double);
   protected
     procedure SetUp; override;
     procedure TearDown; override;
@@ -123,6 +126,14 @@ type
     procedure TestAnUpdateKeepsTheEffectRunning;
     procedure TestALabelOffsetIsInCssPx;
     procedure TestTheEffectPenIsInCssPx;
+    procedure TestAVisualMapColoursTheRows;
+    procedure TestAVisualMapsOtherChannels;
+    procedure TestAVisualMapStartsFromTheSeriesColour;
+    procedure TestAVisualMapLeavesALargeBatchAlone;
+    procedure TestWhatFollowsTheLinesVisualColour;
+    procedure TestANewRangeRecoloursTheRows;
+    procedure TestARowWithNoValueHasNoColourToDrawWith;
+    procedure TestAnOpacityThatIsNoNumberIsOne;
   end;
 
 implementation
@@ -255,6 +266,12 @@ end;
 function TLnProbe.Frame: TTyPaintList;
 begin
   Result := AnimFrame;
+end;
+
+{ the colour of the row's tooltip marker }
+function TLnProbe.MarkerColour(ARow: Integer): TTyChartColor;
+begin
+  Result := TooltipParams(TyChartDatum(0, ARow)).Color;
 end;
 
 function TLnProbe.ContentOf(const ADatum: TTyChartDatumRef): TTyTooltipBlock;
@@ -2043,6 +2060,210 @@ begin
   t2 := q.Num('__t');
   AssertEquals('the same clip runs on: half way', 0.5, t2, 1e-12);
   AssertTrue('on the new path', q.LinesEffect.P2.X > 500);
+end;
+
+const
+  { four rows across the plot, their values 0, 5, 10 and 20 }
+  cVmRows = '{"coords":[[0,10],[100,10]],"value":0},{"coords":[[0,30],[100,30]],"value":5},'
+    + '{"coords":[[0,50],[100,50]],"value":10},{"coords":[[0,70],[100,70]],"value":20}';
+  { the second row its own colour, the third its own opacity, the fourth out of every visualMap }
+  cVmOwn = '{"coords":[[0,10],[100,10]],"value":0},'
+    + '{"coords":[[0,30],[100,30]],"value":5,"lineStyle":{"color":"#ff0000"}},'
+    + '{"coords":[[0,50],[100,50]],"value":10,"lineStyle":{"opacity":0.3}},'
+    + '{"coords":[[0,70],[100,70]],"value":20,"visualMap":false}';
+  cVmRamp = '{"show":false,"min":0,"max":10,"inRange":{"color":["#000000","#ffffff"]}}';
+  cVmFade = '{"show":false,"min":0,"max":10,"inRange":{"opacity":[0.2,1]}}';
+  cVmGradient = '"lineStyle":{"color":{"type":"linear","x":0,"y":0,"x2":1,"y2":0,'
+    + '"colorStops":[{"offset":0,"color":"#ff0000"},{"offset":1,"color":"#0000ff"}]}},';
+
+{ What each row is drawn with, against data.getItemVisual(i, 'style') of ECharts 6.1.0 for the
+  same option: its stroke ('' where that is the series' gradient) and its opacity. }
+procedure TAdvChartLinesTest.VisualCase(const AName, ASeries, AVisualMap: string;
+  const AStroke: array of string; const AOpacity: array of Double);
+var
+  sol: TTyLinesSolved;
+  k: Integer;
+  want: TTyChartColor;
+begin
+  Show(cBase + '"color":["#112233"],"visualMap":' + AVisualMap
+    + ',"series":[{"type":"lines","coordinateSystem":"cartesian2d",' + ASeries + '}]}', camOff);
+  sol := FChart.LinesSolvedOf(0);
+  AssertEquals(AName + ': the rows', Length(AStroke), Length(sol.Inks));
+  for k := 0 to High(AStroke) do
+  begin
+    if AStroke[k] = '' then
+      AssertTrue(Format('%s: row %d keeps the gradient', [AName, k]),
+        sol.Inks[k].StrokeGrad.Kind <> cgkNone)
+    else
+    begin
+      AssertTrue(AStroke[k], TyTryParseChartColor(AStroke[k], want));
+      AssertTrue(Format('%s: row %d has no gradient', [AName, k]),
+        sol.Inks[k].StrokeGrad.Kind = cgkNone);
+      AssertEquals(Format('%s: row %d''s colour', [AName, k]),
+        IntToHex(want, 8), IntToHex(sol.Inks[k].Stroke, 8));
+    end;
+    AssertEquals(Format('%s: row %d''s opacity', [AName, k]), AOpacity[k], sol.Inks[k].Opacity, 1e-9);
+  end;
+end;
+
+{ encodingHandlers (4000) over the series' style; dataStyleTask (4500), the row's own lineStyle,
+  over that. The rows had the series' colour whatever the visualMap said. }
+procedure TAdvChartLinesTest.TestAVisualMapColoursTheRows;
+const
+  cRamp: array[0..3] of string = ('#000000', '#808080', '#ffffff', '#ffffff');
+begin
+  VisualCase('a ramp', '"data":[' + cVmRows + ']', cVmRamp, cRamp, [0.5, 0.5, 0.5, 0.5]);
+  VisualCase('its dimension and series named', '"data":[' + cVmRows + ']',
+    '{"show":false,"min":0,"max":10,"dimension":0,"seriesIndex":0,"inRange":{"color":["#000000","#ffffff"]}}',
+    cRamp, [0.5, 0.5, 0.5, 0.5]);
+  VisualCase('polylines', '"polyline":true,"data":[' + cVmRows + ']', cVmRamp, cRamp,
+    [0.5, 0.5, 0.5, 0.5]);
+  VisualCase('over the series'' own colour',
+    '"lineStyle":{"color":"#00ff00","opacity":1},"data":[' + cVmRows + ']', cVmRamp, cRamp, [1, 1, 1, 1]);
+  VisualCase('over the series'' own gradient', cVmGradient + '"data":[' + cVmRows + ']', cVmRamp,
+    cRamp, [0.5, 0.5, 0.5, 0.5]);
+  VisualCase('under the row''s own', '"data":[' + cVmOwn + ']', cVmRamp,
+    ['#000000', '#ff0000', '#ffffff', '#112233'], [0.5, 0.5, 0.3, 0.5]);
+  VisualCase('pieces', '"data":[' + cVmRows + ']',
+    '{"show":false,"type":"piecewise","pieces":[{"max":4,"color":"#010101"},'
+      + '{"min":4,"max":10,"color":"#020202"}],"outOfRange":{"color":"#030303"}}',
+    ['#010101', '#020202', '#020202', '#030303'], [0.5, 0.5, 0.5, 0.5]);
+  VisualCase('another series'' visualMap', '"data":[' + cVmRows + ']',
+    '{"show":false,"min":0,"max":10,"seriesIndex":1,"inRange":{"color":["#000000","#ffffff"]}}',
+    ['#112233', '#112233', '#112233', '#112233'], [0.5, 0.5, 0.5, 0.5]);
+end;
+
+procedure TAdvChartLinesTest.TestAVisualMapsOtherChannels;
+const
+  cOwn: array[0..3] of string = ('#112233', '#112233', '#112233', '#112233');
+begin
+  VisualCase('opacity', '"data":[' + cVmOwn + ']', cVmFade,
+    ['#112233', '#ff0000', '#112233', '#112233'], [0.2, 0.6, 0.3, 0.5]);
+  VisualCase('opacity over the series'' own', '"lineStyle":{"opacity":0.7},"data":[' + cVmRows + ']',
+    cVmFade, cOwn, [0.2, 0.6, 1, 1]);
+  VisualCase('opacity keeps a gradient', cVmGradient + '"data":[' + cVmRows + ']', cVmFade,
+    ['', '', '', ''], [0.2, 0.6, 1, 1]);
+  VisualCase('opacity keeps the palette of colorBy data', '"colorBy":"data","data":[' + cVmRows + ']',
+    cVmFade, cOwn, [0.2, 0.6, 1, 1]);
+  VisualCase('colorAlpha', '"data":[' + cVmRows + ']',
+    '{"show":false,"min":0,"max":10,"inRange":{"colorAlpha":[0.2,1]}}',
+    ['rgba(17,34,51,0.2)', 'rgba(17,34,51,0.6)', '#112233', '#112233'], [0.5, 0.5, 0.5, 0.5]);
+  VisualCase('two of them', '"data":[' + cVmRows + ']', '[' + cVmRamp + ',' + cVmFade + ']',
+    ['#000000', '#808080', '#ffffff', '#ffffff'], [0.2, 0.6, 1, 1]);
+end;
+
+{ colorLightness turns the colour the row already has: the series' lineStyle.color where it wrote
+  one, else the palette's }
+procedure TAdvChartLinesTest.TestAVisualMapStartsFromTheSeriesColour;
+const
+  cLight = '{"show":false,"min":0,"max":10,"inRange":{"colorLightness":[0.2,0.8]}}';
+begin
+  VisualCase('the palette''s', '"data":[' + cVmRows + ']', cLight,
+    ['rgb(25,51,77)', 'rgb(64,127,191)', 'rgb(179,204,230)', 'rgb(179,204,230)'], [0.5, 0.5, 0.5, 0.5]);
+  VisualCase('the series'' own', '"lineStyle":{"color":"#00ff00"},"data":[' + cVmRows + ']', cLight,
+    ['rgb(0,102,0)', 'rgb(0,255,0)', 'rgb(153,255,153)', 'rgb(153,255,153)'], [0.5, 0.5, 0.5, 0.5]);
+end;
+
+{ the encoding skips a large pipeline: one path in the series' colour }
+procedure TAdvChartLinesTest.TestAVisualMapLeavesALargeBatchAlone;
+var sol: TTyLinesSolved;
+begin
+  Show(cBase + '"color":["#112233"],"visualMap":' + cVmRamp + ',"series":[{"type":"lines",'
+    + '"coordinateSystem":"cartesian2d","large":true,"largeThreshold":1,"data":[' + cVmRows + ']}]}',
+    camOff);
+  sol := FChart.LinesSolvedOf(0);
+  AssertTrue('large', sol.IsLarge);
+  AssertEquals('the series'' colour', 'FF112233', IntToHex(sol.LargeStroke, 8));
+end;
+
+{ `effect.color || style.stroke`; the end symbols and an inheriting label take the line's; the
+  tooltip's marker is style[drawType]. And the pixels, as the canvas gets them. }
+procedure TAdvChartLinesTest.TestWhatFollowsTheLinesVisualColour;
+const
+  cPieces = '{"show":false,"type":"piecewise","pieces":[{"max":4,"color":"#ff0000"},'
+    + '{"min":4,"color":"#0000ff"}]}';
+var
+  sol: TTyLinesSolved;
+  c: TBGRAPixel;
+  k, arrows: Integer;
+  el: TTyChartElement;
+begin
+  Show(cBase + '"color":["#112233"],"visualMap":' + cPieces + ',"series":[{"type":"lines",'
+    + '"coordinateSystem":"cartesian2d","symbol":["none","arrow"],"symbolSize":12,'
+    + '"lineStyle":{"width":6,"opacity":1},"effect":{"show":true},"data":['
+    + '{"coords":[[10,50],[90,50]],"value":1},{"coords":[[10,80],[90,80]],"value":9},'
+    + '{"coords":[[10,20],[90,20]],"value":9,"effect":{"color":"#00ff00"}},'
+    + '{"coords":[[10,95],[90,95]],"value":9,"lineStyle":{"color":"#00ffff"}}]}]}', camOff);
+  sol := FChart.LinesSolvedOf(0);
+  AssertEquals('the effect symbol, red', 'FFFF0000', IntToHex(sol.Inks[0].EffColor, 8));
+  AssertEquals('the effect symbol, blue', 'FF0000FF', IntToHex(sol.Inks[1].EffColor, 8));
+  AssertEquals('its own colour first', 'FF00FF00', IntToHex(sol.Inks[2].EffColor, 8));
+  AssertEquals('the marker, red', 'FFFF0000', IntToHex(FChart.MarkerColour(0), 8));
+  AssertEquals('the marker, blue', 'FF0000FF', IntToHex(FChart.MarkerColour(1), 8));
+  AssertEquals('the marker, the row''s own', 'FF00FFFF', IntToHex(FChart.MarkerColour(3), 8));
+  arrows := 0;
+  for k := 0 to FChart.List.Count - 1 do
+  begin
+    el := FChart.List.Element(k);
+    if (el.Anim.Role <> carLinesTo) or (el.Datum.DataIndex > 1) then Continue;
+    Inc(arrows);
+    AssertEquals(Format('the end symbol of row %d', [el.Datum.DataIndex]),
+      IntToHex(sol.Inks[el.Datum.DataIndex].Stroke, 8), IntToHex(el.Style.FillColor, 8));
+  end;
+  AssertEquals('two arrows seen', 2, arrows);
+  { y = 50 is pixel 200, y = 80 pixel 104 }
+  c := FBmp.GetPixel(300, 200);
+  AssertTrue('red where the value is 1', (c.red > 200) and (c.green < 60) and (c.blue < 60));
+  c := FBmp.GetPixel(300, 104);
+  AssertTrue('blue where it is 9', (c.blue > 200) and (c.green < 60) and (c.red < 60));
+end;
+
+procedure TAdvChartLinesTest.TestANewRangeRecoloursTheRows;
+var sol: TTyLinesSolved;
+begin
+  Show(cBase + '"color":["#112233"],"visualMap":{"show":false,"min":0,"max":10,"calculable":true,'
+    + '"inRange":{"color":["#ff0000","#ff0000"]},"outOfRange":{"color":["#0000ff"]}},'
+    + '"series":[{"type":"lines","coordinateSystem":"cartesian2d","data":[' + cVmRows + ']}]}', camOff);
+  sol := FChart.LinesSolvedOf(0);
+  AssertEquals('5 is in the range', 'FFFF0000', IntToHex(sol.Inks[1].Stroke, 8));
+  AssertTrue(FChart.DispatchAction('{"type":"selectDataRange","visualMapIndex":0,"selected":[7,10]}'));
+  RenderNow;
+  sol := FChart.LinesSolvedOf(0);
+  AssertEquals('and now out of it', 'FF0000FF', IntToHex(sol.Inks[1].Stroke, 8));
+  AssertEquals('10 still in', 'FFFF0000', IntToHex(sol.Inks[2].Stroke, 8));
+end;
+
+{ a ramp maps not-a-number to undefined, which strokes nothing; an opacity ramp leaves the colour }
+procedure TAdvChartLinesTest.TestARowWithNoValueHasNoColourToDrawWith;
+const
+  cBare = ',"series":[{"type":"lines","coordinateSystem":"cartesian2d",'
+    + '"lineStyle":{"width":6,"opacity":1},"data":[[[10,50],[90,50]]]}]}';
+var c: TBGRAPixel;
+begin
+  Show(cBase + '"color":["#112233"],"visualMap":' + cVmRamp + cBare, camOff);
+  c := FBmp.GetPixel(300, 200);
+  AssertTrue('nothing on the line', (c.red > 200) and (c.green > 200) and (c.blue > 200));
+  Show(cBase + '"color":["#112233"],"visualMap":' + cVmFade + cBare, camOff);
+  AssertEquals('the series'' colour', 'FF112233', IntToHex(FChart.LinesSolvedOf(0).Inks[0].Stroke, 8));
+  c := FBmp.GetPixel(300, 200);
+  AssertTrue('drawn whole', (Abs(c.red - $11) < 4) and (Abs(c.green - $22) < 4) and (Abs(c.blue - $33) < 4));
+end;
+
+{ zrender: globalAlpha is 1 for an opacity that is not a number }
+procedure TAdvChartLinesTest.TestAnOpacityThatIsNoNumberIsOne;
+var c: TBGRAPixel;
+begin
+  Show(cBase + '"series":[{"type":"lines","coordinateSystem":"cartesian2d",'
+    + '"lineStyle":{"width":6,"color":"#112233","opacity":"thick"},"data":[{"coords":[[10,50],[90,50]]}]}]}', camOff);
+  c := FBmp.GetPixel(300, 200);
+  AssertTrue('the line', (Abs(c.red - $11) < 4) and (Abs(c.green - $22) < 4) and (Abs(c.blue - $33) < 4));
+  Show(cBase + '"series":[{"type":"lines","coordinateSystem":"cartesian2d","large":true,"largeThreshold":1,'
+    + '"lineStyle":{"width":6,"color":"#112233","opacity":"thick"},"data":[{"coords":[[10,50],[90,50]]}]}]}', camOff);
+  c := FBmp.GetPixel(300, 200);
+  AssertTrue('a large batch', (Abs(c.red - $11) < 4) and (Abs(c.green - $22) < 4) and (Abs(c.blue - $33) < 4));
+  Show(cBase + '"series":[{"type":"lines","coordinateSystem":"cartesian2d",'
+    + '"effect":{"show":true,"opacity":"thick","trailLength":0},"data":[{"coords":[[10,50],[90,50]]}]}]}', camAlways);
+  AssertEquals('the effect symbol', 1, FChart.LinesSolvedOf(0).Inks[0].EffOpacity, 0);
 end;
 
 initialization
