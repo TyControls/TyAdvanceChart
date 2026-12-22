@@ -44,6 +44,8 @@ type
     procedure TestAnUnknownPropertyFails;
     procedure TestCategoryTabsThatDoNotFitCanBeReached;
     procedure TestASplitterBesideEachPaneResizesIt;
+    procedure TestTheExampleShipsTheWholeChineseCatalogue;
+    procedure TestEveryCaptionOfTheExampleHasItsChinese;
   end;
 
 implementation
@@ -264,6 +266,75 @@ begin
     Drag('SplitNotes', 'LblStatus', 0, -25, 25);
   finally
     form.Free;
+  end;
+end;
+
+{ docs/lazarus.md: an application ships the chart's catalogue under a name without dots. The
+  example's copy was made once and had 31 of the 182 strings. }
+procedure TAdvChartFormFileTest.TestTheExampleShipsTheWholeChineseCatalogue;
+var
+  root: string;
+  ours, theirs: TStringList;
+  i: Integer;
+begin
+  root := ExtractFilePath(ParamStr(0)) + '..' + PathDelim;
+  ours := TStringList.Create;
+  theirs := TStringList.Create;
+  try
+    ours.Text := TyTestReadText(root + 'languages' + PathDelim
+      + 'tycontrols.advancechart.strconsts.zh_CN.po');
+    theirs.Text := TyTestReadText(root + 'examples' + PathDelim + 'lazarus' + PathDelim
+      + 'languages' + PathDelim + 'tycontrols_advancechart.zh_CN.po');
+    AssertTrue('the catalogue has something in it', ours.Count > 100);
+    AssertEquals('as many lines: copy languages/tycontrols.advancechart.strconsts.zh_CN.po again',
+      ours.Count, theirs.Count);
+    for i := 0 to ours.Count - 1 do
+      AssertEquals(Format('line %d', [i + 1]), ours[i], theirs[i]);
+  finally
+    theirs.Free;
+    ours.Free;
+  end;
+end;
+
+{ The form's captions are looked up by the control's name; the msgid beside it is the caption the
+  Chinese was written for. }
+procedure TAdvChartFormFileTest.TestEveryCaptionOfTheExampleHasItsChinese;
+const
+  CCaption = 'Caption = ';
+var
+  frm, po: TStringList;
+  i, k, seen: Integer;
+  line, name, caption: string;
+begin
+  frm := TStringList.Create;
+  po := TStringList.Create;
+  try
+    frm.Text := TyTestReadText(ExampleFormFile);
+    po.Text := TyTestReadText(ExtractFilePath(ExampleFormFile) + 'languages' + PathDelim
+      + 'advchart_example.zh_CN.po');
+    name := '';
+    seen := 0;
+    for i := 0 to frm.Count - 1 do
+    begin
+      line := Trim(frm[i]);
+      { a control's own properties come before the controls in it }
+      if Pos('object ', line) = 1 then
+        name := Copy(line, 8, Pos(':', line) - 8);
+      if Pos(CCaption, line) <> 1 then Continue;
+      caption := AnsiDequotedStr(Copy(line, Length(CCaption) + 1, MaxInt), '''');
+      if caption = '' then Continue;
+      Inc(seen);
+      if name = 'MainForm' then line := '#: tmainform.caption'
+      else line := '#: tmainform.' + LowerCase(name) + '.caption';
+      k := po.IndexOf(line);
+      AssertTrue(name + ' has an entry', (k >= 0) and (k + 2 < po.Count));
+      AssertEquals(name + ': written for the caption it has', 'msgid "' + caption + '"', po[k + 1]);
+      AssertTrue(name + ': translated', (Pos('msgstr "', po[k + 2]) = 1) and (po[k + 2] <> 'msgstr ""'));
+    end;
+    AssertEquals('captions seen', 6, seen);
+  finally
+    po.Free;
+    frm.Free;
   end;
 end;
 

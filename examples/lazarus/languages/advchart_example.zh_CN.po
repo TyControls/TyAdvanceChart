@@ -16,24 +16,20 @@ msgid "TyControls — advchart (TTyAdvanceChart)"
 msgstr "TyControls — 高级图表(TTyAdvanceChart)"
 
 #: tmainform.titlebar1.caption
-msgid "TTyAdvanceChart  ·  TyControls"
-msgstr "TTyAdvanceChart  ·  TyControls"
+msgid "TTyAdvanceChart  ·  the Apache ECharts gallery"
+msgstr "TTyAdvanceChart  ·  Apache ECharts 示例图库"
 
 #: tmainform.darkswitch.caption
 msgid "Dark"
 msgstr "暗色"
 
-#: tmainform.btnbars.caption
-msgid "Bars"
-msgstr "柱状"
-
-#: tmainform.btntwoaxes.caption
-msgid "Two y axes"
-msgstr "双 y 轴"
-
 #: tmainform.btnapply.caption
 msgid "Apply"
 msgstr "应用"
+
+#: tmainform.btnshot.caption
+msgid "Save PNG"
+msgstr "保存 PNG"
 
 #: tmainform.btnnext.caption
 msgid "Next step"

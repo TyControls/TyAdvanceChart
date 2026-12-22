@@ -16,6 +16,7 @@ Notable changes to **TyAdvanceChart** are recorded in this file. Stable versions
 - Lazarus example gallery: the example list, the option editor and the notes under the chart have splitters between them and can be dragged to size. When the window changes size, these panes keep their share of it; before, only the chart followed. The window is at least 760×480.
 - A `lines` series takes its colours from a visualMap: the colour, the opacity and the other channels, under a row's own `lineStyle`, and not for a row with `visualMap: false`. The effect symbol, the end symbols and the tooltip's marker follow the line. Before, every line had the series' colour. A `large` series is left alone, as in ECharts.
 - A `lineStyle.opacity` that is not a number on a `lines` series no longer raises a floating point exception; the line is drawn at 1.
+- The Lazarus example gallery is fully in Chinese again under a Chinese locale. It shipped 31 of the chart's 182 strings, so some notes were in English, and the Save PNG button and the title bar had no translation of their own.
 
 ## [4.0-alpha1](https://github.com/TyControls/TyAdvanceChart/releases/tag/4.0-alpha1) · 2026-12-13
 
